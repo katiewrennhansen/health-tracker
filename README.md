@@ -95,8 +95,8 @@ Both reload on save, and Ctrl+C stops both. The API has one endpoint so far: `GE
 | ---- | ----------------------------- | ----------- |
 | 1    | Foundation and authentication | Completed   |
 | 2    | Activity logging              | Completed   |
-| 3    | Event logging                 | In Progress |
-| 4    | Rules engine                  | Not started |
+| 3    | Event logging                 | Completed   |
+| 4    | Rules engine                  | In Progress |
 | 5    | AI advice and Today screen    | Not started |
 | 6    | Polish and deploy             | Not started |
 
