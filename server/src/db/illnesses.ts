@@ -1,7 +1,7 @@
 import { illnesses } from "./schema.ts";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { db } from "./client.ts";
-import type { IllnessInput } from "@health-tracker/shared";
+import type { IllnessInput, IllnessPatch } from "@health-tracker/shared";
 
 const generateIllnessSelect = (i: typeof illnesses) => ({
   id: i.id,
@@ -31,4 +31,19 @@ export const createIllness = async (
     .returning(generateIllnessSelect(illnesses));
 
   return row;
+};
+
+/** Updates only the fields in `patch`. Returns null if the user has no illness with that ID. */
+export const updateIllness = async (
+  userId: string,
+  id: string,
+  patch: IllnessPatch,
+) => {
+  const [row] = await db
+    .update(illnesses)
+    .set(patch)
+    .where(and(eq(illnesses.userId, userId), eq(illnesses.id, id)))
+    .returning(generateIllnessSelect(illnesses));
+
+  return row ?? null;
 };

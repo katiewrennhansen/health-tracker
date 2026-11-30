@@ -1,5 +1,15 @@
 import type { ReadinessInputs } from "@health-tracker/shared";
-import { type Column, and, desc, eq, gte, isNull, lte, or } from "drizzle-orm";
+import {
+  type Column,
+  and,
+  desc,
+  eq,
+  gt,
+  gte,
+  isNull,
+  lte,
+  or,
+} from "drizzle-orm";
 import { db } from "./client.ts";
 import {
   activities,
@@ -29,9 +39,12 @@ const daysBefore = (date: string, days: number) => {
   return day.toISOString().slice(0, 10);
 };
 
-/** Condition for something with a start and optional end date that's still going on `date`. */
-const isActiveOn = (startDate: Column, endDate: Column, date: string) =>
-  and(lte(startDate, date), or(isNull(endDate), gte(endDate, date)));
+/**
+ * Condition for an illness or injury still going on `date`: its end date is the day it was over,
+ * so it must be after `date` (matches `isOngoingOn` in shared).
+ */
+const isOngoingOn = (startDate: Column, endDate: Column, date: string) =>
+  and(lte(startDate, date), or(isNull(endDate), gt(endDate, date)));
 
 /** Workouts from the last 5 weeks, for this week's load and the 4 weeks before it. */
 const getRecentWorkouts = (userId: string, date: string) => {
@@ -94,7 +107,7 @@ const getActiveIllnesses = (userId: string, date: string) => {
     .where(
       and(
         eq(illnesses.userId, userId),
-        isActiveOn(illnesses.startDate, illnesses.endDate, date),
+        isOngoingOn(illnesses.startDate, illnesses.endDate, date),
       ),
     );
 };
@@ -112,7 +125,7 @@ const getActiveInjuries = (userId: string, date: string) => {
     .where(
       and(
         eq(injuries.userId, userId),
-        isActiveOn(injuries.startDate, injuries.endDate, date),
+        isOngoingOn(injuries.startDate, injuries.endDate, date),
       ),
     );
 };

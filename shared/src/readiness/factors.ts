@@ -104,7 +104,7 @@ const jetLagDays = (shiftHours: number) =>
  * breathing symptoms follows the "neck check", which is conservative but debated (a 2022 review
  * argued it lacks evidence).
  */
-const restSymptoms: readonly Illness["symptoms"][number][] = [
+export const restSymptoms: readonly Illness["symptoms"][number][] = [
   "fever",
   "cough",
   "shortness_of_breath",
@@ -116,11 +116,20 @@ const average = (values: readonly number[]) =>
     : null;
 const formatLoad = (load: number) => Math.round(load).toLocaleString();
 
-/** Whether something with a start and optional end date is happening on `day`. */
+/** Whether a trip (start date and optional "back" date) is happening on `day`, including both ends. */
 const isActiveOn = (
   entry: { startDate: string; endDate: string | null },
   day: string,
 ) => entry.startDate <= day && (entry.endDate === null || entry.endDate >= day);
+
+/**
+ * Whether an illness or injury is still going on `day`. Its end date is the day it was over
+ * ("marked healed"), so from that day on it no longer counts.
+ */
+export const isOngoingOn = (
+  entry: { startDate: string; endDate: string | null },
+  day: string,
+) => entry.startDate <= day && (entry.endDate === null || entry.endDate > day);
 
 /** Today's check-in, plus up to 14 earlier ones to compare it with. */
 const checkInsAround = (
@@ -281,7 +290,7 @@ const illnessFactor = (
   illnesses: ReadinessInputs["illnesses"],
   todayIso: string,
 ): Factor => {
-  const active = illnesses.filter((illness) => isActiveOn(illness, todayIso));
+  const active = illnesses.filter((illness) => isOngoingOn(illness, todayIso));
   const base = { key: "illness", label: "Illness" } as const;
   if (active.length === 0) {
     return { ...base, detail: "None active", effect: "none" };
@@ -321,7 +330,7 @@ const injuryFactor = (
   today: Date,
   todayIso: string,
 ): Factor => {
-  const active = injuries.filter((injury) => isActiveOn(injury, todayIso));
+  const active = injuries.filter((injury) => isOngoingOn(injury, todayIso));
   if (active.length === 0) {
     return {
       key: "injury",

@@ -1,4 +1,8 @@
-import { type InjuryInput, injurySchema } from "@health-tracker/shared";
+import {
+  type InjuryInput,
+  type InjuryPatch,
+  injurySchema,
+} from "@health-tracker/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { injuriesQueryKey } from "@/queries/useInjuries";
 import { adviceQueryKey } from "@/queries/useAdvice";
@@ -25,5 +29,15 @@ export const useInjuriesMutations = () => {
     onSuccess: refetchInjuries,
   });
 
-  return { createInjury };
+  const updateInjury = useMutation({
+    mutationFn: ({ id, patch }: { id: string; patch: InjuryPatch }) =>
+      api(`/injuries/${id}`, {
+        method: "PATCH",
+        body: patch,
+        schema: injurySchema,
+      }),
+    onSuccess: refetchInjuries,
+  });
+
+  return { createInjury, updateInjury };
 };

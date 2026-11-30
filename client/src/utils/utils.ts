@@ -1,4 +1,4 @@
-import { format, parseISO } from "date-fns";
+import { differenceInCalendarDays, format, parseISO } from "date-fns";
 
 /** Today in the user's time zone, as YYYY-MM-DD (the "en-CA" locale formats dates that way). */
 export const today = (): string => {
@@ -14,3 +14,11 @@ export const formatDate = (isoDate: string) =>
 /** A whole number with thousands separators, e.g. 1484.6 → "1,485". */
 export const formatNumber = (value: number) =>
   Math.round(value).toLocaleString();
+
+/** "knee" → "Knee". */
+export const capitalize = (text: string) =>
+  text.charAt(0).toUpperCase() + text.slice(1);
+
+/** Day number of something that started on `startDate`: 1 on the day it started. */
+export const dayNumber = (startDate: string) =>
+  differenceInCalendarDays(new Date(), parseISO(startDate)) + 1;
