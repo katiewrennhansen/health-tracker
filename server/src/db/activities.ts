@@ -13,15 +13,15 @@ const generateActivitySelect = (a: typeof activities) => ({
 });
 
 /** A user's activities, newest first. */
-export function getActivities(userId: string) {
+export const getActivities = (userId: string) => {
   return db
     .select(generateActivitySelect(activities))
     .from(activities)
     .where(eq(activities.userId, userId))
     .orderBy(desc(activities.date), desc(activities.createdAt));
-}
+};
 
-export async function createActivity(userId: string, input: ActivityInput) {
+export const createActivity = async (userId: string, input: ActivityInput) => {
   const [row] = await db
     .insert(activities)
     .values({ userId, ...input })
@@ -29,14 +29,14 @@ export async function createActivity(userId: string, input: ActivityInput) {
 
   if (!row) throw new Error("INSERT ... RETURNING returned no row");
   return row;
-}
+};
 
 /** Updates only the fields in `patch`. Returns null if the user has no activity with that ID. */
-export async function updateActivity(
+export const updateActivity = async (
   userId: string,
   id: string,
   patch: ActivityPatch,
-) {
+) => {
   const [row] = await db
     .update(activities)
     .set(patch)
@@ -44,15 +44,15 @@ export async function updateActivity(
     .returning(generateActivitySelect(activities));
 
   return row ?? null;
-}
+};
 
 /** Deletes one of the user's activities. Returns false if the user has no activity with that ID. */
-export async function deleteActivity(
+export const deleteActivity = async (
   userId: string,
   id: string,
-): Promise<boolean> {
+): Promise<boolean> => {
   const result = await db
     .delete(activities)
     .where(and(eq(activities.userId, userId), eq(activities.id, id)));
   return (result.rowCount ?? 0) > 0;
-}
+};

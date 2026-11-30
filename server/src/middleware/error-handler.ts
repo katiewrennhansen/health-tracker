@@ -6,14 +6,14 @@ export const notFoundHandler: RequestHandler = (req, res) => {
 };
 
 /** Errors that carry their own 4xx status, such as malformed JSON bodies from express.json(). */
-function clientErrorStatus(err: unknown): number | undefined {
+const clientErrorStatus = (err: unknown): number | undefined => {
   if (typeof err !== "object" || err === null || !("status" in err))
     return undefined;
   const { status } = err;
   return typeof status === "number" && status >= 400 && status < 500
     ? status
     : undefined;
-}
+};
 
 /**
  * Last middleware in the chain. Express 5 also routes rejected promises from async handlers here.

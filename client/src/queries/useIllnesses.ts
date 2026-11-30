@@ -5,7 +5,7 @@ import { useApi } from "@/queries/useApi";
 
 export const illnessesQueryKey = ["illnesses"];
 
-export function useIllnesses() {
+export const useIllnesses = () => {
   const { userId } = useAuth();
   const api = useApi();
 
@@ -14,4 +14,4 @@ export function useIllnesses() {
     enabled: !!userId,
     queryFn: () => api("/illnesses", { schema: illnessListSchema }),
   });
-}
+};

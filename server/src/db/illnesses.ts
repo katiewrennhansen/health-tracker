@@ -13,19 +13,22 @@ const generateIllnessSelect = (i: typeof illnesses) => ({
   updatedAt: i.updatedAt,
 });
 
-export function getIllnesses(userId: string) {
+export const getIllnesses = (userId: string) => {
   return db
     .select(generateIllnessSelect(illnesses))
     .from(illnesses)
     .where(eq(illnesses.userId, userId))
     .orderBy(desc(illnesses.startDate));
-}
+};
 
-export async function createIllness(userId: string, illnessData: IllnessInput) {
+export const createIllness = async (
+  userId: string,
+  illnessData: IllnessInput,
+) => {
   const [row] = await db
     .insert(illnesses)
     .values({ userId, ...illnessData })
     .returning(generateIllnessSelect(illnesses));
 
   return row;
-}
+};

@@ -136,7 +136,7 @@ export function InjuryForm() {
       <Alert
         status="accent"
         title="What this changes"
-        description="While an injury is active, the advice avoids high-impact sessions such as running and jumping."
+        description="While an injury is active, it lowers today's readiness until it heals."
       />
 
       <div className="flex justify-end">

@@ -5,7 +5,7 @@ import { useApi } from "@/queries/useApi";
 
 export const alcoholQueryKey = ["alcohol"];
 
-export function useAlcohol() {
+export const useAlcohol = () => {
   const { userId } = useAuth();
   const api = useApi();
 
@@ -14,4 +14,4 @@ export function useAlcohol() {
     enabled: !!userId,
     queryFn: () => api("/alcohol", { schema: alcoholListSchema }),
   });
-}
+};

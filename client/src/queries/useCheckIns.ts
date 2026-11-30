@@ -5,7 +5,7 @@ import { useApi } from "@/queries/useApi";
 
 export const checkInsQueryKey = ["check-ins"];
 
-export function useCheckIns() {
+export const useCheckIns = () => {
   const { userId } = useAuth();
   const api = useApi();
 
@@ -14,4 +14,4 @@ export function useCheckIns() {
     enabled: !!userId,
     queryFn: () => api("/check-ins", { schema: checkInListSchema }),
   });
-}
+};

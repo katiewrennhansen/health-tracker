@@ -1,33 +1,38 @@
 import { Spinner } from "@heroui/react";
+import { useState } from "react";
 import { CheckInModal } from "@/features/Today/CheckInModal";
 import { CheckInReminder } from "@/features/Today/CheckInReminder";
+import { FactorsCard } from "@/features/Today/FactorsCard";
+import { ReadinessCard } from "@/features/Today/ReadinessCard";
 import { TrainingLoadChart } from "@/features/Today/TrainingLoadChart";
-import { useActivities } from "@/queries/useActivities";
+import { useAdvice } from "@/queries/useAdvice";
 import { useTodayCheckIn } from "@/queries/useTodayCheckIn";
-import { useState } from "react";
 
 export function Today() {
   const [checkInModalOpen, setCheckInModalOpen] = useState(false);
-  const { data: activities = [], isPending, error } = useActivities();
+  const { data: advice, isPending, error } = useAdvice();
   const { checkedInToday } = useTodayCheckIn();
 
   return (
     <section className="flex flex-col gap-2">
       <h1 className="text-xl font-semibold">Today</h1>
-      <p className="text-muted">
-        Your readiness level, suggested session and the reasons will appear
-        here.
-      </p>
 
       {!checkedInToday && (
         <CheckInReminder onStartCheckIn={() => setCheckInModalOpen(true)} />
       )}
 
       {isPending && <Spinner />}
-      {error && (
-        <p className="text-danger">Unable to load your training load.</p>
+      {error && <p className="text-danger">Unable to load today's advice.</p>}
+      {advice && (
+        <>
+          {/* Side by side on desktop, stacked on smaller screens. */}
+          <div className="grid items-stretch gap-4 lg:grid-cols-[3fr_2fr]">
+            <ReadinessCard assessment={advice} />
+            <FactorsCard factors={advice.factors} />
+          </div>
+          <TrainingLoadChart trainingLoad={advice.trainingLoad} />
+        </>
       )}
-      {!isPending && !error && <TrainingLoadChart activities={activities} />}
 
       {checkInModalOpen && (
         <CheckInModal onClose={() => setCheckInModalOpen(false)} />

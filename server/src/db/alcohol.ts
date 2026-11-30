@@ -11,19 +11,22 @@ const generateAlcoholSelect = (a: typeof alcohol) => ({
   updatedAt: a.updatedAt,
 });
 
-export function getAlcohol(userId: string) {
+export const getAlcohol = (userId: string) => {
   return db
     .select(generateAlcoholSelect(alcohol))
     .from(alcohol)
     .where(eq(alcohol.userId, userId))
     .orderBy(desc(alcohol.date), desc(alcohol.createdAt));
-}
+};
 
-export async function createAlcohol(userId: string, alcoholData: AlcoholInput) {
+export const createAlcohol = async (
+  userId: string,
+  alcoholData: AlcoholInput,
+) => {
   const [row] = await db
     .insert(alcohol)
     .values({ userId, ...alcoholData })
     .returning(generateAlcoholSelect(alcohol));
 
   return row;
-}
+};

@@ -2,6 +2,7 @@ import { clerkMiddleware } from "@clerk/express";
 import { sql } from "drizzle-orm";
 import express from "express";
 import activitiesRouter from "./api/activities.ts";
+import adviceRouter from "./api/advice.ts";
 import alcoholRouter from "./api/alcohol.ts";
 import checkInsRouter from "./api/check-ins.ts";
 import illnessesRouter from "./api/illnesses.ts";
@@ -13,7 +14,7 @@ import { apiRateLimit } from "./middleware/rate-limit.ts";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.ts";
 import { config } from "./config.ts";
 
-export function createApp() {
+export const createApp = () => {
   const app = express();
 
   app.use(express.json());
@@ -37,6 +38,7 @@ export function createApp() {
     apiRateLimit,
   );
   app.use("/api/activities", activitiesRouter);
+  app.use("/api/advice", adviceRouter);
   app.use("/api/alcohol", alcoholRouter);
   app.use("/api/check-ins", checkInsRouter);
   app.use("/api/illnesses", illnessesRouter);
@@ -46,4 +48,4 @@ export function createApp() {
   app.use(errorHandler);
 
   return app;
-}
+};

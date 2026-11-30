@@ -12,14 +12,14 @@ type ApiOptions<T> = {
  * Returns `api(path, options)` for calling our `/api` routes. It attaches the Clerk token,
  * sends `body` as JSON, throws on non-2xx responses and parses the response with `schema`.
  */
-export function useApi() {
+export const useApi = () => {
   const { getToken } = useAuth();
 
   // T comes from `schema`; with no schema it defaults to void.
-  return async function api<T = void>(
+  return async <T = void>(
     path: string,
     { method = "GET", body, schema }: ApiOptions<T> = {},
-  ): Promise<T> {
+  ): Promise<T> => {
     const token = await getToken();
     const res = await fetch(`/api${path}`, {
       method,
@@ -35,4 +35,4 @@ export function useApi() {
     // Checks the response against the shared schema, so a client/server mismatch fails loudly.
     return schema ? schema.parse(await res.json()) : (undefined as T);
   };
-}
+};

@@ -5,7 +5,7 @@ import { useApi } from "@/queries/useApi";
 
 export const activitiesQueryKey = ["activities"];
 
-export function useActivities() {
+export const useActivities = () => {
   const { userId } = useAuth();
   const api = useApi();
 
@@ -14,4 +14,4 @@ export function useActivities() {
     enabled: !!userId,
     queryFn: () => api("/activities", { schema: activityListSchema }),
   });
-}
+};

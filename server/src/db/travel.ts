@@ -15,19 +15,19 @@ const generateTravelSelect = (t: typeof travel) => ({
   updatedAt: t.updatedAt,
 });
 
-export function getTravel(userId: string) {
+export const getTravel = (userId: string) => {
   return db
     .select(generateTravelSelect(travel))
     .from(travel)
     .where(eq(travel.userId, userId))
     .orderBy(desc(travel.startDate));
-}
+};
 
-export async function createTravel(userId: string, travelData: TravelInput) {
+export const createTravel = async (userId: string, travelData: TravelInput) => {
   const [row] = await db
     .insert(travel)
     .values({ userId, ...travelData })
     .returning(generateTravelSelect(travel));
 
   return row;
-}
+};

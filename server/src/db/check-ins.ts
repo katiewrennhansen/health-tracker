@@ -15,19 +15,22 @@ const generateCheckInSelect = (a: typeof dailyCheckins) => ({
   updatedAt: a.updatedAt,
 });
 
-export function getAllCheckIns(userId: string) {
+export const getAllCheckIns = (userId: string) => {
   return db
     .select(generateCheckInSelect(dailyCheckins))
     .from(dailyCheckins)
     .where(eq(dailyCheckins.userId, userId))
     .orderBy(desc(dailyCheckins.date));
-}
+};
 
-export async function createCheckIn(userId: string, checkInData: CheckInInput) {
+export const createCheckIn = async (
+  userId: string,
+  checkInData: CheckInInput,
+) => {
   const [row] = await db
     .insert(dailyCheckins)
     .values({ userId, ...checkInData })
     .returning(generateCheckInSelect(dailyCheckins));
 
   return row;
-}
+};

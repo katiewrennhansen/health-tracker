@@ -5,7 +5,7 @@ import { useApi } from "@/queries/useApi";
 
 export const travelQueryKey = ["travel"];
 
-export function useTravel() {
+export const useTravel = () => {
   const { userId } = useAuth();
   const api = useApi();
 
@@ -14,4 +14,4 @@ export function useTravel() {
     enabled: !!userId,
     queryFn: () => api("/travel", { schema: travelListSchema }),
   });
-}
+};

@@ -1,14 +1,19 @@
 import { type IllnessInput, illnessSchema } from "@health-tracker/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { illnessesQueryKey } from "@/queries/useIllnesses";
+import { adviceQueryKey } from "@/queries/useAdvice";
 import { useApi } from "@/queries/useApi";
 
-export function useIllnessesMutations() {
+export const useIllnessesMutations = () => {
   const api = useApi();
   const queryClient = useQueryClient();
 
+  // Refetch this list and today's advice, which is worked out from everything logged.
   const refetchIllnesses = () =>
-    queryClient.invalidateQueries({ queryKey: illnessesQueryKey });
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: illnessesQueryKey }),
+      queryClient.invalidateQueries({ queryKey: adviceQueryKey }),
+    ]);
 
   const createIllness = useMutation({
     mutationFn: (input: IllnessInput) =>
@@ -21,4 +26,4 @@ export function useIllnessesMutations() {
   });
 
   return { createIllness };
-}
+};

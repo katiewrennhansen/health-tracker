@@ -6,3 +6,6 @@ export * from "./illnesses.ts";
 export * from "./injuries.ts";
 export * from "./travel.ts";
 export * from "./advice.ts";
+export * from "./readiness/trainingLoad.ts";
+export * from "./readiness/factors.ts";
+export * from "./readiness/readiness.ts";

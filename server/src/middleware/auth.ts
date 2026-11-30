@@ -14,10 +14,10 @@ export const requireSignedIn: RequestHandler = (req, res, next) => {
  * The signed-in user's Clerk ID, from the verified session. Use this (never the request body,
  * query or headers) to scope every database query. Only valid on routes behind `requireSignedIn`.
  */
-export function signedInUserId(req: Request): string {
+export const signedInUserId = (req: Request): string => {
   const { userId } = getAuth(req);
   if (!userId) {
     throw new Error("signedInUserId() used on a route without requireSignedIn");
   }
   return userId;
-}
+};

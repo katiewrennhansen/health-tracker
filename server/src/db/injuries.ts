@@ -13,15 +13,15 @@ const generateInjurySelect = (i: typeof injuries) => ({
   updatedAt: i.updatedAt,
 });
 
-export function getAllInjuries(userId: string) {
+export const getAllInjuries = (userId: string) => {
   return db
     .select(generateInjurySelect(injuries))
     .from(injuries)
     .where(eq(injuries.userId, userId))
     .orderBy(desc(injuries.startDate));
-}
+};
 
-export async function createInjury(userId: string, injuryData: InjuryInput) {
+export const createInjury = async (userId: string, injuryData: InjuryInput) => {
   const [row] = await db
     .insert(injuries)
     .values({
@@ -31,4 +31,4 @@ export async function createInjury(userId: string, injuryData: InjuryInput) {
     .returning(generateInjurySelect(injuries));
 
   return row;
-}
+};
