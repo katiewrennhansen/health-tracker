@@ -1,12 +1,23 @@
+import type { CheckIn as CheckInEntry } from "@health-tracker/shared";
 import { Spinner } from "@heroui/react";
 import { format } from "date-fns";
+import { useState } from "react";
+import { CheckInBanner } from "@/features/CheckIns/CheckInBanner";
 import { CheckInForm } from "@/features/CheckIns/CheckInForm";
 import { PastWeekTable } from "@/features/CheckIns/PastWeekTable";
 import { useCheckIns } from "@/queries/useCheckIns";
+import { useTodayCheckIn } from "@/queries/useTodayCheckIn";
+import { CheckInModal } from "@/components/CheckInModal";
+import { Card } from "@/ui/Card";
 
-/** Check-in page: today's form on the left, the past week on the right (stacked on smaller screens). */
+/**
+ * Check-in page: today's form (or, once it's done, a banner to edit it), then the past week, where
+ * each check-in can be edited. Editing opens the same form in a modal.
+ */
 export function CheckIn() {
   const { data: checkIns = [], isPending, error } = useCheckIns();
+  const { todayCheckIn } = useTodayCheckIn();
+  const [editing, setEditing] = useState<CheckInEntry>();
 
   return (
     <section className="flex flex-col gap-6">
@@ -21,11 +32,24 @@ export function CheckIn() {
       </header>
 
       <div className="grid items-start gap-6">
-        <CheckInForm />
+        {!isPending &&
+          (todayCheckIn ? (
+            <CheckInBanner />
+          ) : (
+            <Card>
+              <CheckInForm />
+            </Card>
+          ))}
         {isPending && <Spinner />}
         {error && <p className="text-danger">Unable to load check-ins.</p>}
-        {!isPending && !error && <PastWeekTable checkIns={checkIns} />}
+        {!isPending && !error && (
+          <PastWeekTable checkIns={checkIns} onEdit={setEditing} />
+        )}
       </div>
+
+      {editing && (
+        <CheckInModal checkIn={editing} onClose={() => setEditing(undefined)} />
+      )}
     </section>
   );
 }

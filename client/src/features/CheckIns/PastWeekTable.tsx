@@ -1,5 +1,6 @@
 import type { CheckIn } from "@health-tracker/shared";
-import { Table } from "@heroui/react";
+import { PencilIcon } from "@heroicons/react/24/outline";
+import { Button, Table } from "@heroui/react";
 import { Card } from "@/ui/Card";
 import { RatingChip } from "@/ui/RatingChip";
 import { formatDate, hours } from "@/utils/utils";
@@ -7,10 +8,11 @@ import { formatDate, hours } from "@/utils/utils";
 type PastWeekTableProps = {
   /** The user's check-ins, newest first (as the API returns them). */
   checkIns: CheckIn[];
+  onEdit: (checkIn: CheckIn) => void;
 };
 
-/** The last seven check-ins, plus the average sleep over the last fourteen. */
-export function PastWeekTable({ checkIns }: PastWeekTableProps) {
+/** The last seven check-ins with an edit button each, plus the average sleep over the last fourteen. */
+export function PastWeekTable({ checkIns, onEdit }: PastWeekTableProps) {
   const pastWeek = checkIns.slice(0, 7);
   const lastFortnight = checkIns.slice(0, 14);
   const usualSleepMinutes = lastFortnight.length
@@ -30,6 +32,9 @@ export function PastWeekTable({ checkIns }: PastWeekTableProps) {
               <Table.Column className="text-end">Mood</Table.Column>
               <Table.Column className="text-end">Energy</Table.Column>
               <Table.Column className="text-end">Stress</Table.Column>
+              <Table.Column className="text-end">
+                <span className="sr-only">Actions</span>
+              </Table.Column>
             </Table.Header>
             <Table.Body
               className="rounded-sm"
@@ -56,6 +61,17 @@ export function PastWeekTable({ checkIns }: PastWeekTableProps) {
                   </Table.Cell>
                   <Table.Cell className="text-end">
                     <RatingChip value={checkIn.stress} reverse />
+                  </Table.Cell>
+                  <Table.Cell className="text-end">
+                    <Button
+                      isIconOnly
+                      size="sm"
+                      variant="ghost"
+                      aria-label={`Edit check-in for ${formatDate(checkIn.date)}`}
+                      onPress={() => onEdit(checkIn)}
+                    >
+                      <PencilIcon className="size-4" aria-hidden />
+                    </Button>
                   </Table.Cell>
                 </Table.Row>
               ))}

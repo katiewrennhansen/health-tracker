@@ -1,7 +1,10 @@
 import { dailyCheckins } from "./schema.ts";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { db } from "./client.ts";
-import type { CheckInInput } from "@health-tracker/shared";
+import type { CheckInInput, CheckInPatch } from "@health-tracker/shared";
+
+/** The unique constraint allowing one check-in per user per day. */
+export const oneCheckInPerDay = "daily_checkins_user_date_unique";
 
 const generateCheckInSelect = (a: typeof dailyCheckins) => ({
   id: a.id,
@@ -33,4 +36,19 @@ export const createCheckIn = async (
     .returning(generateCheckInSelect(dailyCheckins));
 
   return row;
+};
+
+/** Updates only the fields in `patch`. Returns null if the user has no check-in with that ID. */
+export const updateCheckIn = async (
+  userId: string,
+  id: string,
+  patch: CheckInPatch,
+) => {
+  const [row] = await db
+    .update(dailyCheckins)
+    .set(patch)
+    .where(and(eq(dailyCheckins.userId, userId), eq(dailyCheckins.id, id)))
+    .returning(generateCheckInSelect(dailyCheckins));
+
+  return row ?? null;
 };

@@ -1,6 +1,7 @@
 import { Spinner } from "@heroui/react";
 import { useState } from "react";
-import { CheckInModal } from "@/features/Today/CheckInModal";
+import { format } from "date-fns";
+import { CheckInModal } from "@/components/CheckInModal";
 import { CheckInReminder } from "@/features/Today/CheckInReminder";
 import { FactorsCard } from "@/features/Today/FactorsCard";
 import { ReadinessCard } from "@/features/Today/ReadinessCard";
@@ -14,8 +15,10 @@ export function Today() {
   const { checkedInToday } = useTodayCheckIn();
 
   return (
-    <section className="flex flex-col gap-2">
-      <h1 className="text-xl font-semibold">Today</h1>
+    <section className="flex flex-col gap-4">
+      <h1 className="text-xl font-semibold">
+        {format(new Date(), "EEEE, MMMM do")}
+      </h1>
 
       {!checkedInToday && (
         <CheckInReminder onStartCheckIn={() => setCheckInModalOpen(true)} />

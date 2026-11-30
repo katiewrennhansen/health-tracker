@@ -1,4 +1,8 @@
-import { type CheckInInput, checkInSchema } from "@health-tracker/shared";
+import {
+  type CheckInInput,
+  type CheckInPatch,
+  checkInSchema,
+} from "@health-tracker/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { checkInsQueryKey } from "@/queries/useCheckIns";
 import { adviceQueryKey } from "@/queries/useAdvice";
@@ -25,5 +29,15 @@ export const useCheckInsMutation = () => {
     onSuccess: refetchCheckIns,
   });
 
-  return { createCheckin };
+  const updateCheckIn = useMutation({
+    mutationFn: ({ id, patch }: { id: string; patch: CheckInPatch }) =>
+      api(`/check-ins/${id}`, {
+        method: "PATCH",
+        body: patch,
+        schema: checkInSchema,
+      }),
+    onSuccess: refetchCheckIns,
+  });
+
+  return { createCheckin, updateCheckIn };
 };
