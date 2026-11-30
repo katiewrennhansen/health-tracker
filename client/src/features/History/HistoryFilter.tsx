@@ -1,12 +1,16 @@
 import { type Key, ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import clsx from "clsx";
 
-export type HistoryView = "workouts" | "injuries";
+export type HistoryView =
+  "workouts" | "alcohol" | "illnesses" | "injuries" | "trips";
 
 /** Menu options, in order, with the colour of each one's dot. Add more as their tables are built. */
 const views: readonly { value: HistoryView; label: string; dot: string }[] = [
   { value: "workouts", label: "Workouts", dot: "bg-accent" },
+  { value: "alcohol", label: "Alcohol", dot: "bg-default-foreground" },
+  { value: "illnesses", label: "Illness", dot: "bg-danger" },
   { value: "injuries", label: "Injury", dot: "bg-warning" },
+  { value: "trips", label: "Travel", dot: "bg-success" },
 ];
 
 type HistoryFilterProps = {

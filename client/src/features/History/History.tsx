@@ -3,20 +3,36 @@ import { Spinner } from "@heroui/react";
 import { useState } from "react";
 import { ActivityModal } from "@/components/ActivityModal";
 import { ActivitiesTable } from "@/features/History/ActivitiesTable";
+import { AlcoholTable } from "@/features/History/AlcoholTable";
 import {
   type HistoryView,
   HistoryFilter,
 } from "@/features/History/HistoryFilter";
+import { IllnessesTable } from "@/features/History/IllnessesTable";
 import { InjuriesTable } from "@/features/History/InjuriesTable";
+import { TripsTable } from "@/features/History/TripsTable";
 import { useActivities } from "@/queries/useActivities";
+import { useAlcohol } from "@/queries/useAlcohol";
+import { useIllnesses } from "@/queries/useIllnesses";
 import { useInjuries } from "@/queries/useInjuries";
+import { useTravel } from "@/queries/useTravel";
 
-/** History page: a menu to pick what to show (workouts or injuries), then that table. */
+/** History page: a menu to pick what to show (workouts, alcohol, illnesses, injuries or trips), then that table. */
 export function History() {
   const [view, setView] = useState<HistoryView>("workouts");
   const activities = useActivities();
+  const alcohol = useAlcohol();
+  const illnesses = useIllnesses();
   const injuries = useInjuries();
-  const selected = view === "workouts" ? activities : injuries;
+  const trips = useTravel();
+  // The query behind the selected table, for its loading and error states.
+  const selected = {
+    workouts: activities,
+    alcohol,
+    illnesses,
+    injuries,
+    trips,
+  }[view];
 
   const [activityModalOpen, setActivityModalOpen] = useState(false);
   const [selectedActivity, setSelectedActivity] = useState<Activity>();
@@ -47,9 +63,16 @@ export function History() {
           handleOpenActivityModal={handleOpenActivityModal}
         />
       )}
+      {view === "alcohol" && alcohol.data && (
+        <AlcoholTable entries={alcohol.data} />
+      )}
+      {view === "illnesses" && illnesses.data && (
+        <IllnessesTable illnesses={illnesses.data} />
+      )}
       {view === "injuries" && injuries.data && (
         <InjuriesTable injuries={injuries.data} />
       )}
+      {view === "trips" && trips.data && <TripsTable trips={trips.data} />}
 
       {activityModalOpen && (
         <ActivityModal
