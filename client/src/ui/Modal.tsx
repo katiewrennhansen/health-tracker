@@ -6,11 +6,16 @@ type ModalProps = {
   onClose: () => void;
 };
 
-export default function Modal({ onClose, title, children }: ModalProps) {
+export default function Modal({
+  onClose,
+  title,
+  children,
+  size = "md",
+}: ModalProps & { size?: "sm" | "md" | "lg" }) {
   return (
     <HeroModal isOpen={true} onOpenChange={onClose}>
       <HeroModal.Backdrop>
-        <HeroModal.Container>
+        <HeroModal.Container size={size}>
           <HeroModal.Dialog className="rounded-sm">
             <HeroModal.CloseTrigger />
             <HeroModal.Header>

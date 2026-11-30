@@ -1,5 +1,7 @@
 import {
+  type Activity,
   type ActivityInput,
+  type ActivityPatch,
   type ActivityType,
   activityInputSchema,
 } from "@health-tracker/shared";
@@ -13,6 +15,11 @@ import { useActivitiesMutation } from "@/queries/useActivitiesMutations";
 import { Alert, Button, toast } from "@/ui";
 import { NumberField } from "@/ui/NumberField";
 import { today } from "@/utils/utils";
+
+type ActivityFormProps = {
+  onSaved: () => void;
+  activity?: Activity;
+};
 
 const typeOptions: readonly Choice<ActivityType>[] = [
   { value: "run", label: "Run" },
@@ -40,20 +47,20 @@ const effortWord = (effort: number) => {
 };
 
 /** Logs a workout: what kind, when, how long and how hard. */
-export function WorkoutForm() {
-  const { createActivity } = useActivitiesMutation();
+export function ActivityForm({ onSaved, activity }: ActivityFormProps) {
+  const { createActivity, updateActivity } = useActivitiesMutation();
   const {
     control,
     handleSubmit,
     reset,
-    formState: { isSubmitting, isSubmitSuccessful },
+    formState: { isSubmitSuccessful, dirtyFields },
   } = useForm<ActivityInput>({
     resolver: zodResolver(activityInputSchema),
     defaultValues: {
-      date: today(),
-      type: "run",
-      durationMinutes: 0,
-      effort: 0,
+      date: activity?.date ?? today(),
+      type: activity?.type ?? "run",
+      durationMinutes: activity?.durationMinutes ?? 0,
+      effort: activity?.effort ?? 0,
     },
   });
   // Read just these two for the load preview, without re-rendering the whole form on every change.
@@ -63,13 +70,38 @@ export function WorkoutForm() {
   });
 
   const onSubmit = async (values: ActivityInput) => {
-    try {
-      await createActivity.mutateAsync(values);
-      toast.success("Workout saved. Today's advice will update.");
-    } catch {
-      toast.danger("Couldn't save the workout. Please try again.");
+    if (!activity) {
+      try {
+        await createActivity.mutateAsync(values);
+        onSaved();
+        toast.success("Workout saved. Today's advice will update.");
+      } catch {
+        toast.danger("Couldn't save the workout. Please try again.");
+      }
+    } else {
+      // Editing: send only the fields the user changed.
+      const patch: ActivityPatch = {};
+      if (dirtyFields.date) patch.date = values.date;
+      if (dirtyFields.type) patch.type = values.type;
+      if (dirtyFields.durationMinutes)
+        patch.durationMinutes = values.durationMinutes;
+      if (dirtyFields.effort) patch.effort = values.effort;
+
+      try {
+        await updateActivity.mutateAsync(
+          { id: activity.id, patch },
+          { onSuccess: onSaved },
+        );
+
+        onSaved();
+        toast.success("Workout saved. Today's advice will update.");
+      } catch {
+        toast.danger("Couldn't save the workout. Please try again.");
+      }
     }
   };
+
+  const isSaving = createActivity.isPending || updateActivity.isPending;
 
   // Clear the form after a successful save, keeping the success flag so the message stays visible.
   useEffect(() => {
@@ -179,11 +211,7 @@ export function WorkoutForm() {
       />
 
       <div className="flex justify-end">
-        <Button
-          type="submit"
-          isDisabled={isSubmitting}
-          isLoading={isSubmitting}
-        >
+        <Button type="submit" isDisabled={isSaving} isLoading={isSaving}>
           Save workout
         </Button>
       </div>

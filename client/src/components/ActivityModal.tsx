@@ -1,6 +1,6 @@
 import Modal from "@/ui/Modal";
-import { ActivityForm } from "@/components/ActivityForm";
 import type { Activity } from "@health-tracker/shared";
+import { ActivityForm } from "@/features/LogEvents/ActivityForm";
 
 type ActivityModalProps = {
   onClose: () => void;
@@ -14,6 +14,7 @@ export function ActivityModal({ onClose, activity }: ActivityModalProps) {
     <Modal
       title={activity ? "Edit activity" : "Add activity"}
       onClose={onClose}
+      size="lg"
     >
       <ActivityForm onSaved={onClose} activity={activity} />
     </Modal>

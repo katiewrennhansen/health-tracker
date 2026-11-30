@@ -6,7 +6,7 @@ import { type EventType, eventTypes } from "@/features/LogEvents/types";
 import { IllnessForm } from "@/features/LogEvents/IllnessForm";
 import { InjuryForm } from "@/features/LogEvents/InjuryForm";
 import { TravelForm } from "@/features/LogEvents/TravelForm";
-import { WorkoutForm } from "@/features/LogEvents/WorkoutForm";
+import { WorkoutForm } from "@/features/LogEvents/ActivityForm";
 import { Card } from "@/ui/Card";
 
 /**
