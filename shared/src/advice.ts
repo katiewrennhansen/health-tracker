@@ -20,7 +20,7 @@ export const factorKeySchema = z.enum([
  * How a factor affects today: forces a rest day, limits (lowers) readiness, is within the usual
  * range, or doesn't apply (nothing logged).
  */
-export const factorEffectSchema = z.enum(["rest", "limits", "normal", "none"]);
+export const factorEffectSchema = z.enum(["rest", "limits", "none"]);
 
 /** One thing behind today's readiness, compared with the user's usual. */
 export const factorSchema = z.strictObject({

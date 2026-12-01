@@ -1,5 +1,5 @@
 import type { Activity } from "@health-tracker/shared";
-import { PencilIcon, TrashIcon } from "@heroicons/react/24/outline";
+import { PencilIcon, TrashIcon } from "@heroicons/react/24/solid";
 import { Button, Table, toast } from "@heroui/react";
 import { Card } from "@/ui/Card";
 import { useActivitiesMutation } from "@/queries/useActivitiesMutations";
@@ -63,7 +63,7 @@ export function ActivitiesTable({
                       isIconOnly
                       aria-label={`Edit ${activity.type} on ${activity.date}`}
                       size="sm"
-                      variant="ghost"
+                      variant="outline"
                       onPress={() => handleOpenActivityModal(activity)}
                     >
                       <PencilIcon className="size-4" />
@@ -72,7 +72,7 @@ export function ActivitiesTable({
                       isIconOnly
                       aria-label={`Delete ${activity.type} on ${activity.date}`}
                       size="sm"
-                      variant="ghost"
+                      variant="danger-soft"
                       onPress={() => handleDelete(activity.id)}
                       // Only the row being deleted shows as pending.
                       isPending={
@@ -80,7 +80,7 @@ export function ActivitiesTable({
                         deleteActivity.variables === activity.id
                       }
                     >
-                      <TrashIcon className="size-4 text-danger" />
+                      <TrashIcon className="size-4" />
                     </Button>
                   </Table.Cell>
                 </Table.Row>

@@ -26,12 +26,11 @@ const factorIcons: Record<FactorKey, ComponentType<SVGProps<SVGSVGElement>>> = {
 
 const effectChips: Record<
   FactorEffect,
-  { label: string; color: "danger" | "warning" | "default" }
+  { label: string; color: "danger" | "warning" | "success" }
 > = {
   rest: { label: "Rest", color: "danger" },
   limits: { label: "Limits", color: "warning" },
-  normal: { label: "Normal", color: "default" },
-  none: { label: "No effect", color: "default" },
+  none: { label: "Clear", color: "success" },
 };
 
 type FactorsCardProps = {

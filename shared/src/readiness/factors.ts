@@ -158,7 +158,7 @@ const trainingLoadFactor = (
         reason:
           "your training load has jumped sharply compared with the previous 4 weeks",
       }
-    : { ...base, detail, effect: "normal" };
+    : { ...base, detail, effect: "none" };
 };
 
 const sleepFactor = (
@@ -183,7 +183,7 @@ const sleepFactor = (
       reason: "you slept under 8 hours",
     };
   }
-  return { ...base, detail, effect: "normal" };
+  return { ...base, detail, effect: "none" };
 };
 
 /**
@@ -220,7 +220,7 @@ const ratingFactor = (
             ? "your muscles are sorer than usual"
             : "your stress is higher than usual",
       }
-    : { ...base, detail, effect: "normal" };
+    : { ...base, detail, effect: "none" };
 };
 
 const alcoholFactor = (
@@ -239,7 +239,7 @@ const alcoholFactor = (
   const detail = `${drinks} ${drinks === 1 ? "drink" : "drinks"} last night`;
   return drinks >= drinksThatLimit
     ? { ...base, detail, effect: "limits", reason: `you had ${detail}` }
-    : { ...base, detail, effect: "normal" };
+    : { ...base, detail, effect: "none" };
 };
 
 /** Worst-first order for picking the illness to describe. */

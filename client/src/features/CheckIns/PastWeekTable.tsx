@@ -1,5 +1,5 @@
 import type { CheckIn } from "@health-tracker/shared";
-import { PencilIcon } from "@heroicons/react/24/outline";
+import { PencilIcon } from "@heroicons/react/24/solid";
 import { Button, Table } from "@heroui/react";
 import { Card } from "@/ui/Card";
 import { RatingChip } from "@/ui/RatingChip";
@@ -32,9 +32,7 @@ export function PastWeekTable({ checkIns, onEdit }: PastWeekTableProps) {
               <Table.Column className="text-end">Mood</Table.Column>
               <Table.Column className="text-end">Energy</Table.Column>
               <Table.Column className="text-end">Stress</Table.Column>
-              <Table.Column className="text-end">
-                <span className="sr-only">Actions</span>
-              </Table.Column>
+              <Table.Column className="text-end">Actions</Table.Column>
             </Table.Header>
             <Table.Body
               className="rounded-sm"
@@ -62,15 +60,16 @@ export function PastWeekTable({ checkIns, onEdit }: PastWeekTableProps) {
                   <Table.Cell className="text-end">
                     <RatingChip value={checkIn.stress} reverse />
                   </Table.Cell>
-                  <Table.Cell className="text-end">
+                  {/* Check-ins can be edited but not deleted, so there's no delete button. */}
+                  <Table.Cell className="flex justify-end gap-2">
                     <Button
                       isIconOnly
-                      size="sm"
-                      variant="ghost"
                       aria-label={`Edit check-in for ${formatDate(checkIn.date)}`}
+                      size="sm"
+                      variant="outline"
                       onPress={() => onEdit(checkIn)}
                     >
-                      <PencilIcon className="size-4" aria-hidden />
+                      <PencilIcon className="size-4" />
                     </Button>
                   </Table.Cell>
                 </Table.Row>

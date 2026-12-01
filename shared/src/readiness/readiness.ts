@@ -49,7 +49,7 @@ const joinReasons = (reasons: readonly string[]) => {
 
 const summaryFor = (readiness: Readiness, factors: readonly Factor[]) => {
   const reasons = factors
-    .filter((f) => f.reason && f.effect !== "normal" && f.effect !== "none")
+    .filter((f) => f.reason && f.effect !== "none")
     .map((f) => f.reason ?? "");
   if (reasons.length === 0) {
     return `Nothing you've logged is holding you back. ${closingLines[readiness]}`;
