@@ -17,21 +17,22 @@ A web app with two logs (activities and life events: alcohol, elevation, illness
 
 ## Commands (run from the repo root)
 
-| Command                        | What it does                                                                                           |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `npm install`                  | Install all workspaces                                                                                 |
-| `npm run dev`                  | API server on http://localhost:3001 and client (Vite) on http://localhost:5173, both reloading on save |
-| `npm run build`                | `tsc -b` (type-checks and builds shared, server, client), then `vite build` for the client             |
-| `npm run typecheck`            | Type-check everything without emitting                                                                 |
-| `npm run clean`                | Remove build output                                                                                    |
-| `npm run db:start` / `db:stop` | Start or stop this project's own Postgres (data in `.postgres-data/`, port 5433)                       |
-| `npm run db:generate`          | Generate a migration from `server/src/db/schema.ts`                                                    |
-| `npm run db:migrate`           | Apply pending migrations                                                                               |
-| `npm run lint`                 | ESLint with type-aware typescript-eslint rules                                                         |
-| `npm run lint:fix`             | Auto-fix what ESLint can                                                                               |
-| `npm run format`               | Format everything with Prettier (`format:check` only reports)                                          |
+| Command                        | What it does                                                                                                               |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `npm install`                  | Install all workspaces                                                                                                     |
+| `npm run dev`                  | API server on http://localhost:3001 and client (Vite) on http://localhost:5173, both reloading on save                     |
+| `npm run build`                | `tsc -b` (type-checks and builds shared, server, client), then `vite build` for the client                                 |
+| `npm run typecheck`            | Type-check everything without emitting                                                                                     |
+| `npm run clean`                | Remove build output                                                                                                        |
+| `npm run db:start` / `db:stop` | Start or stop this project's own Postgres (data in `.postgres-data/`, port 5433)                                           |
+| `npm run db:generate`          | Generate a migration from `server/src/db/schema.ts`                                                                        |
+| `npm run db:migrate`           | Apply pending migrations                                                                                                   |
+| `npm run lint`                 | ESLint with type-aware typescript-eslint rules                                                                             |
+| `npm run lint:fix`             | Auto-fix what ESLint can                                                                                                   |
+| `npm test`                     | Run the client tests once (Vitest + React Testing Library); `npm run test:watch -w @health-tracker/client` re-runs on save |
+| `npm run format`               | Format everything with Prettier (`format:check` only reports)                                                              |
 
-Run `npm run format`, `npm run lint` and `npm run build` (and tests, once they exist) before reporting a change as finished. CI (`.github/workflows/ci.yml`) runs the same checks on every push and pull request; when tests are added, add a test step there too. Fix lint errors rather than disabling rules; if a disable is truly needed, use a single-line `eslint-disable-next-line` with a reason.
+Run `npm run format`, `npm run lint`, `npm run build` and `npm test` before reporting a change as finished. CI (`.github/workflows/ci.yml`) runs the same checks on every push and pull request. Fix lint errors rather than disabling rules; if a disable is truly needed, use a single-line `eslint-disable-next-line` with a reason.
 
 ## Layout
 
@@ -62,6 +63,7 @@ Inside the client, import from `client/src` with the `@/` alias (`@/components/A
 - **One component per file.** Each React component lives in its own file named after it (`components/AccountMenu.tsx` exports `AccountMenu`), including small helpers used by only one parent. Hooks go in `client/src/hooks/` (or `client/src/queries/` for TanStack Query hooks), one per file.
 - **Functions are arrow consts; components are function declarations.** Write every non-component function (utilities, hooks, server handlers and queries) as `const name = (...) => { ... }`, exported as `export const`. React components stay `export function ComponentName(...)`. Arrow consts aren't hoisted, so define them before any code that calls them while the module loads. In `.tsx` files, write generic arrows as `<T,>(...) =>` so they aren't read as JSX.
 - **Props get a named type above the component.** Declare them as `type <Component>Props = { ... }` directly above the component and use it in the signature (`export function SidebarContent({ isExpanded, onToggle }: SidebarContentProps)`). Use `type`, not `interface`, and don't write the props type inline in the parameter list.
+- **Tests.** Client tests use Vitest and React Testing Library, live next to the file they test as `Name.test.tsx`, and import `describe`/`it`/`expect`/`vi` from `vitest` (no globals). Query the way a user would (`getByRole`, `getByLabelText`, `getByText`) and drive interactions with `@testing-library/user-event`. Shared setup (jest-dom matchers, cleanup) is in `client/src/test/setup.ts`.
 - **Conditional class names use `clsx`.** Combine Tailwind classes with `clsx("base classes", isActive && "bg-accent-soft", isExpanded ? "w-64" : "w-18")`, not template strings with `${...}`. Plain static class names stay as a string.
 - **Client data flow.** All fetching goes through TanStack Query hooks. Any activity or event mutation invalidates the advice query.
 - TypeScript is strict; do not use `any` or `@ts-ignore` to get past errors.

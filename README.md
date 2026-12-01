@@ -80,6 +80,7 @@ Run from the repo root:
 | `npm run typecheck`   | Type-check everything without writing output                                          |
 | `npm run lint`        | Run ESLint across all packages                                                        |
 | `npm run lint:fix`    | Fix what ESLint can fix automatically                                                 |
+| `npm test`            | Run the client tests (Vitest + React Testing Library)                                 |
 | `npm run format`      | Format all files with Prettier (`npm run format:check` only reports)                  |
 | `npm run clean`       | Remove build output                                                                   |
 | `npm run db:start`    | Start the local Postgres server, creating it and the database on first run            |

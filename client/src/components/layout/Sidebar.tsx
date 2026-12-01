@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { Drawer } from "@heroui/react";
 import { useState } from "react";
 import { SidebarContent } from "@/components/layout/SidebarContent";
-import { useMediaQuery } from "react-hooks-ts";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 export function Sidebar() {
   const isPhone = !useMediaQuery("(min-width: 768px)");
