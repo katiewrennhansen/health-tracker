@@ -17,7 +17,9 @@ import { NumberField } from "@/ui/NumberField";
 import { today } from "@/utils/utils";
 
 type ActivityFormProps = {
-  onSaved: () => void;
+  /** Called after a successful save, e.g. to close the modal the form is in. */
+  onSaved?: () => void;
+  /** The activity to edit; leave out to log a new one. */
   activity?: Activity;
 };
 
@@ -73,7 +75,7 @@ export function ActivityForm({ onSaved, activity }: ActivityFormProps) {
     if (!activity) {
       try {
         await createActivity.mutateAsync(values);
-        onSaved();
+        onSaved?.();
         toast.success("Workout saved. Today's advice will update.");
       } catch {
         toast.danger("Couldn't save the workout. Please try again.");
@@ -87,13 +89,15 @@ export function ActivityForm({ onSaved, activity }: ActivityFormProps) {
         patch.durationMinutes = values.durationMinutes;
       if (dirtyFields.effort) patch.effort = values.effort;
 
-      try {
-        await updateActivity.mutateAsync(
-          { id: activity.id, patch },
-          { onSuccess: onSaved },
-        );
+      // Nothing changed: there's nothing to send (the API rejects an empty update).
+      if (Object.keys(patch).length === 0) {
+        onSaved?.();
+        return;
+      }
 
-        onSaved();
+      try {
+        await updateActivity.mutateAsync({ id: activity.id, patch });
+        onSaved?.();
         toast.success("Workout saved. Today's advice will update.");
       } catch {
         toast.danger("Couldn't save the workout. Please try again.");

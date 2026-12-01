@@ -1,5 +1,7 @@
 import {
+  type Illness,
   type IllnessInput,
+  type IllnessPatch,
   type IllnessSeverity,
   type IllnessSymptom,
   illnessInputSchema,
@@ -38,32 +40,62 @@ const defaultValues: IllnessInput = {
   symptoms: [],
 };
 
-/** Logs an illness: when it started and ended, how bad it is, and the symptoms. */
-export function IllnessForm() {
-  const { createIllness } = useIllnessesMutations();
+type IllnessFormProps = {
+  /** The illness to edit; leave out to log a new one. */
+  illness?: Illness;
+  /** Called after a successful save, e.g. to close the modal the form is in. */
+  onSaved?: () => void;
+};
+
+/**
+ * Logs an illness (when it started and ended, how bad it is, and the symptoms), or edits
+ * `illness`, sending only the fields that changed.
+ */
+export function IllnessForm({ illness, onSaved }: IllnessFormProps) {
+  const { createIllness, updateIllness } = useIllnessesMutations();
   const {
     control,
     handleSubmit,
     reset,
-    formState: { isSubmitting, isSubmitSuccessful },
+    formState: { isSubmitting, isSubmitSuccessful, dirtyFields },
   } = useForm<IllnessInput>({
     resolver: zodResolver(illnessInputSchema),
-    defaultValues,
+    defaultValues: illness
+      ? {
+          startDate: illness.startDate,
+          endDate: illness.endDate,
+          severity: illness.severity,
+          symptoms: illness.symptoms,
+        }
+      : defaultValues,
   });
+
+  const saveChanges = async (existing: Illness, values: IllnessInput) => {
+    const patch: IllnessPatch = {};
+    if (dirtyFields.startDate) patch.startDate = values.startDate;
+    if (dirtyFields.endDate) patch.endDate = values.endDate;
+    if (dirtyFields.severity) patch.severity = values.severity;
+    if (dirtyFields.symptoms) patch.symptoms = values.symptoms;
+    // Nothing changed: there's nothing to send (the API rejects an empty update).
+    if (Object.keys(patch).length === 0) return;
+    await updateIllness.mutateAsync({ id: existing.id, patch });
+  };
 
   const onSubmit = async (values: IllnessInput) => {
     try {
-      await createIllness.mutateAsync(values);
-      toast.success("Illness saved.");
+      if (illness) await saveChanges(illness, values);
+      else await createIllness.mutateAsync(values);
+      toast.success(illness ? "Illness updated." : "Illness saved.");
+      onSaved?.();
     } catch {
       toast.danger("Couldn't save the illness. Please try again.");
     }
   };
 
-  // Clear the form after a successful save, keeping the success flag so the message stays visible.
+  // After logging a new illness, clear the form for the next one (an edit closes its modal instead).
   useEffect(() => {
-    if (isSubmitSuccessful) reset();
-  }, [isSubmitSuccessful, reset]);
+    if (isSubmitSuccessful && !illness) reset();
+  }, [isSubmitSuccessful, illness, reset]);
 
   return (
     <form
@@ -181,7 +213,7 @@ export function IllnessForm() {
           isDisabled={isSubmitting}
           isLoading={isSubmitting}
         >
-          Save illness
+          {illness ? "Save changes" : "Save illness"}
         </Button>
       </div>
     </form>

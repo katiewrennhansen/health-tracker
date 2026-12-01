@@ -1,6 +1,11 @@
 import { Router } from "express";
 import { signedInUserId } from "../middleware/auth.ts";
-import { getIllnesses, createIllness, updateIllness } from "../db/illnesses.ts";
+import {
+  createIllness,
+  deleteIllness,
+  getIllnesses,
+  updateIllness,
+} from "../db/illnesses.ts";
 import { isCheckViolation } from "../db/errors.ts";
 import {
   illnessIdSchema,
@@ -66,6 +71,22 @@ illnessesRouter.patch("/:id", async (req, res) => {
     }
     throw err;
   }
+});
+
+// DELETE /api/illnesses/:id: removes one of the user's illnesses.
+illnessesRouter.delete("/:id", async (req, res) => {
+  const id = illnessIdSchema.safeParse(req.params.id);
+  if (!id.success) {
+    res.status(400).json({ error: "Invalid ID", issues: id.error.issues });
+    return;
+  }
+  // Same 404 for unknown IDs and other users' illnesses, so IDs can't be probed.
+  const deleted = await deleteIllness(signedInUserId(req), id.data);
+  if (!deleted) {
+    res.status(404).json({ error: "Illness not found" });
+    return;
+  }
+  res.status(204).end();
 });
 
 export default illnessesRouter;

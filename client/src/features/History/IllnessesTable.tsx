@@ -1,5 +1,7 @@
 import type { Illness, IllnessSymptom } from "@health-tracker/shared";
-import { Chip, Table } from "@heroui/react";
+import { PencilIcon, TrashIcon } from "@heroicons/react/24/solid";
+import { Button, Chip, Table, toast } from "@heroui/react";
+import { useIllnessesMutations } from "@/queries/useIllnessesMutations";
 import { Card } from "@/ui/Card";
 import { capitalize, formatDate } from "@/utils/utils";
 
@@ -15,20 +17,36 @@ const symptomLabels: Record<IllnessSymptom, string> = {
 
 type IllnessesTableProps = {
   illnesses: Illness[];
+  onEdit: (illness: Illness) => void;
 };
 
-/** The user's illnesses, newest first: when, how bad, the symptoms, and whether it's over yet. */
-export function IllnessesTable({ illnesses }: IllnessesTableProps) {
+/**
+ * The user's illnesses, newest first: when, how bad, the symptoms, and whether it's over yet,
+ * with edit and delete buttons per row.
+ */
+export function IllnessesTable({ illnesses, onEdit }: IllnessesTableProps) {
+  const { deleteIllness } = useIllnessesMutations();
+
+  const handleDelete = async (id: string) => {
+    try {
+      await deleteIllness.mutateAsync(id);
+      toast.success("Illness deleted");
+    } catch {
+      toast.danger("Failed to delete illness");
+    }
+  };
+
   return (
     <Card title="Illnesses">
       <Table variant="secondary">
         <Table.ScrollContainer>
-          <Table.Content aria-label="Illnesses" className="min-w-[640px]">
+          <Table.Content aria-label="Illnesses" className="min-w-[720px]">
             <Table.Header>
               <Table.Column isRowHeader>Started</Table.Column>
               <Table.Column>Severity</Table.Column>
               <Table.Column>Symptoms</Table.Column>
               <Table.Column>Ended</Table.Column>
+              <Table.Column className="text-end">Actions</Table.Column>
             </Table.Header>
             <Table.Body
               className="rounded-sm"
@@ -55,6 +73,31 @@ export function IllnessesTable({ illnesses }: IllnessesTableProps) {
                         <Chip.Label>Ongoing</Chip.Label>
                       </Chip>
                     )}
+                  </Table.Cell>
+                  <Table.Cell className="flex justify-end gap-2">
+                    <Button
+                      isIconOnly
+                      aria-label={`Edit illness from ${formatDate(illness.startDate)}`}
+                      size="sm"
+                      variant="outline"
+                      onPress={() => onEdit(illness)}
+                    >
+                      <PencilIcon className="size-4" />
+                    </Button>
+                    <Button
+                      isIconOnly
+                      aria-label={`Delete illness from ${formatDate(illness.startDate)}`}
+                      size="sm"
+                      variant="danger-soft"
+                      onPress={() => handleDelete(illness.id)}
+                      // Only the row being deleted shows as pending.
+                      isPending={
+                        deleteIllness.isPending &&
+                        deleteIllness.variables === illness.id
+                      }
+                    >
+                      <TrashIcon className="size-4" />
+                    </Button>
                   </Table.Cell>
                 </Table.Row>
               ))}

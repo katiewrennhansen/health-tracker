@@ -39,5 +39,10 @@ export const useIllnessesMutations = () => {
     onSuccess: refetchIllnesses,
   });
 
-  return { createIllness, updateIllness };
+  const deleteIllness = useMutation({
+    mutationFn: (id: string) => api(`/illnesses/${id}`, { method: "DELETE" }),
+    onSuccess: refetchIllnesses,
+  });
+
+  return { createIllness, updateIllness, deleteIllness };
 };

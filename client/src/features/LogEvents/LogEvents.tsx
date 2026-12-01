@@ -6,7 +6,7 @@ import { type EventType, eventTypes } from "@/features/LogEvents/types";
 import { IllnessForm } from "@/features/LogEvents/IllnessForm";
 import { InjuryForm } from "@/features/LogEvents/InjuryForm";
 import { TravelForm } from "@/features/LogEvents/TravelForm";
-import { WorkoutForm } from "@/features/LogEvents/ActivityForm";
+import { ActivityForm } from "@/features/LogEvents/ActivityForm";
 import { Card } from "@/ui/Card";
 
 /**
@@ -46,7 +46,7 @@ export function LogEvents() {
                 </div>
               </div>
             )}
-            {eventType === "workout" && <WorkoutForm />}
+            {eventType === "workout" && <ActivityForm />}
             {eventType === "alcohol" && <AlcoholForm />}
             {eventType === "illness" && <IllnessForm />}
             {eventType === "injury" && <InjuryForm />}

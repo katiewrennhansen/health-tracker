@@ -47,3 +47,14 @@ export const updateIllness = async (
 
   return row ?? null;
 };
+
+/** Deletes one of the user's illnesses. Returns false if the user has no illness with that ID. */
+export const deleteIllness = async (
+  userId: string,
+  id: string,
+): Promise<boolean> => {
+  const result = await db
+    .delete(illnesses)
+    .where(and(eq(illnesses.userId, userId), eq(illnesses.id, id)));
+  return (result.rowCount ?? 0) > 0;
+};
