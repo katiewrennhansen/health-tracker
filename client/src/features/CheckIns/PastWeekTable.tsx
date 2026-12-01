@@ -23,10 +23,8 @@ const columns: readonly TableColumn[] = [
 /** The last seven check-ins with an edit button each, plus the average sleep over the last fourteen. */
 export function PastWeekTable({ checkIns, onEdit }: PastWeekTableProps) {
   const pastWeek = checkIns.slice(0, 7);
-  const lastFortnight = checkIns.slice(0, 14);
-  const usualSleepMinutes = lastFortnight.length
-    ? lastFortnight.reduce((total, c) => total + c.sleepMinutes, 0) /
-      lastFortnight.length
+  const usualSleepMinutes = pastWeek.length
+    ? pastWeek.reduce((total, c) => total + c.sleepMinutes, 0) / pastWeek.length
     : null;
 
   return (
@@ -74,7 +72,7 @@ export function PastWeekTable({ checkIns, onEdit }: PastWeekTableProps) {
       </Table>
       {usualSleepMinutes !== null && (
         <div className="text-sm text-muted">
-          {`Your usual sleep: ${hours(usualSleepMinutes)} (${lastFortnight.length}-day average)`}
+          {`Sleep: ${hours(usualSleepMinutes)} (7-day average)`}
         </div>
       )}
     </Card>
