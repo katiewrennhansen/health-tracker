@@ -1,4 +1,9 @@
-import { type AlcoholInput, alcoholInputSchema } from "@health-tracker/shared";
+import {
+  type Alcohol,
+  type AlcoholInput,
+  type AlcoholPatch,
+  alcoholInputSchema,
+} from "@health-tracker/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -17,32 +22,54 @@ const drinkOptions: readonly Choice<string>[] = [
   { value: manyDrinks, label: manyDrinks },
 ];
 
-/** Logs how many drinks the user had on a day. */
-export function AlcoholForm() {
-  const { createAlcohol } = useAlcoholMutations();
+type AlcoholFormProps = {
+  /** The entry to edit; leave out to log a new one. */
+  entry?: Alcohol;
+  /** Called after a successful save, e.g. to close the modal the form is in. */
+  onSaved?: () => void;
+};
+
+/** Logs how many drinks the user had on a day, or edits `entry`, sending only what changed. */
+export function AlcoholForm({ entry, onSaved }: AlcoholFormProps) {
+  const { createAlcohol, updateAlcohol } = useAlcoholMutations();
   const {
     control,
     handleSubmit,
     reset,
-    formState: { isSubmitting, isSubmitSuccessful },
+    formState: { isSubmitting, isSubmitSuccessful, dirtyFields },
   } = useForm<AlcoholInput>({
     resolver: zodResolver(alcoholInputSchema),
-    defaultValues: { date: today(), drinks: 0 },
+    defaultValues: entry
+      ? { date: entry.date, drinks: entry.drinks }
+      : { date: today(), drinks: 0 },
   });
+
+  const saveChanges = async (existing: Alcohol, values: AlcoholInput) => {
+    const patch: AlcoholPatch = {};
+    if (dirtyFields.date) patch.date = values.date;
+    if (dirtyFields.drinks) patch.drinks = values.drinks;
+    // Nothing changed: there's nothing to send (the API rejects an empty update).
+    if (Object.keys(patch).length === 0) return;
+    await updateAlcohol.mutateAsync({ id: existing.id, patch });
+  };
 
   const onSubmit = async (values: AlcoholInput) => {
     try {
-      await createAlcohol.mutateAsync(values);
-      toast.success("Drinks saved. Today's advice will update.");
+      if (entry) await saveChanges(entry, values);
+      else await createAlcohol.mutateAsync(values);
+      toast.success(
+        entry ? "Drinks updated." : "Drinks saved. Today's advice will update.",
+      );
+      onSaved?.();
     } catch {
       toast.danger("Couldn't save the drinks. Please try again.");
     }
   };
 
-  // Clear the form after a successful save, keeping the success flag so the message stays visible.
+  // After logging new drinks, clear the form for the next entry (an edit closes its modal instead).
   useEffect(() => {
-    if (isSubmitSuccessful) reset();
-  }, [isSubmitSuccessful, reset]);
+    if (isSubmitSuccessful && !entry) reset();
+  }, [isSubmitSuccessful, entry, reset]);
 
   return (
     <form

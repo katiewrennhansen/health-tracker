@@ -1,4 +1,8 @@
-import { type AlcoholInput, alcoholSchema } from "@health-tracker/shared";
+import {
+  type AlcoholInput,
+  type AlcoholPatch,
+  alcoholSchema,
+} from "@health-tracker/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { alcoholQueryKey } from "@/queries/useAlcohol";
 import { adviceQueryKey } from "@/queries/useAdvice";
@@ -25,5 +29,20 @@ export const useAlcoholMutations = () => {
     onSuccess: refetchAlcohol,
   });
 
-  return { createAlcohol };
+  const updateAlcohol = useMutation({
+    mutationFn: ({ id, patch }: { id: string; patch: AlcoholPatch }) =>
+      api(`/alcohol/${id}`, {
+        method: "PATCH",
+        body: patch,
+        schema: alcoholSchema,
+      }),
+    onSuccess: refetchAlcohol,
+  });
+
+  const deleteAlcohol = useMutation({
+    mutationFn: (id: string) => api(`/alcohol/${id}`, { method: "DELETE" }),
+    onSuccess: refetchAlcohol,
+  });
+
+  return { createAlcohol, updateAlcohol, deleteAlcohol };
 };

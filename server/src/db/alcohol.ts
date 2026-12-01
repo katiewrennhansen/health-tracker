@@ -1,7 +1,7 @@
 import { alcohol } from "./schema.ts";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { db } from "./client.ts";
-import type { AlcoholInput } from "@health-tracker/shared";
+import type { AlcoholInput, AlcoholPatch } from "@health-tracker/shared";
 
 const generateAlcoholSelect = (a: typeof alcohol) => ({
   id: a.id,
@@ -29,4 +29,30 @@ export const createAlcohol = async (
     .returning(generateAlcoholSelect(alcohol));
 
   return row;
+};
+
+/** Updates only the fields in `patch`. Returns null if the user has no entry with that ID. */
+export const updateAlcohol = async (
+  userId: string,
+  id: string,
+  patch: AlcoholPatch,
+) => {
+  const [row] = await db
+    .update(alcohol)
+    .set(patch)
+    .where(and(eq(alcohol.userId, userId), eq(alcohol.id, id)))
+    .returning(generateAlcoholSelect(alcohol));
+
+  return row ?? null;
+};
+
+/** Deletes one of the user's alcohol entries. Returns false if the user has no entry with that ID. */
+export const deleteAlcohol = async (
+  userId: string,
+  id: string,
+): Promise<boolean> => {
+  const result = await db
+    .delete(alcohol)
+    .where(and(eq(alcohol.userId, userId), eq(alcohol.id, id)));
+  return (result.rowCount ?? 0) > 0;
 };
