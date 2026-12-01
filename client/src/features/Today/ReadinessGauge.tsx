@@ -81,7 +81,7 @@ export function ReadinessGauge({ readiness }: ReadinessGaugeProps) {
         <span className="text-xs font-medium tracking-wide text-muted uppercase">
           Readiness
         </span>
-        <span className="text-5xl font-bold capitalize">{readiness}</span>
+        <span className="text-3xl font-bold capitalize">{readiness}</span>
         <span className="text-xs text-muted">
           {levelIndex + 1} of {readinessLevels.length}
         </span>

@@ -77,26 +77,20 @@ export function SidebarContent({
           {navItems.map(({ to, label, icon: Icon }) => {
             const isActive = pathname === to;
             return (
-              <li
-                key={to}
-                className={clsx(
-                  "rounded-sm",
-                  !isExpanded && "w-full text-center",
-                  isActive ? "bg-accent-soft" : "hover:bg-default",
-                )}
-              >
+              <li key={to} className="w-full">
                 <CollapsedTooltip label={label} isCollapsed={!isExpanded}>
                   <Link
                     href={to}
                     aria-label={isExpanded ? undefined : label}
                     aria-current={isActive ? "page" : undefined}
                     onPress={onNavigate}
+                    // The whole row is the link, so the highlight and the clickable area match.
                     className={clsx(
-                      "flex items-center gap-3 py-2 no-underline",
+                      "flex w-full items-center gap-3 rounded-sm py-2 no-underline",
                       isExpanded ? "px-3" : "justify-center",
                       isActive
-                        ? "font-semibold text-accent-soft-foreground"
-                        : "text-foreground",
+                        ? "bg-accent-soft font-semibold text-accent-soft-foreground"
+                        : "text-foreground hover:bg-default",
                     )}
                   >
                     <Icon className="size-5 shrink-0" aria-hidden />
