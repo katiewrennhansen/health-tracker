@@ -1,8 +1,8 @@
 import type { Travel } from "@health-tracker/shared";
 import { PencilIcon, TrashIcon } from "@heroicons/react/24/solid";
-import { Button, Chip, Table, toast } from "@heroui/react";
+import { Button, Chip, toast } from "@heroui/react";
 import { useTravelMutations } from "@/queries/useTravelMutations";
-import { Card } from "@/ui/Card";
+import { Card, Table } from "@/ui";
 import { formatDate } from "@/utils/utils";
 
 type TripsTableProps = {
@@ -30,77 +30,76 @@ export function TripsTable({ trips, onEdit }: TripsTableProps) {
   };
 
   return (
-    <Card title="Trips">
-      <Table variant="secondary">
-        <Table.ScrollContainer>
-          <Table.Content aria-label="Trips" className="min-w-[760px]">
-            <Table.Header>
-              <Table.Column isRowHeader>Destination</Table.Column>
-              <Table.Column>Leaving</Table.Column>
-              <Table.Column>Back</Table.Column>
-              <Table.Column className="text-end">Altitude</Table.Column>
-              <Table.Column className="text-end">Time zone</Table.Column>
-              <Table.Column className="text-end">Actions</Table.Column>
-            </Table.Header>
-            <Table.Body
-              className="rounded-sm"
-              renderEmptyState={() => (
-                <p className="py-6 text-center text-sm text-muted">
-                  No trips logged.
-                </p>
-              )}
-            >
-              {trips.map((trip) => (
-                <Table.Row key={trip.id} id={trip.id}>
-                  <Table.Cell>{trip.destination}</Table.Cell>
-                  <Table.Cell>{formatDate(trip.startDate)}</Table.Cell>
-                  <Table.Cell>
-                    {trip.endDate ? (
-                      formatDate(trip.endDate)
-                    ) : (
-                      <Chip variant="soft" color="accent" size="sm">
-                        <Chip.Label>Away</Chip.Label>
-                      </Chip>
-                    )}
-                  </Table.Cell>
-                  <Table.Cell className="text-end">
-                    {trip.altitudeM === null
-                      ? "—"
-                      : `${trip.altitudeM.toLocaleString()} m`}
-                  </Table.Cell>
-                  <Table.Cell className="text-end">
-                    {timeZoneText(trip.timeZoneShift)}
-                  </Table.Cell>
-                  <Table.Cell className="flex justify-end gap-2">
-                    <Button
-                      isIconOnly
-                      aria-label={`Edit trip to ${trip.destination}`}
-                      size="sm"
-                      variant="outline"
-                      onPress={() => onEdit(trip)}
-                    >
-                      <PencilIcon className="size-4" />
-                    </Button>
-                    <Button
-                      isIconOnly
-                      aria-label={`Delete trip to ${trip.destination}`}
-                      size="sm"
-                      variant="danger-soft"
-                      onPress={() => handleDelete(trip.id)}
-                      // Only the row being deleted shows as pending.
-                      isPending={
-                        deleteTravel.isPending &&
-                        deleteTravel.variables === trip.id
-                      }
-                    >
-                      <TrashIcon className="size-4" />
-                    </Button>
-                  </Table.Cell>
-                </Table.Row>
-              ))}
-            </Table.Body>
-          </Table.Content>
-        </Table.ScrollContainer>
+    // Fills the space the page gives it; the rows scroll inside the table.
+    <Card title="Trips" className="min-h-72 flex-1" contentClassName="min-h-0">
+      <Table>
+        <Table.Content aria-label="Trips" className="min-w-[760px]">
+          <Table.Header>
+            <Table.Column isRowHeader>Destination</Table.Column>
+            <Table.Column>Leaving</Table.Column>
+            <Table.Column>Back</Table.Column>
+            <Table.Column className="text-end">Altitude</Table.Column>
+            <Table.Column className="text-end">Time zone</Table.Column>
+            <Table.Column className="text-end">Actions</Table.Column>
+          </Table.Header>
+          <Table.Body
+            className="rounded-sm"
+            renderEmptyState={() => (
+              <p className="py-6 text-center text-sm text-muted">
+                No trips logged.
+              </p>
+            )}
+          >
+            {trips.map((trip) => (
+              <Table.Row key={trip.id} id={trip.id}>
+                <Table.Cell>{trip.destination}</Table.Cell>
+                <Table.Cell>{formatDate(trip.startDate)}</Table.Cell>
+                <Table.Cell>
+                  {trip.endDate ? (
+                    formatDate(trip.endDate)
+                  ) : (
+                    <Chip variant="soft" color="accent" size="sm">
+                      <Chip.Label>Away</Chip.Label>
+                    </Chip>
+                  )}
+                </Table.Cell>
+                <Table.Cell className="text-end">
+                  {trip.altitudeM === null
+                    ? "—"
+                    : `${trip.altitudeM.toLocaleString()} m`}
+                </Table.Cell>
+                <Table.Cell className="text-end">
+                  {timeZoneText(trip.timeZoneShift)}
+                </Table.Cell>
+                <Table.Cell className="flex justify-end gap-2">
+                  <Button
+                    isIconOnly
+                    aria-label={`Edit trip to ${trip.destination}`}
+                    size="sm"
+                    variant="outline"
+                    onPress={() => onEdit(trip)}
+                  >
+                    <PencilIcon className="size-4" />
+                  </Button>
+                  <Button
+                    isIconOnly
+                    aria-label={`Delete trip to ${trip.destination}`}
+                    size="sm"
+                    variant="danger-soft"
+                    onPress={() => handleDelete(trip.id)}
+                    // Only the row being deleted shows as pending.
+                    isPending={
+                      deleteTravel.isPending &&
+                      deleteTravel.variables === trip.id
+                    }
+                  >
+                    <TrashIcon className="size-4" />
+                  </Button>
+                </Table.Cell>
+              </Table.Row>
+            ))}
+          </Table.Body>
+        </Table.Content>
       </Table>
     </Card>
   );

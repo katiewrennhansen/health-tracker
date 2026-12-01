@@ -10,8 +10,7 @@ import { Controller, useForm } from "react-hook-form";
 import { type Choice, ChoiceField } from "@/components/ChoiceField";
 import { WhenField } from "@/components/WhenField";
 import { useAlcoholMutations } from "@/queries/useAlcoholMutations";
-import { Alert, Button, toast } from "@/ui";
-import { NumberField } from "@/ui/NumberField";
+import { Alert, Button, toast, NumberField } from "@/ui";
 import { today } from "@/utils/utils";
 
 const manyDrinks = "6+";

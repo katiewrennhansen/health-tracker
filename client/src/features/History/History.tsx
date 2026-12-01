@@ -65,7 +65,9 @@ export function History() {
   };
 
   return (
-    <section className="flex flex-col gap-4">
+    // One screen tall (minus main's py-6 padding), so the selected table takes the rest of the
+    // screen and scrolls inside.
+    <section className="flex h-[calc(100dvh-3rem)] flex-col gap-4">
       <h1 className="text-xl font-semibold">History</h1>
       <p className="text-muted">Everything you've logged, newest first.</p>
 

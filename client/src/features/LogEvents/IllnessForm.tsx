@@ -11,9 +11,8 @@ import { FieldError, Label, ListBox, Select } from "@heroui/react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Alert, Button, toast } from "@/ui";
+import { Alert, Button, toast, DatePickerField } from "@/ui";
 import { useIllnessesMutations } from "@/queries/useIllnessesMutations";
-import { DatePickerField } from "@/ui/DatePickerField";
 import { today } from "@/utils/utils";
 import { type Choice, ChoiceField } from "@/components/ChoiceField";
 

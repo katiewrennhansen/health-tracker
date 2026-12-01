@@ -1,6 +1,6 @@
 import type { CheckIn } from "@health-tracker/shared";
 import { CheckInForm } from "@/features/CheckIns/CheckInForm";
-import Modal from "@/ui/Modal";
+import { Modal } from "@/ui";
 import { formatDate } from "@/utils/utils";
 
 type CheckInModalProps = {

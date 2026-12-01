@@ -7,7 +7,7 @@ import { IllnessForm } from "@/features/LogEvents/IllnessForm";
 import { InjuryForm } from "@/features/LogEvents/InjuryForm";
 import { TravelForm } from "@/features/LogEvents/TravelForm";
 import { ActivityForm } from "@/features/LogEvents/ActivityForm";
-import { Card } from "@/ui/Card";
+import { Card } from "@/ui";
 
 /**
  * Log page: a menu of what can be logged on the left, and the chosen form on the right. Each type

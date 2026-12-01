@@ -1,4 +1,4 @@
-import { Alert } from "@/ui/Alert";
+import { Alert } from "@/ui";
 
 export function CheckInSuccessBanner() {
   return (

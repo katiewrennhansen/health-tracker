@@ -1,6 +1,6 @@
 import type { Travel } from "@health-tracker/shared";
 import { TravelForm } from "@/features/LogEvents/TravelForm";
-import Modal from "@/ui/Modal";
+import { Modal } from "@/ui";
 
 type TravelModalProps = {
   onClose: () => void;

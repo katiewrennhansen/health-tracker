@@ -8,7 +8,7 @@ import { PastWeekTable } from "@/features/CheckIns/PastWeekTable";
 import { useCheckIns } from "@/queries/useCheckIns";
 import { useTodayCheckIn } from "@/queries/useTodayCheckIn";
 import { CheckInModal } from "@/components/CheckInModal";
-import { Card } from "@/ui/Card";
+import { Card } from "@/ui";
 
 /**
  * Check-in page: today's form (or, once it's done, a banner to edit it), then the past week, where
@@ -20,7 +20,9 @@ export function CheckIn() {
   const [editing, setEditing] = useState<CheckInEntry>();
 
   return (
-    <section className="flex flex-col gap-6">
+    // One screen tall (minus main's py-6 padding), so the past-week table takes the rest of the
+    // screen and scrolls inside.
+    <section className="flex h-[calc(100dvh-3rem)] flex-col gap-6">
       <header className="flex flex-col gap-1">
         <p className="text-sm text-muted">
           {format(new Date(), "EEEE, MMMM d")}
@@ -31,7 +33,7 @@ export function CheckIn() {
         </p>
       </header>
 
-      <div className="grid items-start gap-6">
+      <div className="flex min-h-0 flex-1 flex-col gap-6">
         {!isPending &&
           (todayCheckIn ? (
             <CheckInSuccessBanner />

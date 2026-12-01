@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { Alert } from "@/ui/Alert";
+import { Alert } from "./Alert";
 
 describe("Alert", () => {
   it("shows the title and description", () => {

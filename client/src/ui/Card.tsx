@@ -6,9 +6,17 @@ type CardProps = {
   title?: string;
   cardProps?: React.ComponentProps<typeof HeroCard>;
   className?: string;
+  /** Classes for the content area under the title, e.g. "min-h-0" so it can shrink and scroll. */
+  contentClassName?: string;
 };
 
-export function Card({ children, title, cardProps, className }: CardProps) {
+export function Card({
+  children,
+  title,
+  cardProps,
+  className,
+  contentClassName,
+}: CardProps) {
   return (
     <HeroCard className={clsx("rounded-sm", className)} {...cardProps}>
       {title && (
@@ -16,7 +24,9 @@ export function Card({ children, title, cardProps, className }: CardProps) {
           <HeroCard.Title>{title}</HeroCard.Title>
         </HeroCard.Header>
       )}
-      <HeroCard.Content>{children}</HeroCard.Content>
+      <HeroCard.Content className={contentClassName}>
+        {children}
+      </HeroCard.Content>
     </HeroCard>
   );
 }

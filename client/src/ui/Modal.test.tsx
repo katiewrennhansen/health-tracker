@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import Modal from "@/ui/Modal";
+import { Modal } from "./Modal";
 
 describe("Modal", () => {
   it("shows a dialog with the title as its heading and the content inside", () => {

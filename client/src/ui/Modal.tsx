@@ -6,7 +6,7 @@ type ModalProps = {
   onClose: () => void;
 };
 
-export default function Modal({
+export function Modal({
   onClose,
   title,
   children,

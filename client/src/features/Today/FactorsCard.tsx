@@ -10,7 +10,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { Chip } from "@heroui/react";
 import type { ComponentType, SVGProps } from "react";
-import { Card } from "@/ui/Card";
+import { Card } from "@/ui";
 import type { Factor, FactorEffect, FactorKey } from "@health-tracker/shared";
 
 const factorIcons: Record<FactorKey, ComponentType<SVGProps<SVGSVGElement>>> = {

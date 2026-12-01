@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { FormEvent } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { Button } from "@/ui/Button";
+import { Button } from "./Button";
 
 describe("Button", () => {
   it("renders its label and calls onPress when clicked", async () => {

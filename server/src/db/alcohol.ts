@@ -9,7 +9,6 @@ const generateAlcoholSelect = (a: typeof alcohol) => ({
   drinks: a.drinks,
   createdAt: a.createdAt,
   updatedAt: a.updatedAt,
-  deletedAt: a.deletedAt,
 });
 
 const notDeleted = isNull(alcohol.deletedAt);

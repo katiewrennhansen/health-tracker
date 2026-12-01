@@ -12,8 +12,7 @@ import { type Choice, ChoiceField } from "@/components/ChoiceField";
 import { ScaleField } from "@/components/ScaleField";
 import { WhenField } from "@/components/WhenField";
 import { useActivitiesMutation } from "@/queries/useActivitiesMutations";
-import { Alert, Button, toast } from "@/ui";
-import { NumberField } from "@/ui/NumberField";
+import { Alert, Button, toast, NumberField } from "@/ui";
 import { today } from "@/utils/utils";
 
 type ActivityFormProps = {

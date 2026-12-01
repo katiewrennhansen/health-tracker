@@ -1,4 +1,4 @@
-import Modal from "@/ui/Modal";
+import { Modal } from "@/ui";
 import type { Activity } from "@health-tracker/shared";
 import { ActivityForm } from "@/features/LogEvents/ActivityForm";
 

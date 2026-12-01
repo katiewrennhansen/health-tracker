@@ -2,8 +2,7 @@ import type { Injury } from "@health-tracker/shared";
 import { PlusCircleIcon } from "@heroicons/react/24/outline";
 import { toast } from "@heroui/react";
 import { useInjuriesMutations } from "@/queries/useInjuriesMutations";
-import { Alert } from "@/ui/Alert";
-import { Button } from "@/ui/Button";
+import { Alert, Button } from "@/ui";
 import { capitalize, dayNumber, today } from "@/utils/utils";
 
 type InjuryBannerProps = {

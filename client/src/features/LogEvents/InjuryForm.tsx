@@ -11,8 +11,7 @@ import { Controller, useForm } from "react-hook-form";
 import { type Choice, ChoiceField } from "@/components/ChoiceField";
 import { ScaleField } from "@/components/ScaleField";
 import { useInjuriesMutations } from "@/queries/useInjuriesMutations";
-import { Alert, Button, toast } from "@/ui";
-import { DatePickerField } from "@/ui/DatePickerField";
+import { Alert, Button, toast, DatePickerField } from "@/ui";
 import { today } from "@/utils/utils";
 
 const bodyAreaOptions: readonly Choice<BodyArea>[] = [

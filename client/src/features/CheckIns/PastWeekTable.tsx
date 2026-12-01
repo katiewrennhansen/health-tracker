@@ -1,8 +1,7 @@
 import type { CheckIn } from "@health-tracker/shared";
 import { PencilIcon } from "@heroicons/react/24/solid";
-import { Button, Table } from "@heroui/react";
-import { Card } from "@/ui/Card";
-import { RatingChip } from "@/ui/RatingChip";
+import { Button } from "@heroui/react";
+import { Card, Table, RatingChip } from "@/ui";
 import { formatDate, hours } from "@/utils/utils";
 
 type PastWeekTableProps = {
@@ -21,62 +20,65 @@ export function PastWeekTable({ checkIns, onEdit }: PastWeekTableProps) {
     : null;
 
   return (
-    <Card title="Past week">
-      <Table variant="secondary">
-        <Table.ScrollContainer>
-          <Table.Content aria-label="Past week of check-ins">
-            <Table.Header>
-              <Table.Column isRowHeader>Day</Table.Column>
-              <Table.Column className="text-end">Sleep</Table.Column>
-              <Table.Column className="text-end">Soreness</Table.Column>
-              <Table.Column className="text-end">Mood</Table.Column>
-              <Table.Column className="text-end">Energy</Table.Column>
-              <Table.Column className="text-end">Stress</Table.Column>
-              <Table.Column className="text-end">Actions</Table.Column>
-            </Table.Header>
-            <Table.Body
-              className="rounded-sm"
-              renderEmptyState={() => (
-                <p className="py-6 text-center text-sm text-muted">
-                  No check-ins yet.
-                </p>
-              )}
-            >
-              {pastWeek.map((checkIn) => (
-                <Table.Row key={checkIn.id} id={checkIn.id}>
-                  <Table.Cell>{formatDate(checkIn.date)}</Table.Cell>
-                  <Table.Cell className="text-end">
-                    {hours(checkIn.sleepMinutes)}
-                  </Table.Cell>
-                  <Table.Cell className="text-end">
-                    <RatingChip value={checkIn.soreness} reverse />
-                  </Table.Cell>
-                  <Table.Cell className="text-end">
-                    <RatingChip value={checkIn.mood} />
-                  </Table.Cell>
-                  <Table.Cell className="text-end">
-                    <RatingChip value={checkIn.energy} />
-                  </Table.Cell>
-                  <Table.Cell className="text-end">
-                    <RatingChip value={checkIn.stress} reverse />
-                  </Table.Cell>
-                  {/* Check-ins can be edited but not deleted, so there's no delete button. */}
-                  <Table.Cell className="flex justify-end gap-2">
-                    <Button
-                      isIconOnly
-                      aria-label={`Edit check-in for ${formatDate(checkIn.date)}`}
-                      size="sm"
-                      variant="outline"
-                      onPress={() => onEdit(checkIn)}
-                    >
-                      <PencilIcon className="size-4" />
-                    </Button>
-                  </Table.Cell>
-                </Table.Row>
-              ))}
-            </Table.Body>
-          </Table.Content>
-        </Table.ScrollContainer>
+    // Fills the space the page gives it; the rows scroll inside the table.
+    <Card
+      title="Past week"
+      className="min-h-72 flex-1"
+      contentClassName="min-h-0"
+    >
+      <Table>
+        <Table.Content aria-label="Past week of check-ins">
+          <Table.Header>
+            <Table.Column isRowHeader>Day</Table.Column>
+            <Table.Column className="text-end">Sleep</Table.Column>
+            <Table.Column className="text-end">Soreness</Table.Column>
+            <Table.Column className="text-end">Mood</Table.Column>
+            <Table.Column className="text-end">Energy</Table.Column>
+            <Table.Column className="text-end">Stress</Table.Column>
+            <Table.Column className="text-end">Actions</Table.Column>
+          </Table.Header>
+          <Table.Body
+            className="rounded-sm"
+            renderEmptyState={() => (
+              <p className="py-6 text-center text-sm text-muted">
+                No check-ins yet.
+              </p>
+            )}
+          >
+            {pastWeek.map((checkIn) => (
+              <Table.Row key={checkIn.id} id={checkIn.id}>
+                <Table.Cell>{formatDate(checkIn.date)}</Table.Cell>
+                <Table.Cell className="text-end">
+                  {hours(checkIn.sleepMinutes)}
+                </Table.Cell>
+                <Table.Cell className="text-end">
+                  <RatingChip value={checkIn.soreness} reverse />
+                </Table.Cell>
+                <Table.Cell className="text-end">
+                  <RatingChip value={checkIn.mood} />
+                </Table.Cell>
+                <Table.Cell className="text-end">
+                  <RatingChip value={checkIn.energy} />
+                </Table.Cell>
+                <Table.Cell className="text-end">
+                  <RatingChip value={checkIn.stress} reverse />
+                </Table.Cell>
+                {/* Check-ins can be edited but not deleted, so there's no delete button. */}
+                <Table.Cell className="flex justify-end gap-2">
+                  <Button
+                    isIconOnly
+                    aria-label={`Edit check-in for ${formatDate(checkIn.date)}`}
+                    size="sm"
+                    variant="outline"
+                    onPress={() => onEdit(checkIn)}
+                  >
+                    <PencilIcon className="size-4" />
+                  </Button>
+                </Table.Cell>
+              </Table.Row>
+            ))}
+          </Table.Body>
+        </Table.Content>
       </Table>
       {usualSleepMinutes !== null && (
         <div className="text-sm text-muted">

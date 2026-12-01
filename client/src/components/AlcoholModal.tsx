@@ -1,6 +1,6 @@
 import type { Alcohol } from "@health-tracker/shared";
 import { AlcoholForm } from "@/features/LogEvents/AlcoholForm";
-import Modal from "@/ui/Modal";
+import { Modal } from "@/ui";
 
 type AlcoholModalProps = {
   onClose: () => void;

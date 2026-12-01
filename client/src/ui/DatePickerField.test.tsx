@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { DatePickerField } from "@/ui/DatePickerField";
+import { DatePickerField } from "./DatePickerField";
 
 /** Renders the field with sensible defaults; override any prop. */
 const renderField = (

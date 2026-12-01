@@ -98,6 +98,11 @@ export default tseslint.config(
               message:
                 "Use the '@/' alias for imports outside this folder, e.g. '@/components/Foo'.",
             },
+            {
+              group: ["@/ui/*"],
+              message:
+                "Import ui components together from '@/ui', e.g. import { Card, Table } from '@/ui'.",
+            },
           ],
         },
       ],

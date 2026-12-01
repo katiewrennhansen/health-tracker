@@ -1,6 +1,6 @@
 import type { Injury } from "@health-tracker/shared";
 import { InjuryForm } from "@/features/LogEvents/InjuryForm";
-import Modal from "@/ui/Modal";
+import { Modal } from "@/ui";
 
 type InjuryModalProps = {
   onClose: () => void;

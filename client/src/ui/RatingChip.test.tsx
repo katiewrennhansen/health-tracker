@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { RatingChip } from "@/ui/RatingChip";
+import { RatingChip } from "./RatingChip";
 
 /** The chip element around the rendered number. */
 const chipFor = (value: number) =>

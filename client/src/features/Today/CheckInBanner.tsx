@@ -1,6 +1,5 @@
 import { ChevronRightIcon, MoonIcon } from "@heroicons/react/24/outline";
-import { Alert } from "@/ui/Alert";
-import { Button } from "@/ui/Button";
+import { Alert, Button } from "@/ui";
 
 type CheckInBannerProps = {
   onStartCheckIn: () => void;
