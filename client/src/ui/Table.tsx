@@ -49,6 +49,7 @@ export function Table({
                 className={clsx(column.align === "end" && "text-end")}
               >
                 {column.label}
+              </HeroTable.Column>
             ))}
           </HeroTable.Header>
           <HeroTable.Body
