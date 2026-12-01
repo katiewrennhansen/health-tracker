@@ -46,23 +46,11 @@ type CheckInInput = Pick<
 // notes say how strong the evidence is, so it's clear which are safe to tune.
 
 /**
- * Sleep this far below the user's usual (minutes) limits readiness. The 2021 expert consensus on
- * athlete sleep recommends judging sleep against each person's own needs rather than one fixed
- * duration; the 45 minutes itself is a heuristic (no study gives a specific shortfall).
+ * Under this much sleep (minutes) limits readiness. 8 hours sits within the 7–9 hours recommended
+ * for adults, at the level often advised for people in regular training; anything less counts as a
+ * short night, whatever the user's usual.
  */
-const sleepShortfallMinutes = 45;
-/**
- * Under this much sleep (minutes) limits readiness whatever the usual. Well supported: the 2022
- * Sports Medicine meta-analysis defines sleep restriction as 6 h or less, which reduces strength,
- * power, endurance and skill.
- */
-const shortSleepMinutes = 6 * 60;
-/**
- * Averaging under this much sleep (minutes) over the last 2 weeks limits readiness. Reviews link
- * under 7 h for 14+ days with a higher injury risk (about 1.7 times).
- */
-const chronicSleepMinutes = 7 * 60;
-const chronicSleepDays = 14;
+const enoughSleepMinutes = 8 * 60;
 
 /**
  * A soreness or stress rating this many points above the user's usual limits readiness. Wellness
@@ -187,37 +175,12 @@ const sleepFactor = (
   const detail =
     usual === null ? hours(slept) : `${hours(slept)} · usual ${hours(usual)}`;
 
-  if (usual !== null && slept <= usual - sleepShortfallMinutes) {
+  if (slept < enoughSleepMinutes) {
     return {
       ...base,
       detail,
       effect: "limits",
-      reason: `you slept ${hours(usual - slept)} less than usual`,
-    };
-  }
-  if (slept < shortSleepMinutes) {
-    return {
-      ...base,
-      detail,
-      effect: "limits",
-      reason: "you slept under 6 hours",
-    };
-  }
-
-  // Short sleep building up: the last 2 weeks' average, if at least half of those days were logged.
-  const since = toIsoDay(subDays(parseISO(todayIso), chronicSleepDays - 1));
-  const recent = checkIns.filter((c) => c.date >= since && c.date <= todayIso);
-  const recentAverage = average(recent.map((c) => c.sleepMinutes));
-  if (
-    recent.length >= chronicSleepDays / 2 &&
-    recentAverage !== null &&
-    recentAverage < chronicSleepMinutes
-  ) {
-    return {
-      ...base,
-      detail,
-      effect: "limits",
-      reason: `you've averaged ${hours(recentAverage)} of sleep over the last 2 weeks`,
+      reason: "you slept under 8 hours",
     };
   }
   return { ...base, detail, effect: "normal" };
