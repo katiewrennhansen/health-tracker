@@ -1,4 +1,8 @@
-import { type TravelInput, travelSchema } from "@health-tracker/shared";
+import {
+  type TravelInput,
+  type TravelPatch,
+  travelSchema,
+} from "@health-tracker/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { travelQueryKey } from "@/queries/useTravel";
 import { adviceQueryKey } from "@/queries/useAdvice";
@@ -25,5 +29,20 @@ export const useTravelMutations = () => {
     onSuccess: refetchTravel,
   });
 
-  return { createTravel };
+  const updateTravel = useMutation({
+    mutationFn: ({ id, patch }: { id: string; patch: TravelPatch }) =>
+      api(`/travel/${id}`, {
+        method: "PATCH",
+        body: patch,
+        schema: travelSchema,
+      }),
+    onSuccess: refetchTravel,
+  });
+
+  const deleteTravel = useMutation({
+    mutationFn: (id: string) => api(`/travel/${id}`, { method: "DELETE" }),
+    onSuccess: refetchTravel,
+  });
+
+  return { createTravel, updateTravel, deleteTravel };
 };

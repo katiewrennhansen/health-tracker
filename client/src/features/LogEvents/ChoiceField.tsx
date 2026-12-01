@@ -51,7 +51,7 @@ export function ChoiceField<T extends string>({
         fullWidth={fullWidth}
         selectedKeys={new Set(value === undefined ? [] : [value])}
         onSelectionChange={handleSelectionChange}
-        className={clsx(!fullWidth && "flex-wrap")}
+        className={clsx("justify-start", !fullWidth && "flex-wrap")}
       >
         {options.map((option) => (
           <ToggleButton

@@ -1,4 +1,9 @@
-import { type TravelInput, travelInputSchema } from "@health-tracker/shared";
+import {
+  type Travel,
+  type TravelInput,
+  type TravelPatch,
+  travelInputSchema,
+} from "@health-tracker/shared";
 import { FieldError, Input, Label, TextArea, TextField } from "@heroui/react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
@@ -9,39 +14,73 @@ import { Alert, Button, toast } from "@/ui";
 import { today } from "@/utils/utils";
 import { useTravelMutations } from "@/queries/useTravelMutations";
 
-/** Logs a trip: where, when, and the altitude and time zone change that affect training. */
-export function TravelForm() {
-  const { createTravel } = useTravelMutations();
+type TravelFormProps = {
+  /** The trip to edit; leave out to log a new one. */
+  trip?: Travel;
+  /** Called after a successful save, e.g. to close the modal the form is in. */
+  onSaved?: () => void;
+};
+
+/**
+ * Logs a trip (where, when, and the altitude and time zone change that affect training), or edits
+ * `trip`, sending only the fields that changed.
+ */
+export function TravelForm({ trip, onSaved }: TravelFormProps) {
+  const { createTravel, updateTravel } = useTravelMutations();
   const {
     control,
     handleSubmit,
     reset,
-    formState: { isSubmitting, isSubmitSuccessful },
+    formState: { isSubmitting, isSubmitSuccessful, dirtyFields },
   } = useForm<TravelInput>({
     resolver: zodResolver(travelInputSchema),
-    defaultValues: {
-      startDate: today(),
-      endDate: null,
-      destination: "",
-      altitudeM: null,
-      timeZoneShift: null,
-      notes: null,
-    },
+    defaultValues: trip
+      ? {
+          startDate: trip.startDate,
+          endDate: trip.endDate,
+          destination: trip.destination,
+          altitudeM: trip.altitudeM,
+          timeZoneShift: trip.timeZoneShift,
+          notes: trip.notes,
+        }
+      : {
+          startDate: today(),
+          endDate: null,
+          destination: "",
+          altitudeM: null,
+          timeZoneShift: null,
+          notes: null,
+        },
   });
+
+  const saveChanges = async (existing: Travel, values: TravelInput) => {
+    const patch: TravelPatch = {};
+    if (dirtyFields.startDate) patch.startDate = values.startDate;
+    if (dirtyFields.endDate) patch.endDate = values.endDate;
+    if (dirtyFields.destination) patch.destination = values.destination;
+    if (dirtyFields.altitudeM) patch.altitudeM = values.altitudeM;
+    if (dirtyFields.timeZoneShift) patch.timeZoneShift = values.timeZoneShift;
+    if (dirtyFields.notes) patch.notes = values.notes;
+    // Nothing changed: there's nothing to send (the API rejects an empty update).
+    if (Object.keys(patch).length === 0) return;
+    await updateTravel.mutateAsync({ id: existing.id, patch });
+  };
 
   const onSubmit = async (values: TravelInput) => {
     try {
-      await createTravel.mutateAsync(values);
-      toast.success("Trip saved.");
+      if (trip) await saveChanges(trip, values);
+      else await createTravel.mutateAsync(values);
+      toast.success(trip ? "Trip updated." : "Trip saved.");
+      onSaved?.();
     } catch {
       toast.danger("Couldn't save the trip. Please try again.");
     }
   };
 
-  // Clear the form after a successful save, keeping the success flag so the message stays visible.
+  // After logging a new trip, clear the form for the next one (an edit closes its modal instead).
   useEffect(() => {
-    if (isSubmitSuccessful) reset();
-  }, [isSubmitSuccessful, reset]);
+    if (isSubmitSuccessful && !trip) reset();
+  }, [isSubmitSuccessful, trip, reset]);
 
   return (
     <form
@@ -185,7 +224,7 @@ export function TravelForm() {
           isDisabled={isSubmitting}
           isLoading={isSubmitting}
         >
-          Save trip
+          {trip ? "Save changes" : "Save trip"}
         </Button>
       </div>
     </form>

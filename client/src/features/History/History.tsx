@@ -3,6 +3,7 @@ import type {
   Alcohol,
   Illness,
   Injury,
+  Travel,
 } from "@health-tracker/shared";
 import { Spinner } from "@heroui/react";
 import { useState } from "react";
@@ -10,6 +11,7 @@ import { ActivityModal } from "@/components/ActivityModal";
 import { AlcoholModal } from "@/components/AlcoholModal";
 import { IllnessModal } from "@/components/IllnessModal";
 import { InjuryModal } from "@/components/InjuryModal";
+import { TravelModal } from "@/components/TravelModal";
 import { ActivitiesTable } from "@/features/History/ActivitiesTable";
 import { AlcoholTable } from "@/features/History/AlcoholTable";
 import {
@@ -50,6 +52,8 @@ export function History() {
   const [editingIllness, setEditingIllness] = useState<Illness>();
   // The injury being edited, if any.
   const [editingInjury, setEditingInjury] = useState<Injury>();
+  // The trip being edited, if any.
+  const [editingTrip, setEditingTrip] = useState<Travel>();
 
   const handleCloseActivityModal = () => {
     setActivityModalOpen(false);
@@ -86,7 +90,9 @@ export function History() {
       {view === "injuries" && injuries.data && (
         <InjuriesTable injuries={injuries.data} onEdit={setEditingInjury} />
       )}
-      {view === "trips" && trips.data && <TripsTable trips={trips.data} />}
+      {view === "trips" && trips.data && (
+        <TripsTable trips={trips.data} onEdit={setEditingTrip} />
+      )}
 
       {activityModalOpen && (
         <ActivityModal
@@ -110,6 +116,12 @@ export function History() {
         <AlcoholModal
           entry={editingAlcohol}
           onClose={() => setEditingAlcohol(undefined)}
+        />
+      )}
+      {editingTrip && (
+        <TravelModal
+          trip={editingTrip}
+          onClose={() => setEditingTrip(undefined)}
         />
       )}
     </section>
