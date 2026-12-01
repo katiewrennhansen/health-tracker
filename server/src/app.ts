@@ -8,6 +8,7 @@ import checkInsRouter from "./api/check-ins.ts";
 import illnessesRouter from "./api/illnesses.ts";
 import injuriesRouter from "./api/injuries.ts";
 import travelRouter from "./api/travel.ts";
+import usersRouter from "./api/users.ts";
 import { db } from "./db/client.ts";
 import { requireSignedIn } from "./middleware/auth.ts";
 import { apiRateLimit } from "./middleware/rate-limit.ts";

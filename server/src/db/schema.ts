@@ -9,6 +9,7 @@ import {
   index,
   uuid,
   unique,
+  real,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -209,12 +210,17 @@ export const dailyCheckins = pgTable(
   ],
 );
 
+/**
+ * One row per account: `id` is the user's Clerk ID and the primary key, so a second row for the
+ * same user is impossible. The API saves with an upsert (insert, or update if the row exists).
+ */
 export const users = pgTable("users", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   age: integer("age"),
-  heightCm: integer("height_cm"),
-  weightKg: integer("weight_kg"),
+  // `real` so decimals like 172.5 cm and 68.2 kg can be stored.
+  heightCm: real("height_cm"),
+  weightKg: real("weight_kg"),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

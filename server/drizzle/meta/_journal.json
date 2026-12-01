@@ -71,6 +71,13 @@
       "when": 1796151522428,
       "tag": "0009_add_users_table",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796152767603,
+      "tag": "0010_users_decimal_height_weight",
+      "breakpoints": true
     }
   ]
 }

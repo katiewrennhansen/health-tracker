@@ -10,6 +10,7 @@ import { LogEvents } from "@/features/LogEvents/LogEvents";
 import { SignIn } from "@/features/Authentication/SignIn";
 import { SignUp } from "@/features/Authentication/SignUp";
 import { Today } from "@/features/Today/Today";
+import { User } from "@/features/User/User";
 
 export const router = createBrowserRouter([
   {
@@ -22,6 +23,7 @@ export const router = createBrowserRouter([
           { path: "check-in", element: <CheckIn /> },
           { path: "log", element: <LogEvents /> },
           { path: "history", element: <History /> },
+          { path: "user", element: <User /> },
         ],
       },
       {

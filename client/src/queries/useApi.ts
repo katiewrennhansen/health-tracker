@@ -1,7 +1,7 @@
 import { useAuth } from "@clerk/react";
 
 type ApiOptions<T> = {
-  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   /** Sent as JSON. */
   body?: unknown;
   /** Parses the response, e.g. the shared `activitySchema`. Leave out for responses with no body (DELETE's 204). */

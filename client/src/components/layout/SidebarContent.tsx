@@ -6,6 +6,7 @@ import {
   MoonIcon,
   PlusCircleIcon,
   SunIcon,
+  UserCircleIcon,
 } from "@heroicons/react/24/outline";
 import { Button, Link, Separator } from "@heroui/react";
 import { useLocation } from "react-router";
@@ -18,6 +19,7 @@ const navItems = [
   { to: "/check-in", label: "Check-in", icon: MoonIcon },
   { to: "/log", label: "Log", icon: PlusCircleIcon },
   { to: "/history", label: "History", icon: ListBulletIcon },
+  { to: "/user", label: "Account", icon: UserCircleIcon },
 ];
 
 type SidebarContentProps = {
