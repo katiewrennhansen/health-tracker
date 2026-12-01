@@ -1,5 +1,5 @@
 import { alcohol } from "./schema.ts";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "./client.ts";
 import type { AlcoholInput, AlcoholPatch } from "@health-tracker/shared";
 
@@ -9,13 +9,16 @@ const generateAlcoholSelect = (a: typeof alcohol) => ({
   drinks: a.drinks,
   createdAt: a.createdAt,
   updatedAt: a.updatedAt,
+  deletedAt: a.deletedAt,
 });
+
+const notDeleted = isNull(alcohol.deletedAt);
 
 export const getAlcohol = (userId: string) => {
   return db
     .select(generateAlcoholSelect(alcohol))
     .from(alcohol)
-    .where(eq(alcohol.userId, userId))
+    .where(and(eq(alcohol.userId, userId), notDeleted))
     .orderBy(desc(alcohol.date), desc(alcohol.createdAt));
 };
 
@@ -40,9 +43,8 @@ export const updateAlcohol = async (
   const [row] = await db
     .update(alcohol)
     .set(patch)
-    .where(and(eq(alcohol.userId, userId), eq(alcohol.id, id)))
+    .where(and(eq(alcohol.userId, userId), eq(alcohol.id, id), notDeleted))
     .returning(generateAlcoholSelect(alcohol));
-
   return row ?? null;
 };
 
@@ -52,7 +54,8 @@ export const deleteAlcohol = async (
   id: string,
 ): Promise<boolean> => {
   const result = await db
-    .delete(alcohol)
-    .where(and(eq(alcohol.userId, userId), eq(alcohol.id, id)));
+    .update(alcohol)
+    .set({ deletedAt: new Date() })
+    .where(and(eq(alcohol.userId, userId), eq(alcohol.id, id), notDeleted));
   return (result.rowCount ?? 0) > 0;
 };

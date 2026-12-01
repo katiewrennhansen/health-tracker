@@ -1,5 +1,5 @@
 import { travel } from "./schema.ts";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "./client.ts";
 import type { TravelInput, TravelPatch } from "@health-tracker/shared";
 
@@ -15,11 +15,13 @@ const generateTravelSelect = (t: typeof travel) => ({
   updatedAt: t.updatedAt,
 });
 
+const notDeleted = isNull(travel.deletedAt);
+
 export const getTravel = (userId: string) => {
   return db
     .select(generateTravelSelect(travel))
     .from(travel)
-    .where(eq(travel.userId, userId))
+    .where(and(eq(travel.userId, userId), notDeleted))
     .orderBy(desc(travel.startDate));
 };
 
@@ -41,7 +43,7 @@ export const updateTravel = async (
   const [row] = await db
     .update(travel)
     .set(patch)
-    .where(and(eq(travel.userId, userId), eq(travel.id, id)))
+    .where(and(eq(travel.userId, userId), eq(travel.id, id), notDeleted))
     .returning(generateTravelSelect(travel));
 
   return row ?? null;
@@ -53,7 +55,8 @@ export const deleteTravel = async (
   id: string,
 ): Promise<boolean> => {
   const result = await db
-    .delete(travel)
-    .where(and(eq(travel.userId, userId), eq(travel.id, id)));
+    .update(travel)
+    .set({ deletedAt: new Date() })
+    .where(and(eq(travel.userId, userId), eq(travel.id, id), notDeleted));
   return (result.rowCount ?? 0) > 0;
 };

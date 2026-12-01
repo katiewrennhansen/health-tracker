@@ -1,5 +1,5 @@
 import { illnesses } from "./schema.ts";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "./client.ts";
 import type { IllnessInput, IllnessPatch } from "@health-tracker/shared";
 
@@ -13,11 +13,13 @@ const generateIllnessSelect = (i: typeof illnesses) => ({
   updatedAt: i.updatedAt,
 });
 
+const notDeleted = isNull(illnesses.deletedAt);
+
 export const getIllnesses = (userId: string) => {
   return db
     .select(generateIllnessSelect(illnesses))
     .from(illnesses)
-    .where(eq(illnesses.userId, userId))
+    .where(and(eq(illnesses.userId, userId), notDeleted))
     .orderBy(desc(illnesses.startDate));
 };
 
@@ -42,7 +44,7 @@ export const updateIllness = async (
   const [row] = await db
     .update(illnesses)
     .set(patch)
-    .where(and(eq(illnesses.userId, userId), eq(illnesses.id, id)))
+    .where(and(eq(illnesses.userId, userId), eq(illnesses.id, id), notDeleted))
     .returning(generateIllnessSelect(illnesses));
 
   return row ?? null;
@@ -54,7 +56,8 @@ export const deleteIllness = async (
   id: string,
 ): Promise<boolean> => {
   const result = await db
-    .delete(illnesses)
-    .where(and(eq(illnesses.userId, userId), eq(illnesses.id, id)));
+    .update(illnesses)
+    .set({ deletedAt: new Date() })
+    .where(and(eq(illnesses.userId, userId), eq(illnesses.id, id), notDeleted));
   return (result.rowCount ?? 0) > 0;
 };

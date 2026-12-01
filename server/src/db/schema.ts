@@ -38,6 +38,7 @@ export const activities = pgTable(
       .notNull()
       .defaultNow()
       .$onUpdate(() => new Date()),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
   (t) => [
     // Serves "this user's activities, newest first".
@@ -78,6 +79,7 @@ export const injuries = pgTable(
       .notNull()
       .defaultNow()
       .$onUpdate(() => new Date()),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
   (t) => [
     index("injuries_user_start_date_idx").on(t.userId, t.startDate),
@@ -118,6 +120,7 @@ export const illnesses = pgTable(
       .notNull()
       .defaultNow()
       .$onUpdate(() => new Date()),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
   (t) => [
     index("illnesses_user_start_date_idx").on(t.userId, t.startDate),
@@ -143,6 +146,7 @@ export const travel = pgTable(
       .notNull()
       .defaultNow()
       .$onUpdate(() => new Date()),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
   (t) => [
     index("travel_user_start_date_idx").on(t.userId, t.startDate),
@@ -164,6 +168,7 @@ export const alcohol = pgTable(
       .notNull()
       .defaultNow()
       .$onUpdate(() => new Date()),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
   (t) => [
     index("alcohol_user_date_idx").on(t.userId, t.date),
@@ -189,6 +194,7 @@ export const dailyCheckins = pgTable(
       .notNull()
       .defaultNow()
       .$onUpdate(() => new Date()),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
   (t) => [
     check(

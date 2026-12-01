@@ -46,7 +46,7 @@ const daysBefore = (date: string, days: number) => {
 const isOngoingOn = (startDate: Column, endDate: Column, date: string) =>
   and(lte(startDate, date), or(isNull(endDate), gt(endDate, date)));
 
-/** Workouts from the last 5 weeks, for this week's load and the 4 weeks before it. */
+/** Workouts (not deleted) from the last 5 weeks, for this week's load and the 4 weeks before it. */
 const getRecentWorkouts = (userId: string, date: string) => {
   return db
     .select({
@@ -58,6 +58,7 @@ const getRecentWorkouts = (userId: string, date: string) => {
     .where(
       and(
         eq(activities.userId, userId),
+        isNull(activities.deletedAt),
         gte(activities.date, daysBefore(date, loadHistoryDays - 1)),
         lte(activities.date, date),
       ),
