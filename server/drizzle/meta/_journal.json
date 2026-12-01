@@ -64,6 +64,13 @@
       "when": 1796149116078,
       "tag": "0008_add_deleted_at_all",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796151522428,
+      "tag": "0009_add_users_table",
+      "breakpoints": true
     }
   ]
 }

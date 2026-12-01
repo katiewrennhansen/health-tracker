@@ -37,6 +37,7 @@ export const createApp = () => {
     requireSignedIn,
     apiRateLimit,
   );
+  app.use("/api/users", usersRouter);
   app.use("/api/activities", activitiesRouter);
   app.use("/api/advice", adviceRouter);
   app.use("/api/alcohol", alcoholRouter);

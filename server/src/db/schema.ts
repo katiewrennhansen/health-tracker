@@ -208,3 +208,18 @@ export const dailyCheckins = pgTable(
     unique("daily_checkins_user_date_unique").on(t.userId, t.date),
   ],
 );
+
+export const users = pgTable("users", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  age: integer("age"),
+  heightCm: integer("height_cm"),
+  weightKg: integer("weight_kg"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
