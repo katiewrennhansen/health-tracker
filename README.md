@@ -151,6 +151,7 @@ CI (`.github/workflows/ci.yml`) runs the format check, build, lint and tests on 
 | Week | Epic                          | Status                                                         |
 | ---- | ----------------------------- | -------------------------------------------------------------- |
 | 1    | Foundation and authentication | Completed                                                      |
+| 2    | User logging                  | Completed                                                      |
 | 2    | Activity logging              | Completed                                                      |
 | 3    | Event logging                 | Completed                                                      |
 | 4    | Rules engine                  | Completed (unit tests for `shared/src/readiness` still to add) |
