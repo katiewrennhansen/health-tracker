@@ -1,6 +1,8 @@
 import {
   type BodyArea,
+  type Injury,
   type InjuryInput,
+  type InjuryPatch,
   injuryInputSchema,
 } from "@health-tracker/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -25,34 +27,63 @@ const bodyAreaOptions: readonly Choice<BodyArea>[] = [
   { value: "other", label: "Other" },
 ];
 
-/** Logs an injury: where it is, how bad it is, and when it started (and ended, once healed). */
-export function InjuryForm() {
-  const { createInjury } = useInjuriesMutations();
+type InjuryFormProps = {
+  /** The injury to edit; leave out to log a new one. */
+  injury?: Injury;
+  /** Called after a successful save, e.g. to close the modal the form is in. */
+  onSaved?: () => void;
+};
+
+/**
+ * Logs an injury (where it is, how bad it is, and when it started and ended), or edits `injury`,
+ * sending only the fields that changed.
+ */
+export function InjuryForm({ injury, onSaved }: InjuryFormProps) {
+  const { createInjury, updateInjury } = useInjuriesMutations();
   const {
     control,
     handleSubmit,
     reset,
-    formState: { isSubmitting, isSubmitSuccessful },
+    formState: { isSubmitting, isSubmitSuccessful, dirtyFields },
   } = useForm<InjuryInput>({
     resolver: zodResolver(injuryInputSchema),
-    // No body area is picked to start with, so the user has to choose one.
-    defaultValues: { startDate: today(), endDate: null, severity: 3 },
+    defaultValues: injury
+      ? {
+          startDate: injury.startDate,
+          endDate: injury.endDate,
+          bodyArea: injury.bodyArea,
+          severity: injury.severity,
+        }
+      : // No body area is picked to start with, so the user has to choose one.
+        { startDate: today(), endDate: null, severity: 3 },
   });
+
+  const saveChanges = async (existing: Injury, values: InjuryInput) => {
+    const patch: InjuryPatch = {};
+    if (dirtyFields.startDate) patch.startDate = values.startDate;
+    if (dirtyFields.endDate) patch.endDate = values.endDate;
+    if (dirtyFields.bodyArea) patch.bodyArea = values.bodyArea;
+    if (dirtyFields.severity) patch.severity = values.severity;
+    // Nothing changed: there's nothing to send (the API rejects an empty update).
+    if (Object.keys(patch).length === 0) return;
+    await updateInjury.mutateAsync({ id: existing.id, patch });
+  };
 
   const onSubmit = async (values: InjuryInput) => {
     try {
-      await createInjury.mutateAsync(values);
-      toast.success("Injury saved.");
+      if (injury) await saveChanges(injury, values);
+      else await createInjury.mutateAsync(values);
+      toast.success(injury ? "Injury updated." : "Injury saved.");
+      onSaved?.();
     } catch {
-      // A form error keeps isSubmitSuccessful false, so what the user entered isn't cleared.
       toast.danger("Couldn't save the injury. Please try again.");
     }
   };
 
-  // Clear the form after a successful save, keeping the success flag so the message stays visible.
+  // After logging a new injury, clear the form for the next one (an edit closes its modal instead).
   useEffect(() => {
-    if (isSubmitSuccessful) reset();
-  }, [isSubmitSuccessful, reset]);
+    if (isSubmitSuccessful && !injury) reset();
+  }, [isSubmitSuccessful, injury, reset]);
 
   return (
     <form
@@ -145,7 +176,7 @@ export function InjuryForm() {
           isDisabled={isSubmitting}
           isLoading={isSubmitting}
         >
-          Save injury
+          {injury ? "Save changes" : "Save injury"}
         </Button>
       </div>
     </form>

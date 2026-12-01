@@ -47,3 +47,14 @@ export const updateInjury = async (
 
   return row ?? null;
 };
+
+/** Deletes one of the user's injuries. Returns false if the user has no injury with that ID. */
+export const deleteInjury = async (
+  userId: string,
+  id: string,
+): Promise<boolean> => {
+  const result = await db
+    .delete(injuries)
+    .where(and(eq(injuries.userId, userId), eq(injuries.id, id)));
+  return (result.rowCount ?? 0) > 0;
+};

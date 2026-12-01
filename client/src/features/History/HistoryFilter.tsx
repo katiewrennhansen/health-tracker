@@ -41,7 +41,7 @@ export function HistoryFilter({ value, onChange }: HistoryFilterProps) {
         <ToggleButton
           key={view.value}
           id={view.value}
-          className="gap-2 rounded-full border border-border bg-surface px-4 data-selected:border-foreground data-selected:bg-foreground data-selected:text-background"
+          className="gap-2 rounded-full border border-border bg-surface px-4 data-selected:border-accent data-selected:bg-accent-soft"
         >
           <span
             className={clsx("size-2 shrink-0 rounded-full", view.dot)}

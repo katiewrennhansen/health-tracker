@@ -1,6 +1,11 @@
 import { Router } from "express";
 import { signedInUserId } from "../middleware/auth.ts";
-import { getAllInjuries, createInjury, updateInjury } from "../db/injuries.ts";
+import {
+  createInjury,
+  deleteInjury,
+  getAllInjuries,
+  updateInjury,
+} from "../db/injuries.ts";
 import { isCheckViolation } from "../db/errors.ts";
 import {
   injuryIdSchema,
@@ -65,6 +70,22 @@ injuriesRouter.patch("/:id", async (req, res) => {
     }
     throw err;
   }
+});
+
+// DELETE /api/injuries/:id: removes one of the user's injuries.
+injuriesRouter.delete("/:id", async (req, res) => {
+  const id = injuryIdSchema.safeParse(req.params.id);
+  if (!id.success) {
+    res.status(400).json({ error: "Invalid ID", issues: id.error.issues });
+    return;
+  }
+  // Same 404 for unknown IDs and other users' injuries, so IDs can't be probed.
+  const deleted = await deleteInjury(signedInUserId(req), id.data);
+  if (!deleted) {
+    res.status(404).json({ error: "Injury not found" });
+    return;
+  }
+  res.status(204).end();
 });
 
 export default injuriesRouter;

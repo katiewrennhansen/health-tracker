@@ -39,5 +39,10 @@ export const useInjuriesMutations = () => {
     onSuccess: refetchInjuries,
   });
 
-  return { createInjury, updateInjury };
+  const deleteInjury = useMutation({
+    mutationFn: (id: string) => api(`/injuries/${id}`, { method: "DELETE" }),
+    onSuccess: refetchInjuries,
+  });
+
+  return { createInjury, updateInjury, deleteInjury };
 };
