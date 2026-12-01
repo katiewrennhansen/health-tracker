@@ -12,6 +12,7 @@ import { RatingField } from "@/features/CheckIns/RatingField";
 import { useCheckInsMutation } from "@/queries/useCheckInsMutations";
 import { Button } from "@/ui";
 import { today } from "@/utils/utils";
+import { clsx } from "clsx";
 
 const defaultValues: CheckInInput = {
   date: today(),
@@ -23,17 +24,20 @@ const defaultValues: CheckInInput = {
 };
 
 type CheckInFormProps = {
-  /** The check-in to edit; leave out to create today's check-in. */
   checkIn?: CheckIn;
-  /** Called after the check-in is saved, e.g. to close the modal it's shown in. */
   onSaved?: () => void;
+  displayGrid?: boolean;
 };
 
 /**
  * The morning check-in: hours slept plus 1–5 ratings for soreness, mood, energy and stress.
  * Creates today's check-in, or edits `checkIn` (sending only the fields that changed).
  */
-export function CheckInForm({ checkIn, onSaved }: CheckInFormProps) {
+export function CheckInForm({
+  checkIn,
+  onSaved,
+  displayGrid,
+}: CheckInFormProps) {
   const { createCheckin, updateCheckIn } = useCheckInsMutation();
   const {
     control,
@@ -109,6 +113,7 @@ export function CheckInForm({ checkIn, onSaved }: CheckInFormProps) {
             label="Hours slept last night"
             labelClassName="font-semibold"
             groupClassName="w-34"
+            inputClassName="text-center"
             errorMessage={fieldState.error?.message}
           />
         )}
@@ -116,58 +121,64 @@ export function CheckInForm({ checkIn, onSaved }: CheckInFormProps) {
 
       <Separator />
 
-      <Controller
-        control={control}
-        name="soreness"
-        render={({ field }) => (
-          <RatingField
-            label="Muscle soreness"
-            value={field.value}
-            onChange={field.onChange}
-            lowLabel="None"
-            highLabel="Very sore"
-          />
+      <div
+        className={clsx(
+          displayGrid ? "md:grid grid-cols-2 gap-4" : "flex flex-col gap-4",
         )}
-      />
-      <Controller
-        control={control}
-        name="mood"
-        render={({ field }) => (
-          <RatingField
-            label="Mood"
-            value={field.value}
-            onChange={field.onChange}
-            lowLabel="Low"
-            highLabel="Great"
-          />
-        )}
-      />
-      <Controller
-        control={control}
-        name="energy"
-        render={({ field }) => (
-          <RatingField
-            label="Energy"
-            value={field.value}
-            onChange={field.onChange}
-            lowLabel="Drained"
-            highLabel="Full of energy"
-          />
-        )}
-      />
-      <Controller
-        control={control}
-        name="stress"
-        render={({ field }) => (
-          <RatingField
-            label="Stress"
-            value={field.value}
-            onChange={field.onChange}
-            lowLabel="Low"
-            highLabel="High"
-          />
-        )}
-      />
+      >
+        <Controller
+          control={control}
+          name="soreness"
+          render={({ field }) => (
+            <RatingField
+              label="Muscle soreness"
+              value={field.value}
+              onChange={field.onChange}
+              lowLabel="None"
+              highLabel="Very sore"
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="mood"
+          render={({ field }) => (
+            <RatingField
+              label="Mood"
+              value={field.value}
+              onChange={field.onChange}
+              lowLabel="Low"
+              highLabel="Great"
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="energy"
+          render={({ field }) => (
+            <RatingField
+              label="Energy"
+              value={field.value}
+              onChange={field.onChange}
+              lowLabel="Drained"
+              highLabel="Full of energy"
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="stress"
+          render={({ field }) => (
+            <RatingField
+              label="Stress"
+              value={field.value}
+              onChange={field.onChange}
+              lowLabel="Low"
+              highLabel="High"
+            />
+          )}
+        />
+      </div>
 
       <Separator />
 

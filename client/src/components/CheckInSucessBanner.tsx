@@ -1,6 +1,6 @@
 import { Alert } from "@/ui/Alert";
 
-export function CheckInBanner() {
+export function CheckInSuccessBanner() {
   return (
     <Alert
       status="success"

@@ -2,7 +2,7 @@ import type { CheckIn as CheckInEntry } from "@health-tracker/shared";
 import { Spinner } from "@heroui/react";
 import { format } from "date-fns";
 import { useState } from "react";
-import { CheckInBanner } from "@/features/CheckIns/CheckInBanner";
+import { CheckInSuccessBanner } from "@/components/CheckInSucessBanner";
 import { CheckInForm } from "@/features/CheckIns/CheckInForm";
 import { PastWeekTable } from "@/features/CheckIns/PastWeekTable";
 import { useCheckIns } from "@/queries/useCheckIns";
@@ -34,10 +34,10 @@ export function CheckIn() {
       <div className="grid items-start gap-6">
         {!isPending &&
           (todayCheckIn ? (
-            <CheckInBanner />
+            <CheckInSuccessBanner />
           ) : (
             <Card>
-              <CheckInForm />
+              <CheckInForm displayGrid />
             </Card>
           ))}
         {isPending && <Spinner />}

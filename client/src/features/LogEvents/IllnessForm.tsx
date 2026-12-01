@@ -15,7 +15,7 @@ import { Alert, Button, toast } from "@/ui";
 import { useIllnessesMutations } from "@/queries/useIllnessesMutations";
 import { DatePickerField } from "@/ui/DatePickerField";
 import { today } from "@/utils/utils";
-import { type Choice, ChoiceField } from "@/features/LogEvents/ChoiceField";
+import { type Choice, ChoiceField } from "@/components/ChoiceField";
 
 const severityOptions: readonly Choice<IllnessSeverity>[] = [
   { value: "mild", label: "Mild", description: "Can do daily things" },

@@ -3,7 +3,7 @@ import { Spinner } from "@heroui/react";
 import { useState } from "react";
 import { format } from "date-fns";
 import { CheckInModal } from "@/components/CheckInModal";
-import { CheckInReminder } from "@/features/Today/CheckInReminder";
+import { CheckInBanner } from "@/features/Today/CheckInBanner";
 import { FactorsCard } from "@/features/Today/FactorsCard";
 import { IllnessBanner } from "@/components/IllnessBanner";
 import { InjuryBanner } from "@/components/InjuryBanner";
@@ -32,7 +32,7 @@ export function Today() {
       </h1>
 
       {!checkedInToday && (
-        <CheckInReminder onStartCheckIn={() => setCheckInModalOpen(true)} />
+        <CheckInBanner onStartCheckIn={() => setCheckInModalOpen(true)} />
       )}
 
       {activeIllnesses.map((illness) => (

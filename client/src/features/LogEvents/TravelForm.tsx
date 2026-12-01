@@ -165,6 +165,8 @@ export function TravelForm({ trip, onSaved }: TravelFormProps) {
                 </>
               }
               errorMessage={fieldState.error?.message}
+              groupClassName="w-46"
+              inputClassName="text-center"
             />
           )}
         />
@@ -181,11 +183,13 @@ export function TravelForm({ trip, onSaved }: TravelFormProps) {
               formatOptions={{ signDisplay: "exceptZero" }}
               label={
                 <>
-                  Time zone difference (hours){" "}
+                  Time zone (+/- hours){" "}
                   <span className="font-normal text-muted">(optional)</span>
                 </>
               }
               errorMessage={fieldState.error?.message}
+              groupClassName="w-46"
+              inputClassName="text-center"
             />
           )}
         />

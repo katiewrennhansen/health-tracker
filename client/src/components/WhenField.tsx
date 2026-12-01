@@ -1,6 +1,6 @@
 import { format, subDays } from "date-fns";
 import { useState } from "react";
-import { ChoiceField } from "@/features/LogEvents/ChoiceField";
+import { ChoiceField } from "@/components/ChoiceField";
 import { DatePickerField } from "@/ui/DatePickerField";
 
 export type DateShortcut = {

@@ -7,7 +7,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { type Choice, ChoiceField } from "@/features/LogEvents/ChoiceField";
+import { type Choice, ChoiceField } from "@/components/ChoiceField";
 import { WhenField } from "@/components/WhenField";
 import { useAlcoholMutations } from "@/queries/useAlcoholMutations";
 import { Alert, Button, toast } from "@/ui";

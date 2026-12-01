@@ -59,7 +59,7 @@ export function ScaleField({
           <ToggleButton
             key={step}
             id={String(step)}
-            className="min-w-0 rounded-sm px-0 data-selected:bg-foreground data-selected:text-background"
+            className="min-w-0 rounded-sm px-0 data-selected:bg-accent data-selected:text-background"
           >
             {step}
           </ToggleButton>

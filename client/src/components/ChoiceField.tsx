@@ -58,7 +58,7 @@ export function ChoiceField<T extends string>({
             key={option.value}
             id={option.value}
             className={clsx(
-              "rounded-sm data-selected:bg-foreground data-selected:text-background",
+              "rounded-sm data-selected:bg-accent data-selected:text-background",
               option.description &&
                 "h-auto flex-col items-start gap-0.5 p-3 text-left whitespace-normal",
             )}
