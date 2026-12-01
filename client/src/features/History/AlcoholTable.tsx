@@ -2,13 +2,19 @@ import type { Alcohol } from "@health-tracker/shared";
 import { PencilIcon, TrashIcon } from "@heroicons/react/24/solid";
 import { Button, toast } from "@heroui/react";
 import { useAlcoholMutations } from "@/queries/useAlcoholMutations";
-import { Card, Table } from "@/ui";
+import { Card, type TableColumn, Table } from "@/ui";
 import { formatDate } from "@/utils/utils";
 
 type AlcoholTableProps = {
   entries: Alcohol[];
   onEdit: (entry: Alcohol) => void;
 };
+
+const columns: readonly TableColumn[] = [
+  { label: "Date", isRowHeader: true },
+  { label: "Drinks", align: "end" },
+  { label: "Actions", align: "end" },
+];
 
 /** The user's alcohol entries, newest first: how many drinks on which day, with edit and delete buttons. */
 export function AlcoholTable({ entries, onEdit }: AlcoholTableProps) {
@@ -24,60 +30,47 @@ export function AlcoholTable({ entries, onEdit }: AlcoholTableProps) {
   };
 
   return (
-    // Fills the space the page gives it; the rows scroll inside the table.
     <Card
       title="Alcohol"
       className="min-h-72 flex-1"
       contentClassName="min-h-0"
     >
-      <Table>
-        <Table.Content aria-label="Alcohol" className="min-w-[400px]">
-          <Table.Header>
-            <Table.Column isRowHeader>Date</Table.Column>
-            <Table.Column className="text-end">Drinks</Table.Column>
-            <Table.Column className="text-end">Actions</Table.Column>
-          </Table.Header>
-          <Table.Body
-            className="rounded-sm"
-            renderEmptyState={() => (
-              <p className="py-6 text-center text-sm text-muted">
-                No drinks logged.
-              </p>
-            )}
-          >
-            {entries.map((entry) => (
-              <Table.Row key={entry.id} id={entry.id}>
-                <Table.Cell>{formatDate(entry.date)}</Table.Cell>
-                <Table.Cell className="text-end">{entry.drinks}</Table.Cell>
-                <Table.Cell className="flex justify-end gap-2">
-                  <Button
-                    isIconOnly
-                    aria-label={`Edit drinks on ${formatDate(entry.date)}`}
-                    size="sm"
-                    variant="outline"
-                    onPress={() => onEdit(entry)}
-                  >
-                    <PencilIcon className="size-4" />
-                  </Button>
-                  <Button
-                    isIconOnly
-                    aria-label={`Delete drinks on ${formatDate(entry.date)}`}
-                    size="sm"
-                    variant="danger-soft"
-                    onPress={() => handleDelete(entry.id)}
-                    // Only the row being deleted shows as pending.
-                    isPending={
-                      deleteAlcohol.isPending &&
-                      deleteAlcohol.variables === entry.id
-                    }
-                  >
-                    <TrashIcon className="size-4" />
-                  </Button>
-                </Table.Cell>
-              </Table.Row>
-            ))}
-          </Table.Body>
-        </Table.Content>
+      <Table
+        aria-label="Alcohol"
+        columns={columns}
+        emptyMessage="No drinks logged."
+        contentClassName="min-w-[400px]"
+      >
+        {entries.map((entry) => (
+          <Table.Row key={entry.id} id={entry.id}>
+            <Table.Cell>{formatDate(entry.date)}</Table.Cell>
+            <Table.Cell className="text-end">{entry.drinks}</Table.Cell>
+            <Table.Cell className="flex justify-end gap-2">
+              <Button
+                isIconOnly
+                aria-label={`Edit drinks on ${formatDate(entry.date)}`}
+                size="sm"
+                variant="outline"
+                onPress={() => onEdit(entry)}
+              >
+                <PencilIcon className="size-4" />
+              </Button>
+              <Button
+                isIconOnly
+                aria-label={`Delete drinks on ${formatDate(entry.date)}`}
+                size="sm"
+                variant="danger-soft"
+                onPress={() => handleDelete(entry.id)}
+                isPending={
+                  deleteAlcohol.isPending &&
+                  deleteAlcohol.variables === entry.id
+                }
+              >
+                <TrashIcon className="size-4" />
+              </Button>
+            </Table.Cell>
+          </Table.Row>
+        ))}
       </Table>
     </Card>
   );

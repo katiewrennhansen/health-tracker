@@ -2,13 +2,21 @@ import type { Injury } from "@health-tracker/shared";
 import { PencilIcon, TrashIcon } from "@heroicons/react/24/solid";
 import { Button, Chip, toast } from "@heroui/react";
 import { useInjuriesMutations } from "@/queries/useInjuriesMutations";
-import { Card, Table } from "@/ui";
+import { Card, type TableColumn, Table } from "@/ui";
 import { formatDate } from "@/utils/utils";
 
 type InjuriesTableProps = {
   injuries: Injury[];
   onEdit: (injury: Injury) => void;
 };
+
+const columns: readonly TableColumn[] = [
+  { label: "Started", isRowHeader: true },
+  { label: "Body area" },
+  { label: "Severity", align: "end" },
+  { label: "Ended" },
+  { label: "Actions", align: "end" },
+];
 
 /**
  * The user's injuries, newest first: when, where, how bad, and whether it's healed yet, with
@@ -27,76 +35,56 @@ export function InjuriesTable({ injuries, onEdit }: InjuriesTableProps) {
   };
 
   return (
-    // Fills the space the page gives it; the rows scroll inside the table.
     <Card
       title="Injuries"
       className="min-h-72 flex-1"
       contentClassName="min-h-0"
     >
-      <Table>
-        <Table.Content aria-label="Injuries" className="min-w-[680px]">
-          <Table.Header>
-            <Table.Column isRowHeader>Started</Table.Column>
-            <Table.Column>Body area</Table.Column>
-            <Table.Column className="text-end">Severity</Table.Column>
-            <Table.Column>Ended</Table.Column>
-            <Table.Column className="text-end">Actions</Table.Column>
-          </Table.Header>
-          <Table.Body
-            className="rounded-sm"
-            renderEmptyState={() => (
-              <p className="py-6 text-center text-sm text-muted">
-                No injuries logged.
-              </p>
-            )}
-          >
-            {injuries.map((injury) => (
-              <Table.Row key={injury.id} id={injury.id}>
-                <Table.Cell>{formatDate(injury.startDate)}</Table.Cell>
-                <Table.Cell className="capitalize">
-                  {injury.bodyArea}
-                </Table.Cell>
-                <Table.Cell className="text-end">
-                  {injury.severity} / 10
-                </Table.Cell>
-                <Table.Cell>
-                  {injury.endDate ? (
-                    formatDate(injury.endDate)
-                  ) : (
-                    <Chip variant="soft" color="warning" size="sm">
-                      <Chip.Label>Ongoing</Chip.Label>
-                    </Chip>
-                  )}
-                </Table.Cell>
-                <Table.Cell className="flex justify-end gap-2">
-                  <Button
-                    isIconOnly
-                    aria-label={`Edit ${injury.bodyArea} injury from ${formatDate(injury.startDate)}`}
-                    size="sm"
-                    variant="outline"
-                    onPress={() => onEdit(injury)}
-                  >
-                    <PencilIcon className="size-4" />
-                  </Button>
-                  <Button
-                    isIconOnly
-                    aria-label={`Delete ${injury.bodyArea} injury from ${formatDate(injury.startDate)}`}
-                    size="sm"
-                    variant="danger-soft"
-                    onPress={() => handleDelete(injury.id)}
-                    // Only the row being deleted shows as pending.
-                    isPending={
-                      deleteInjury.isPending &&
-                      deleteInjury.variables === injury.id
-                    }
-                  >
-                    <TrashIcon className="size-4" />
-                  </Button>
-                </Table.Cell>
-              </Table.Row>
-            ))}
-          </Table.Body>
-        </Table.Content>
+      <Table
+        aria-label="Injuries"
+        columns={columns}
+        emptyMessage="No injuries logged."
+        contentClassName="min-w-[680px]"
+      >
+        {injuries.map((injury) => (
+          <Table.Row key={injury.id} id={injury.id}>
+            <Table.Cell>{formatDate(injury.startDate)}</Table.Cell>
+            <Table.Cell className="capitalize">{injury.bodyArea}</Table.Cell>
+            <Table.Cell className="text-end">{injury.severity} / 10</Table.Cell>
+            <Table.Cell>
+              {injury.endDate ? (
+                formatDate(injury.endDate)
+              ) : (
+                <Chip variant="soft" color="warning" size="sm">
+                  <Chip.Label>Ongoing</Chip.Label>
+                </Chip>
+              )}
+            </Table.Cell>
+            <Table.Cell className="flex justify-end gap-2">
+              <Button
+                isIconOnly
+                aria-label={`Edit ${injury.bodyArea} injury from ${formatDate(injury.startDate)}`}
+                size="sm"
+                variant="outline"
+                onPress={() => onEdit(injury)}
+              >
+                <PencilIcon className="size-4" />
+              </Button>
+              <Button
+                isIconOnly
+                aria-label={`Delete ${injury.bodyArea} injury from ${formatDate(injury.startDate)}`}
+                size="sm"
+                variant="danger-soft"
+                onPress={() => handleDelete(injury.id)}
+                isPending={
+                  deleteInjury.isPending && deleteInjury.variables === injury.id
+                }
+              >
+                <TrashIcon className="size-4" />
+              </Button>
+            </Table.Cell>
+          </Table.Row>
+        ))}
       </Table>
     </Card>
   );
