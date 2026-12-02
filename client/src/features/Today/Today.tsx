@@ -32,7 +32,7 @@ export function Today() {
   return (
     <section className="flex flex-col gap-4">
       <Chip>{format(new Date(), "EEEE, MMMM do")}</Chip>
-      <h1 className="text-xl font-semibold">Hi {user?.name}!</h1>
+      <h1 className="text-3xl font-semibold">Hi {user?.name}!</h1>
       {!checkedInToday && (
         <CheckInBanner onStartCheckIn={() => setCheckInModalOpen(true)} />
       )}

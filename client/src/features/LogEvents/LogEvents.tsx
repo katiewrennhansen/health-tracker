@@ -23,7 +23,7 @@ export function LogEvents() {
         <p className="text-sm text-muted">
           {format(new Date(), "EEEE, MMMM d")}
         </p>
-        <h1 className="text-3xl font-bold">Log Events</h1>
+        <h1 className="text-3xl font-semibold">Log Events</h1>
       </header>
 
       <div className="flex flex-col gap-6 md:flex-row md:items-start">
