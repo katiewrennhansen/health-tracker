@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { firstDayOfMonth, lastDayOfMonth, parseAsIsoDate } from "@/utils/utils";
+import {
+  dateRangeQuery,
+  firstDayOfMonth,
+  lastDayOfMonth,
+  parseAsIsoDate,
+} from "@/utils/utils";
 
 describe("parseAsIsoDate", () => {
   it("reads a YYYY-MM-DD date as the same string", () => {
@@ -32,5 +37,20 @@ describe("lastDayOfMonth", () => {
     [new Date(2026, 1, 10), "2026-02-28"],
   ])("returns the last day of the month for %s", (date, expected) => {
     expect(lastDayOfMonth(date)).toBe(expected);
+  });
+});
+
+describe("dateRangeQuery", () => {
+  it.each([
+    [
+      { startDate: "2026-03-01", endDate: "2026-03-31" },
+      "?startDate=2026-03-01&endDate=2026-03-31",
+    ],
+    [{ startDate: "2026-03-01" }, "?startDate=2026-03-01"],
+    [{ startDate: null, endDate: "2026-03-31" }, "?endDate=2026-03-31"],
+    [{ startDate: "", endDate: "" }, ""],
+    [{}, ""],
+  ])("turns %o into %j", (range, query) => {
+    expect(dateRangeQuery(range)).toBe(query);
   });
 });

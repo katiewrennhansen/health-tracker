@@ -5,30 +5,21 @@ import {
   updateActivity,
   deleteActivity,
 } from "../db/activities.ts";
-import { z } from "zod";
-import { endsOnOrAfterStart } from "@health-tracker/shared";
 import { signedInUserId } from "../middleware/auth.ts";
 import {
   activityIdSchema,
   activityInputSchema,
   activityPatchSchema,
-  endDateMessage,
+  dateRangeQuerySchema,
 } from "@health-tracker/shared";
 
 const activitiesRouter = Router();
-
-export const activityQuerySchema = z
-  .strictObject({
-    startDate: z.iso.date().optional(),
-    endDate: z.iso.date().optional(),
-  })
-  .refine(endsOnOrAfterStart, endDateMessage);
 
 // GET /api/activities?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD: the signed-in user's activities,
 // newest first. Both dates are optional and inclusive.
 activitiesRouter.get("/", async (req, res) => {
   const userId = signedInUserId(req);
-  const range = activityQuerySchema.safeParse(req.query);
+  const range = dateRangeQuerySchema.safeParse(req.query);
   if (!range.success) {
     res
       .status(400)

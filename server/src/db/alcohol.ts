@@ -1,7 +1,12 @@
 import { alcohol } from "./schema.ts";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "./client.ts";
-import type { AlcoholInput, AlcoholPatch } from "@health-tracker/shared";
+import type {
+  AlcoholInput,
+  AlcoholPatch,
+  DateRangeQuery,
+} from "@health-tracker/shared";
+import { onDateInRange } from "./date-range.ts";
 
 const generateAlcoholSelect = (a: typeof alcohol) => ({
   id: a.id,
@@ -13,11 +18,18 @@ const generateAlcoholSelect = (a: typeof alcohol) => ({
 
 const notDeleted = isNull(alcohol.deletedAt);
 
-export const getAlcohol = (userId: string) => {
+/** A user's alcohol entries (not deleted), newest first, optionally only those in `range`. */
+export const getAlcohol = (userId: string, range: DateRangeQuery = {}) => {
   return db
     .select(generateAlcoholSelect(alcohol))
     .from(alcohol)
-    .where(and(eq(alcohol.userId, userId), notDeleted))
+    .where(
+      and(
+        eq(alcohol.userId, userId),
+        notDeleted,
+        ...onDateInRange(alcohol.date, range),
+      ),
+    )
     .orderBy(desc(alcohol.date), desc(alcohol.createdAt));
 };
 

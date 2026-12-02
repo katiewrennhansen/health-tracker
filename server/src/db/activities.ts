@@ -1,11 +1,12 @@
-import type { ActivityInput, ActivityPatch } from "@health-tracker/shared";
-import type { z } from "zod";
-import { and, desc, eq, gte, isNull, lte, type SQL } from "drizzle-orm";
+import type {
+  ActivityInput,
+  ActivityPatch,
+  DateRangeQuery,
+} from "@health-tracker/shared";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "./client.ts";
+import { onDateInRange } from "./date-range.ts";
 import { activities } from "./schema.ts";
-import type { activityQuerySchema } from "../api/activities.ts";
-
-export type DateRangeQuery = z.infer<typeof activityQuerySchema>;
 
 const generateActivitySelect = (a: typeof activities) => ({
   id: a.id,
@@ -23,18 +24,17 @@ const notDeleted = isNull(activities.deletedAt);
  * A user's activities (not deleted), newest first. `startDate` and `endDate` are inclusive and
  * each optional; leave both out for every activity.
  */
-export const getActivities = (
-  userId: string,
-  { startDate, endDate }: DateRangeQuery = {},
-) => {
-  const filters: SQL[] = [];
-  if (startDate) filters.push(gte(activities.date, startDate));
-  if (endDate) filters.push(lte(activities.date, endDate));
-
+export const getActivities = (userId: string, range: DateRangeQuery = {}) => {
   return db
     .select(generateActivitySelect(activities))
     .from(activities)
-    .where(and(eq(activities.userId, userId), notDeleted, ...filters))
+    .where(
+      and(
+        eq(activities.userId, userId),
+        notDeleted,
+        ...onDateInRange(activities.date, range),
+      ),
+    )
     .orderBy(desc(activities.date), desc(activities.createdAt));
 };
 

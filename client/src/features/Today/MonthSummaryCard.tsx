@@ -5,34 +5,49 @@ import { useIllnesses } from "@/queries/useIllnesses";
 import { useInjuries } from "@/queries/useInjuries";
 import { useTravel } from "@/queries/useTravel";
 import { Card } from "@/ui";
-import { formatDuration, monthToDate } from "@/utils/daySummaryUtils";
-import { firstDayOfMonth, lastDayOfMonth, today } from "@/utils/utils";
+import { formatDuration } from "@/utils/daySummaryUtils";
+import { firstDayOfMonth, lastDayOfMonth } from "@/utils/utils";
+
+const dateFilters = {
+  startDate: firstDayOfMonth(),
+  endDate: lastDayOfMonth(),
+};
 
 /** Totals for the month so far: workouts, time training, and days travelling, injured and ill. */
 export function MonthSummaryCard() {
-  const { data: activities = [] } = useActivities({
-    startDate: firstDayOfMonth(),
-    endDate: lastDayOfMonth(),
-  });
-  const { data: alcohol = [] } = useAlcohol();
-  const { data: illnesses = [] } = useIllnesses();
-  const { data: injuries = [] } = useInjuries();
-  const { data: travel = [] } = useTravel();
+  const { data: activities = [] } = useActivities(dateFilters);
+  const { data: alcohol = [] } = useAlcohol(dateFilters);
+  const { data: illnesses = [] } = useIllnesses(dateFilters);
+  const { data: injuries = [] } = useInjuries(dateFilters);
+  const { data: travel = [] } = useTravel(dateFilters);
 
   const trainingMinutes = activities.reduce(
     (sum, activity) => sum + activity.durationMinutes,
     0,
   );
 
-  const totals = monthToDate({ alcohol, illnesses, injuries, travel }, today());
+  const travelDays = travel.reduce(
+    (sum, trip) => sum + (trip.endDate ? 1 : 0),
+    0,
+  );
+
+  const injuryDays = injuries.reduce(
+    (sum, injury) => sum + (injury.endDate ? 1 : 0),
+    0,
+  );
+
+  const illnessDays = illnesses.reduce(
+    (sum, illness) => sum + (illness.endDate ? 1 : 0),
+    0,
+  );
 
   const stats = [
     { label: "Workouts", value: String(activities.length) },
     { label: "Time training", value: formatDuration(trainingMinutes) },
-    { label: "Days travelling", value: String(totals.daysTravelling) },
-    { label: "Drinks", value: String(totals.drinks) },
-    { label: "Days injured", value: String(totals.daysInjured) },
-    { label: "Days ill", value: String(totals.daysIll) },
+    { label: "Days travelling", value: String(travelDays) },
+    { label: "Drinks", value: String(alcohol.length) },
+    { label: "Days injured", value: String(injuryDays) },
+    { label: "Days ill", value: String(illnessDays) },
   ];
 
   return (

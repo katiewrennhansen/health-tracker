@@ -47,3 +47,17 @@ export const parseAsIsoDate = createParser({
   parse: (value) => (isoDateSchema.safeParse(value).success ? value : null),
   serialize: (value: string) => value,
 });
+
+/** A date range for the list endpoints; each end is `YYYY-MM-DD`, or empty/`null` for no limit. */
+export type DateRange = { startDate?: string | null; endDate?: string | null };
+
+/**
+ * The range as a query string for a list endpoint, leaving out empty ends:
+ * `{ startDate: "2026-03-01" }` → `"?startDate=2026-03-01"`, `{}` → `""`.
+ */
+export const dateRangeQuery = ({ startDate, endDate }: DateRange = {}) => {
+  const params = new URLSearchParams();
+  if (startDate) params.set("startDate", startDate);
+  if (endDate) params.set("endDate", endDate);
+  return params.size > 0 ? `?${params.toString()}` : "";
+};

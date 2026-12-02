@@ -36,7 +36,7 @@ describe("useActivities", () => {
   it("asks for every activity when no dates are given", async () => {
     renderUseActivities();
 
-    expect(await requestedPath()).toBe("/activities?");
+    expect(await requestedPath()).toBe("/activities");
   });
 
   it("sends both dates as query params", async () => {

@@ -2,27 +2,23 @@ import { useAuth } from "@clerk/react";
 import { activityListSchema } from "@health-tracker/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useApi } from "@/queries/useApi";
+import { type DateRange, dateRangeQuery } from "@/utils/utils";
 
 export const activitiesQueryKey = ["activities"];
 
-type ActivityDates = { startDate?: string | null; endDate?: string | null };
-
 /**
- * The user's activities, newest first. Pass `startDate` and/or `endDate` (`YYYY-MM-DD`, inclusive)
- * to get only that range; leave them out for every activity.
+ * The user's activities, newest first. Pass `startDate` and/or `endDate` (`YYYY-MM-DD`, inclusive) for
+ * only those in that range; leave them out for all of them.
  */
-export const useActivities = ({ startDate, endDate }: ActivityDates = {}) => {
+export const useActivities = (range: DateRange = {}) => {
   const { userId } = useAuth();
   const api = useApi();
-
-  const params = new URLSearchParams();
-  if (startDate) params.set("startDate", startDate);
-  if (endDate) params.set("endDate", endDate);
+  const query = dateRangeQuery(range);
 
   return useQuery({
-    queryKey: [...activitiesQueryKey, userId, params.toString()],
+    // Each range is cached separately; invalidating `activitiesQueryKey` still clears them all.
+    queryKey: [...activitiesQueryKey, userId, query],
     enabled: !!userId,
-    queryFn: () =>
-      api(`/activities?${params.toString()}`, { schema: activityListSchema }),
+    queryFn: () => api(`/activities${query}`, { schema: activityListSchema }),
   });
 };

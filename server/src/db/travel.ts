@@ -1,7 +1,12 @@
 import { travel } from "./schema.ts";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "./client.ts";
-import type { TravelInput, TravelPatch } from "@health-tracker/shared";
+import type {
+  DateRangeQuery,
+  TravelInput,
+  TravelPatch,
+} from "@health-tracker/shared";
+import { overlapsRange } from "./date-range.ts";
 
 const generateTravelSelect = (t: typeof travel) => ({
   id: t.id,
@@ -17,11 +22,18 @@ const generateTravelSelect = (t: typeof travel) => ({
 
 const notDeleted = isNull(travel.deletedAt);
 
-export const getTravel = (userId: string) => {
+/** A user's entries (not deleted), newest first, optionally only those overlapping `range`. */
+export const getTravel = (userId: string, range: DateRangeQuery = {}) => {
   return db
     .select(generateTravelSelect(travel))
     .from(travel)
-    .where(and(eq(travel.userId, userId), notDeleted))
+    .where(
+      and(
+        eq(travel.userId, userId),
+        notDeleted,
+        ...overlapsRange(travel.startDate, travel.endDate, range),
+      ),
+    )
     .orderBy(desc(travel.startDate));
 };
 

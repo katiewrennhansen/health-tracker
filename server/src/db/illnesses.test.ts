@@ -113,3 +113,51 @@ describe("deleteIllness", () => {
     expect(await getIllnesses(owner)).toEqual([created]);
   });
 });
+
+describe("getIllnesses with a date range", () => {
+  it("returns illnesses that overlap the range, including ongoing ones", async () => {
+    const userId = newUserId();
+    // Range: Mar 1 – Mar 31.
+    await create(userId, { startDate: "2026-02-20", endDate: "2026-02-28" }); // ended before
+    await create(userId, { startDate: "2026-02-25", endDate: "2026-03-03" }); // runs into March
+    await create(userId, { startDate: "2026-03-10", endDate: null }); // ongoing
+    await create(userId, { startDate: "2026-03-28", endDate: "2026-04-05" }); // runs out of March
+    await create(userId, { startDate: "2026-04-01", endDate: null }); // starts after
+
+    const rows = await getIllnesses(userId, {
+      startDate: "2026-03-01",
+      endDate: "2026-03-31",
+    });
+
+    expect(rows.map((r) => r.startDate)).toEqual([
+      "2026-03-28",
+      "2026-03-10",
+      "2026-02-25",
+    ]);
+  });
+
+  it("counts an illness ending or starting exactly on the range's edge", async () => {
+    const userId = newUserId();
+    await create(userId, { startDate: "2026-02-20", endDate: "2026-03-01" });
+    await create(userId, { startDate: "2026-03-31", endDate: null });
+
+    const rows = await getIllnesses(userId, {
+      startDate: "2026-03-01",
+      endDate: "2026-03-31",
+    });
+
+    expect(rows.map((r) => r.startDate)).toEqual(["2026-03-31", "2026-02-20"]);
+  });
+
+  it("accepts just one end of the range", async () => {
+    const userId = newUserId();
+    await create(userId, { startDate: "2026-02-01", endDate: "2026-02-05" });
+    await create(userId, { startDate: "2026-03-10", endDate: null });
+
+    const from = await getIllnesses(userId, { startDate: "2026-03-01" });
+    const until = await getIllnesses(userId, { endDate: "2026-02-28" });
+
+    expect(from.map((r) => r.startDate)).toEqual(["2026-03-10"]);
+    expect(until.map((r) => r.startDate)).toEqual(["2026-02-01"]);
+  });
+});

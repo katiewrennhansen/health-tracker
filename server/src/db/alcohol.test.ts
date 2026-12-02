@@ -98,3 +98,24 @@ describe("deleteAlcohol", () => {
     expect(await getAlcohol(owner)).toHaveLength(1);
   });
 });
+
+describe("getAlcohol with a date range", () => {
+  it("returns only entries in the range, both ends included", async () => {
+    const userId = newUserId();
+    for (const date of [
+      "2026-02-28",
+      "2026-03-01",
+      "2026-03-31",
+      "2026-04-01",
+    ]) {
+      await create(userId, date);
+    }
+
+    const rows = await getAlcohol(userId, {
+      startDate: "2026-03-01",
+      endDate: "2026-03-31",
+    });
+
+    expect(rows.map((r) => r.date)).toEqual(["2026-03-31", "2026-03-01"]);
+  });
+});
