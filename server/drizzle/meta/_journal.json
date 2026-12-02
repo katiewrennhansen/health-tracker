@@ -78,6 +78,13 @@
       "when": 1796152767603,
       "tag": "0010_users_decimal_height_weight",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796249545830,
+      "tag": "0011_add_user_location",
+      "breakpoints": true
     }
   ]
 }

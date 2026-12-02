@@ -17,6 +17,9 @@ const profile: UserProfile = {
   age: 34,
   heightCm: 172.5,
   weightKg: 68.2,
+  city: null,
+  state: null,
+  country: null,
   createdAt: "2026-11-01T10:00:00Z",
   updatedAt: "2026-11-01T10:00:00Z",
 };

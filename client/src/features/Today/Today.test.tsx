@@ -65,6 +65,9 @@ describe("Today", () => {
       age: null,
       heightCm: null,
       weightKg: null,
+      city: null,
+      state: null,
+      country: null,
       ...stamps,
     };
     render(<Today />);

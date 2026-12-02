@@ -1,7 +1,7 @@
 import { z } from "zod";
 /**
- * Body for PUT /api/users: the whole profile. Age, height and weight stay `null` until the user
- * fills them in.
+ * Body for PUT /api/users: the whole profile. Everything but the name is optional and stays `null`
+ * until the user fills it in.
  */
 export const userInputSchema = z.strictObject({
   name: z
@@ -26,6 +26,25 @@ export const userInputSchema = z.strictObject({
     .number()
     .min(20, "Weight must be between 20 and 400 kg")
     .max(400, "Weight must be between 20 and 400 kg")
+    .nullable(),
+  /** Where the user lives; each part is optional (send `null`, not an empty string). */
+  city: z
+    .string()
+    .trim()
+    .min(1, "Leave the city empty or enter one")
+    .max(100, "Keep your city under 100 characters")
+    .nullable(),
+  state: z
+    .string()
+    .trim()
+    .min(1, "Leave the state empty or enter one")
+    .max(100, "Keep your state under 100 characters")
+    .nullable(),
+  country: z
+    .string()
+    .trim()
+    .min(1, "Leave the country empty or enter one")
+    .max(100, "Keep your country under 100 characters")
     .nullable(),
 });
 

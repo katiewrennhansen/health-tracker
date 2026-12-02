@@ -9,6 +9,9 @@ const generateUserSelect = (u: typeof users) => ({
   age: u.age,
   heightCm: u.heightCm,
   weightKg: u.weightKg,
+  city: u.city,
+  state: u.state,
+  country: u.country,
   createdAt: u.createdAt,
   updatedAt: u.updatedAt,
 });

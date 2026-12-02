@@ -221,6 +221,9 @@ export const users = pgTable("users", {
   // `real` so decimals like 172.5 cm and 68.2 kg can be stored.
   heightCm: real("height_cm"),
   weightKg: real("weight_kg"),
+  city: text("city"),
+  state: text("state"),
+  country: text("country"),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

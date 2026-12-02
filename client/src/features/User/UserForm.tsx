@@ -12,11 +12,24 @@ import { Button, NumberField, toast } from "@/ui";
 /** NumberField reports an empty box as NaN; the form stores that as `null` ("not given"). */
 const toNullable = (value: number) => (Number.isNaN(value) ? null : value);
 
+/** An empty (or blank) text box is stored as `null` ("not given"), like the number boxes. */
+const toNullableText = (value: string) => (value.trim() === "" ? null : value);
+
+/** The optional location fields, in the order they're shown. */
+const locationFields = [
+  { name: "city", label: "City", placeholder: "Your city" },
+  { name: "state", label: "State", placeholder: "Your state" },
+  { name: "country", label: "Country", placeholder: "Your country" },
+] as const;
+
 const emptyProfile: UserInput = {
   name: "",
   age: null,
   heightCm: null,
   weightKg: null,
+  city: null,
+  state: null,
+  country: null,
 };
 
 type UserFormProps = {
@@ -24,7 +37,7 @@ type UserFormProps = {
   user: User | null;
 };
 
-/** Name, age, height and weight. Saving creates the profile the first time, then updates it. */
+/** Name, age, height, weight and location. Saving creates the profile the first time, then updates it. */
 export function UserForm({ user }: UserFormProps) {
   const { saveUser } = useUserMutations();
   const {
@@ -40,6 +53,9 @@ export function UserForm({ user }: UserFormProps) {
           age: user.age,
           heightCm: user.heightCm,
           weightKg: user.weightKg,
+          city: user.city,
+          state: user.state,
+          country: user.country,
         }
       : emptyProfile,
   });
@@ -53,6 +69,9 @@ export function UserForm({ user }: UserFormProps) {
         age: saved.age,
         heightCm: saved.heightCm,
         weightKg: saved.weightKg,
+        city: saved.city,
+        state: saved.state,
+        country: saved.country,
       });
       toast.success("Account details saved.");
     } catch {
@@ -134,7 +153,7 @@ export function UserForm({ user }: UserFormProps) {
             onBlur={field.onBlur}
             minValue={20}
             maxValue={400}
-            step={0.1}
+            step={0.5}
             formatOptions={{ maximumFractionDigits: 1 }}
             label="Weight (kg)"
             errorMessage={fieldState.error?.message}
@@ -143,6 +162,28 @@ export function UserForm({ user }: UserFormProps) {
           />
         )}
       />
+
+      {locationFields.map(({ name, label, placeholder }) => (
+        <Controller
+          key={name}
+          control={control}
+          name={name}
+          render={({ field, fieldState }) => (
+            <TextField
+              name={field.name}
+              value={field.value ?? ""}
+              onChange={(value) => field.onChange(toNullableText(value))}
+              onBlur={field.onBlur}
+              isInvalid={!!fieldState.error}
+              className="max-w-100"
+            >
+              <Label>{label}</Label>
+              <Input placeholder={placeholder} />
+              <FieldError>{fieldState.error?.message}</FieldError>
+            </TextField>
+          )}
+        />
+      ))}
 
       <div className="flex justify-end">
         <Button
