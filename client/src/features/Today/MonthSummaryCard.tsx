@@ -32,7 +32,7 @@ export function MonthSummaryCard() {
   return (
     <Card className="h-full">
       <div className="flex flex-col gap-4">
-        <h2 className="text-sm font-medium tracking-wide text-muted uppercase">
+        <h2 className="text-xs font-medium tracking-wide text-muted uppercase">
           {format(new Date(), "MMMM")} so far
         </h2>
         {/* Each figure is a label (dt) over its value (dd). */}
@@ -40,7 +40,7 @@ export function MonthSummaryCard() {
           {stats.map(({ label, value }) => (
             <div key={label} className="flex flex-col gap-1">
               <dt className="text-sm text-muted">{label}</dt>
-              <dd className="font-mono text-2xl font-bold">{value}</dd>
+              <dd className="text-xl font-bold">{value}</dd>
             </div>
           ))}
         </dl>

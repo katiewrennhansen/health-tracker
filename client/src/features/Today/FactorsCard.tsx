@@ -37,7 +37,6 @@ type FactorsCardProps = {
   factors: readonly Factor[];
 };
 
-/** "What's behind it": each factor, compared with the usual, and how it affects today. */
 export function FactorsCard({ factors }: FactorsCardProps) {
   return (
     <Card className="h-full">

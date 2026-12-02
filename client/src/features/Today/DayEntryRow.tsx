@@ -42,7 +42,9 @@ export function DayEntryRow({ entry, onEdit }: DayEntryRowProps) {
         <Icon className="size-5" aria-hidden />
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="font-semibold">{entry.title}</span>
+        <span className="text-xs font-medium tracking-wide text-muted uppercase">
+          {entry.title}
+        </span>
         <span className="text-sm text-muted">{entry.detail}</span>
       </div>
       <Button

@@ -23,9 +23,11 @@ export function TrainingLoadChart({ trainingLoad }: TrainingLoadChartProps) {
   return (
     <Card className="rounded-sm">
       <div className="flex flex-row flex-wrap items-baseline justify-between gap-2">
-        <p className="text-sm">Training load, last 7 days</p>
-        <p className="text-sm text-muted">
-          7-day total{" "}
+        <p className="text-xs font-medium tracking-wide text-muted uppercase">
+          7 Day training load
+        </p>
+        <p className="text-xs font-medium tracking-wide text-muted uppercase">
+          Total:{" "}
           <span className="font-semibold text-foreground">
             {formatNumber(sevenDayTotal)}
           </span>{" "}

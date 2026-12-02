@@ -56,24 +56,17 @@ export function DaySummaryCard({ readiness }: DaySummaryCardProps) {
   return (
     <Card className="h-full">
       <div className="flex h-full flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-sm font-medium tracking-wide text-muted uppercase">
-            {format(new Date(), "EEEE, MMM d")}
-          </h2>
-          <p className="flex items-center gap-2">
-            <span
-              className={clsx("size-2 rounded-full", readinessDot[readiness])}
-              aria-hidden
-            />
-            Readiness: <span className="capitalize">{readiness}</span>
-          </p>
-        </div>
+        <h2 className="text-xs font-medium tracking-wide text-muted uppercase">
+          {format(new Date(), "EEEE, MMM d")}
+        </h2>
 
         <div className="rounded-sm bg-default p-3">
-          <p className="text-sm font-medium text-muted">Check-in</p>
-          <p>
+          <p className="text-xs font-medium tracking-wide text-muted uppercase">
+            Check-in
+          </p>
+          <p className="text-sm text-muted mt-1">
             {todayCheckIn
-              ? `${hours(todayCheckIn.sleepMinutes)} sleep · soreness ${todayCheckIn.soreness} · stress ${todayCheckIn.stress} · energy ${todayCheckIn.energy}`
+              ? `${hours(todayCheckIn.sleepMinutes)} Sleep · Soreness ${todayCheckIn.soreness} · Stress ${todayCheckIn.stress} · Energy ${todayCheckIn.energy}`
               : "Not done yet today"}
           </p>
         </div>
