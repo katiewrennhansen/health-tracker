@@ -16,6 +16,21 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # The server's db tests run against a real Postgres; they create and migrate the test database themselves.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres@localhost:5432/health_tracker_test
     steps:
       - uses: actions/checkout@v5
 
