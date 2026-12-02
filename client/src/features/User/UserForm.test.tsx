@@ -24,6 +24,9 @@ const savedUser: User = {
   age: 34,
   heightCm: 172.5,
   weightKg: 68.2,
+  city: "Denver",
+  state: "Colorado",
+  country: "USA",
   createdAt: "2026-11-01T10:00:00Z",
   updatedAt: "2026-11-01T10:00:00Z",
 };
@@ -58,6 +61,9 @@ describe("UserForm", () => {
     expect(field("Age")).toHaveValue("34");
     expect(field("Height (cm)")).toHaveValue("172.5");
     expect(field("Weight (kg)")).toHaveValue("68.2");
+    expect(field("City")).toHaveValue("Denver");
+    expect(field("State")).toHaveValue("Colorado");
+    expect(field("Country")).toHaveValue("USA");
   });
 
   it("saves a new profile, sending untouched optional fields as null", async () => {
@@ -73,6 +79,9 @@ describe("UserForm", () => {
       age: 29,
       heightCm: null,
       weightKg: null,
+      city: null,
+      state: null,
+      country: null,
     });
     expect(toast.success).toHaveBeenCalledWith("Account details saved.");
     // The saved values are the new baseline, so there's nothing left to save.
@@ -91,7 +100,27 @@ describe("UserForm", () => {
       age: 34,
       heightCm: 172.5,
       weightKg: null,
+      city: "Denver",
+      state: "Colorado",
+      country: "USA",
     });
+  });
+
+  it("saves a typed location, and a cleared one as null", async () => {
+    render(<UserForm user={savedUser} />);
+
+    await userEvent.clear(field("City"));
+    await userEvent.type(field("City"), "Boulder");
+    await userEvent.clear(field("State"));
+    await userEvent.click(saveButton());
+
+    expect(mutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        city: "Boulder",
+        state: null,
+        country: "USA",
+      }),
+    );
   });
 
   it("shows an error and doesn't save without a name", async () => {

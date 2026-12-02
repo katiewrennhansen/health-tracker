@@ -10,6 +10,9 @@ const profile: UserInput = {
   age: 34,
   heightCm: 172.5,
   weightKg: 68.2,
+  city: null,
+  state: null,
+  country: null,
 };
 
 describe("GET /api/users", () => {
