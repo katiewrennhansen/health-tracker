@@ -17,6 +17,7 @@ import { useInjuries } from "@/queries/useInjuries";
 import { useTodayCheckIn } from "@/queries/useTodayCheckIn";
 import { today } from "@/utils/utils";
 import { PageHeader } from "@/components/PageHeader";
+import { CheckInSuccessBanner } from "@/components/CheckInSucessBanner";
 
 export function Today() {
   const [checkInModalOpen, setCheckInModalOpen] = useState(false);
@@ -32,8 +33,10 @@ export function Today() {
   return (
     <section className="flex flex-col gap-4">
       <PageHeader displayDate title={user?.name ? `Hi ${user.name}!` : "Hi!"} />
-      {!checkedInToday && (
+      {!checkedInToday ? (
         <CheckInBanner onStartCheckIn={() => setCheckInModalOpen(true)} />
+      ) : (
+        <CheckInSuccessBanner />
       )}
 
       {activeIllnesses.map((illness) => (
