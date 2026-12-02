@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { format, subDays } from "date-fns";
 import { describe, expect, it, vi } from "vitest";
-import { type DateShortcut, WhenField } from "@/components/WhenField";
+import { type DateShortcut, WhenField } from "./WhenField";
 
 const shortcuts: DateShortcut[] = [
   { label: "Today", daysAgo: 0 },

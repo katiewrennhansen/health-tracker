@@ -5,6 +5,30 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
+// Import rules for the client, shared by the client block and its ui/form override below.
+// Server code (and secrets like the LLM key) must never be bundled into the client.
+const clientImportPaths = [
+  {
+    name: "@health-tracker/server",
+    message: "The client must not import server code.",
+  },
+];
+const sharedAndServerPattern = {
+  group: ["**/shared/src/**", "**/server/**", "@health-tracker/*/src/**"],
+  message:
+    "Import shared code as '@health-tracker/shared'; never import server code.",
+};
+const parentFolderPattern = {
+  group: ["../*", "../**"],
+  message:
+    "Use the '@/' alias for imports outside this folder, e.g. '@/components/Foo'.",
+};
+const uiIndexPattern = {
+  group: ["@/ui/*"],
+  message:
+    "Import ui components together from '@/ui', e.g. import { Card, Table } from '@/ui'.",
+};
+
 export default tseslint.config(
   // .claude/ holds agent worktrees (other branches' copies of the repo), so skip it.
   {
@@ -84,37 +108,30 @@ export default tseslint.config(
     files: ["client/**/*.{ts,tsx}"],
     languageOptions: { globals: globals.browser },
     rules: {
-      // Server code (and secrets like the LLM key) must never be bundled into the client.
       "no-restricted-imports": [
         "error",
         {
-          paths: [
-            {
-              name: "@health-tracker/server",
-              message: "The client must not import server code.",
-            },
-          ],
+          paths: clientImportPaths,
           patterns: [
-            {
-              group: [
-                "**/shared/src/**",
-                "**/server/**",
-                "@health-tracker/*/src/**",
-              ],
-              message:
-                "Import shared code as '@health-tracker/shared'; never import server code.",
-            },
-            {
-              group: ["../*", "../**"],
-              message:
-                "Use the '@/' alias for imports outside this folder, e.g. '@/components/Foo'.",
-            },
-            {
-              group: ["@/ui/*"],
-              message:
-                "Import ui components together from '@/ui', e.g. import { Card, Table } from '@/ui'.",
-            },
+            sharedAndServerPattern,
+            parentFolderPattern,
+            uiIndexPattern,
           ],
+        },
+      ],
+    },
+  },
+
+  // ui/form wraps the ui inputs one folder up (e.g. FormNumberField uses ../NumberField). It can't
+  // import them from '@/ui', which would be circular, so `../` is allowed here only.
+  {
+    files: ["client/src/ui/form/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: clientImportPaths,
+          patterns: [sharedAndServerPattern, uiIndexPattern],
         },
       ],
     },

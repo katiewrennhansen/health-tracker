@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { type Choice, ChoiceField } from "@/components/ChoiceField";
+import { type Choice, ChoiceField } from "./ChoiceField";
 
 type Sport = "run" | "ride" | "swim";
 const sports: Choice<Sport>[] = [
