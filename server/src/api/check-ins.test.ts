@@ -150,3 +150,41 @@ describe("DELETE /api/check-ins/:id", () => {
     ]);
   });
 });
+
+describe("GET /api/check-ins with a date range", () => {
+  it("returns only entries in the range, both ends included", async () => {
+    const userId = newUserId();
+    for (const date of [
+      "2026-02-28",
+      "2026-03-01",
+      "2026-03-31",
+      "2026-04-01",
+    ]) {
+      await create(userId, { ...checkIn, date });
+    }
+
+    const res = await asUser(userId).get(
+      "/api/check-ins?startDate=2026-03-01&endDate=2026-03-31",
+    );
+
+    expect(res.status).toBe(200);
+    expect(checkInListSchema.parse(res.body).map((e) => e.date)).toEqual([
+      "2026-03-31",
+      "2026-03-01",
+    ]);
+  });
+
+  it.each([
+    ["a date that isn't YYYY-MM-DD", "startDate=03/01/26"],
+    [
+      "an end date before the start date",
+      "startDate=2026-03-31&endDate=2026-03-01",
+    ],
+    ["an unknown parameter", "from=2026-03-01"],
+  ])("returns 400 for %s", async (_case, query) => {
+    const res = await asUser(newUserId()).get(`/api/check-ins?${query}`);
+
+    expect(res.status).toBe(400);
+    expect(res.body).toMatchObject({ error: "Invalid date range" });
+  });
+});

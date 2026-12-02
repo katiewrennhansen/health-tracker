@@ -113,3 +113,67 @@ describe("deleteIllness", () => {
     expect(await getIllnesses(owner)).toEqual([created]);
   });
 });
+
+describe("getIllnesses with a date range", () => {
+  it("returns illnesses that overlap the range, including ongoing ones", async () => {
+    const userId = newUserId();
+    // Range: Mar 1 – Mar 31.
+    await create(userId, { startDate: "2026-02-20", endDate: "2026-02-28" }); // ended before
+    await create(userId, { startDate: "2026-02-25", endDate: "2026-03-03" }); // runs into March
+    await create(userId, { startDate: "2026-03-10", endDate: null }); // ongoing
+    await create(userId, { startDate: "2026-03-28", endDate: "2026-04-05" }); // runs out of March
+    await create(userId, { startDate: "2026-04-01", endDate: null }); // starts after
+
+    const rows = await getIllnesses(userId, {
+      startDate: "2026-03-01",
+      endDate: "2026-03-31",
+    });
+
+    expect(rows.map((r) => r.startDate)).toEqual([
+      "2026-03-28",
+      "2026-03-10",
+      "2026-02-25",
+    ]);
+  });
+
+  it("treats the end date as the first day it's over, like the advice does", async () => {
+    const userId = newUserId();
+    // Ended Mar 1: over by the range's first day, so left out.
+    await create(userId, { startDate: "2026-02-20", endDate: "2026-03-01" });
+    // Ended Mar 2: still ill on Mar 1.
+    await create(userId, { startDate: "2026-02-22", endDate: "2026-03-02" });
+    // Starts on the range's last day.
+    await create(userId, { startDate: "2026-03-31", endDate: null });
+
+    const rows = await getIllnesses(userId, {
+      startDate: "2026-03-01",
+      endDate: "2026-03-31",
+    });
+
+    expect(rows.map((r) => r.startDate)).toEqual(["2026-03-31", "2026-02-22"]);
+  });
+
+  it("leaves out an illness marked over today when asking for today", async () => {
+    const userId = newUserId();
+    await create(userId, { startDate: "2026-03-01", endDate: "2026-03-10" });
+
+    const rows = await getIllnesses(userId, {
+      startDate: "2026-03-10",
+      endDate: "2026-03-10",
+    });
+
+    expect(rows).toEqual([]);
+  });
+
+  it("accepts just one end of the range", async () => {
+    const userId = newUserId();
+    await create(userId, { startDate: "2026-02-01", endDate: "2026-02-05" });
+    await create(userId, { startDate: "2026-03-10", endDate: null });
+
+    const from = await getIllnesses(userId, { startDate: "2026-03-01" });
+    const until = await getIllnesses(userId, { endDate: "2026-02-28" });
+
+    expect(from.map((r) => r.startDate)).toEqual(["2026-03-10"]);
+    expect(until.map((r) => r.startDate)).toEqual(["2026-02-01"]);
+  });
+});

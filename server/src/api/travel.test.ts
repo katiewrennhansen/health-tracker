@@ -141,3 +141,47 @@ describe("DELETE /api/travel/:id", () => {
     expect((await asUser(owner).get("/api/travel")).body).toEqual([created]);
   });
 });
+
+describe("GET /api/travel with a date range", () => {
+  it("returns only entries that overlap the range", async () => {
+    const userId = newUserId();
+    await create(userId, {
+      ...trip,
+      startDate: "2026-02-01",
+      endDate: "2026-02-08",
+    });
+    await create(userId, {
+      ...trip,
+      startDate: "2026-02-27",
+      endDate: "2026-03-04",
+    });
+    await create(userId, {
+      ...trip,
+      startDate: "2026-04-01",
+      endDate: "2026-04-03",
+    });
+
+    const res = await asUser(userId).get(
+      "/api/travel?startDate=2026-03-01&endDate=2026-03-31",
+    );
+
+    expect(res.status).toBe(200);
+    expect(travelListSchema.parse(res.body).map((e) => e.startDate)).toEqual([
+      "2026-02-27",
+    ]);
+  });
+
+  it.each([
+    ["a date that isn't YYYY-MM-DD", "startDate=03/01/26"],
+    [
+      "an end date before the start date",
+      "startDate=2026-03-31&endDate=2026-03-01",
+    ],
+    ["an unknown parameter", "from=2026-03-01"],
+  ])("returns 400 for %s", async (_case, query) => {
+    const res = await asUser(newUserId()).get(`/api/travel?${query}`);
+
+    expect(res.status).toBe(400);
+    expect(res.body).toMatchObject({ error: "Invalid date range" });
+  });
+});

@@ -116,3 +116,31 @@ describe("deleteTravel", () => {
     expect(await getTravel(owner)).toEqual([created]);
   });
 });
+
+describe("getTravel with a date range", () => {
+  it("returns trips that overlap the range", async () => {
+    const userId = newUserId();
+    await create(userId, { startDate: "2026-02-01", endDate: "2026-02-08" });
+    await create(userId, { startDate: "2026-02-27", endDate: "2026-03-04" });
+    await create(userId, { startDate: "2026-04-01", endDate: "2026-04-03" });
+
+    const rows = await getTravel(userId, {
+      startDate: "2026-03-01",
+      endDate: "2026-03-31",
+    });
+
+    expect(rows.map((r) => r.startDate)).toEqual(["2026-02-27"]);
+  });
+
+  it("includes a trip on its return day", async () => {
+    const userId = newUserId();
+    await create(userId, { startDate: "2026-02-25", endDate: "2026-03-01" });
+
+    const rows = await getTravel(userId, {
+      startDate: "2026-03-01",
+      endDate: "2026-03-01",
+    });
+
+    expect(rows.map((r) => r.startDate)).toEqual(["2026-02-25"]);
+  });
+});

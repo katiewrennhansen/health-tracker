@@ -124,3 +124,24 @@ describe("updateCheckIn", () => {
     expect(isUniqueViolation(err, oneCheckInPerDay)).toBe(true);
   });
 });
+
+describe("getAllCheckIns with a date range", () => {
+  it("returns only check-ins in the range, both ends included", async () => {
+    const userId = newUserId();
+    for (const date of [
+      "2026-02-28",
+      "2026-03-01",
+      "2026-03-31",
+      "2026-04-01",
+    ]) {
+      await createCheckIn(userId, { ...checkIn, date });
+    }
+
+    const rows = await getAllCheckIns(userId, {
+      startDate: "2026-03-01",
+      endDate: "2026-03-31",
+    });
+
+    expect(rows.map((r) => r.date)).toEqual(["2026-03-31", "2026-03-01"]);
+  });
+});

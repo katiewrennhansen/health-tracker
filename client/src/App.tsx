@@ -1,5 +1,6 @@
 import { Show } from "@clerk/react";
 import { RouterProvider } from "@heroui/react";
+import { NuqsAdapter } from "nuqs/adapters/react-router/v8";
 import { Outlet, useHref, useNavigate } from "react-router";
 import { Sidebar } from "@/components/layout/Sidebar";
 
@@ -14,7 +15,10 @@ export function App() {
           <Sidebar />
         </Show>
         <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 py-6 md:px-8">
-          <Outlet />
+          {/* Lets pages keep state in the URL's query string with nuqs (useQueryState/useQueryStates). */}
+          <NuqsAdapter>
+            <Outlet />
+          </NuqsAdapter>
         </main>
       </div>
     </RouterProvider>

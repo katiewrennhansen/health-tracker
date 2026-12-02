@@ -1,6 +1,11 @@
-import type { ActivityInput, ActivityPatch } from "@health-tracker/shared";
+import type {
+  ActivityInput,
+  ActivityPatch,
+  DateRangeQuery,
+} from "@health-tracker/shared";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "./client.ts";
+import { onDateInRange } from "./date-range.ts";
 import { activities } from "./schema.ts";
 
 const generateActivitySelect = (a: typeof activities) => ({
@@ -15,12 +20,21 @@ const generateActivitySelect = (a: typeof activities) => ({
 /** Workouts the user hasn't deleted. Every query below includes this. */
 const notDeleted = isNull(activities.deletedAt);
 
-/** A user's activities (not deleted), newest first. */
-export const getActivities = (userId: string) => {
+/**
+ * A user's activities (not deleted), newest first. `startDate` and `endDate` are inclusive and
+ * each optional; leave both out for every activity.
+ */
+export const getActivities = (userId: string, range: DateRangeQuery = {}) => {
   return db
     .select(generateActivitySelect(activities))
     .from(activities)
-    .where(and(eq(activities.userId, userId), notDeleted))
+    .where(
+      and(
+        eq(activities.userId, userId),
+        notDeleted,
+        ...onDateInRange(activities.date, range),
+      ),
+    )
     .orderBy(desc(activities.date), desc(activities.createdAt));
 };
 

@@ -63,6 +63,27 @@ describe("getActivities", () => {
     expect(rows.map((r) => r.id)).toEqual([second.id, first.id]);
   });
 
+  it("filters by an inclusive date range, either end optional", async () => {
+    const userId = newUserId();
+    for (const date of ["2026-03-01", "2026-03-05", "2026-03-09"]) {
+      await createActivity(userId, { ...run, date });
+    }
+    const dates = async (range: Parameters<typeof getActivities>[1]) =>
+      (await getActivities(userId, range)).map((r) => r.date);
+
+    expect(
+      await dates({ startDate: "2026-03-05", endDate: "2026-03-09" }),
+    ).toEqual(["2026-03-09", "2026-03-05"]);
+    expect(await dates({ startDate: "2026-03-02" })).toEqual([
+      "2026-03-09",
+      "2026-03-05",
+    ]);
+    expect(await dates({ endDate: "2026-03-05" })).toEqual([
+      "2026-03-05",
+      "2026-03-01",
+    ]);
+  });
+
   it("leaves out deleted activities", async () => {
     const userId = newUserId();
     const kept = await createActivity(userId, run);

@@ -149,3 +149,45 @@ describe("DELETE /api/illnesses/:id", () => {
     expect((await asUser(owner).get("/api/illnesses")).body).toEqual([created]);
   });
 });
+
+describe("GET /api/illnesses with a date range", () => {
+  it("returns only entries that overlap the range", async () => {
+    const userId = newUserId();
+    await create(userId, {
+      ...cold,
+      startDate: "2026-02-01",
+      endDate: "2026-02-05",
+    });
+    await create(userId, {
+      ...cold,
+      startDate: "2026-02-25",
+      endDate: "2026-03-03",
+    });
+    await create(userId, { ...cold, startDate: "2026-03-20", endDate: null });
+    await create(userId, { ...cold, startDate: "2026-04-02", endDate: null });
+
+    const res = await asUser(userId).get(
+      "/api/illnesses?startDate=2026-03-01&endDate=2026-03-31",
+    );
+
+    expect(res.status).toBe(200);
+    expect(illnessListSchema.parse(res.body).map((e) => e.startDate)).toEqual([
+      "2026-03-20",
+      "2026-02-25",
+    ]);
+  });
+
+  it.each([
+    ["a date that isn't YYYY-MM-DD", "startDate=03/01/26"],
+    [
+      "an end date before the start date",
+      "startDate=2026-03-31&endDate=2026-03-01",
+    ],
+    ["an unknown parameter", "from=2026-03-01"],
+  ])("returns 400 for %s", async (_case, query) => {
+    const res = await asUser(newUserId()).get(`/api/illnesses?${query}`);
+
+    expect(res.status).toBe(400);
+    expect(res.body).toMatchObject({ error: "Invalid date range" });
+  });
+});

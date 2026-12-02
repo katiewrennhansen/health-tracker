@@ -12,25 +12,26 @@ import { useActivities } from "@/queries/useActivities";
 import { useAlcohol } from "@/queries/useAlcohol";
 import { useIllnesses } from "@/queries/useIllnesses";
 import { useInjuries } from "@/queries/useInjuries";
-import { useTodayCheckIn } from "@/queries/useTodayCheckIn";
 import { useTravel } from "@/queries/useTravel";
+import { useCheckIns } from "@/queries/useCheckIns";
 import { Button, Card } from "@/ui";
 import { type DayEntry, entriesForDay } from "@/utils/daySummaryUtils";
 import { hours, today } from "@/utils/utils";
 
-/**
- * Today at a glance: this morning's check-in, and everything logged for today
- * (workouts, drinks, and any trip, illness or injury still going), each with an Edit button.
- */
+const dateFilters = {
+  startDate: today(),
+  endDate: today(),
+};
+
 export function DaySummaryCard() {
   const navigate = useNavigate();
-  const { todayCheckIn } = useTodayCheckIn();
-  const { data: activities = [] } = useActivities();
-  const { data: alcohol = [] } = useAlcohol();
-  const { data: illnesses = [] } = useIllnesses();
-  const { data: injuries = [] } = useInjuries();
-  const { data: travel = [] } = useTravel();
-  // The entry whose edit modal is open, if any.
+  const { data: activities = [] } = useActivities(dateFilters);
+  const { data: alcohol = [] } = useAlcohol(dateFilters);
+  const { todayCheckIn } = useCheckIns(dateFilters);
+  const { data: illnesses = [] } = useIllnesses(dateFilters);
+  const { data: injuries = [] } = useInjuries(dateFilters);
+  const { data: travel = [] } = useTravel(dateFilters);
+
   const [editing, setEditing] = useState<DayEntry>();
 
   const entries = entriesForDay(
@@ -75,7 +76,7 @@ export function DaySummaryCard() {
           variant="outline"
           className="mt-auto"
           icon={<PlusIcon className="size-4" aria-hidden />}
-          onPress={() => void navigate("/log")}
+          onPress={() => navigate("/log")}
         >
           Add to this day
         </Button>

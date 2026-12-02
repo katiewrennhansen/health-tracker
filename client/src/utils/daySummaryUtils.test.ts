@@ -10,7 +10,6 @@ import {
   type LoggedLists,
   entriesForDay,
   formatDuration,
-  monthToDate,
 } from "./daySummaryUtils";
 
 const stamps = {
@@ -70,13 +69,17 @@ const empty: LoggedLists = {
   travel: [],
 };
 
+// entriesForDay is given only the day's entries (the server filters by date), so these tests cover
+// the lines it builds, not which entries belong to the day.
 describe("entriesForDay", () => {
-  it("lists the day's workouts and drinks with a title and detail", () => {
+  it("lists workouts, drinks, travel, illness and injury, in that order", () => {
     const entries = entriesForDay(
       {
-        ...empty,
-        activities: [workout("2026-11-21", 90), workout("2026-11-20", 30)],
+        activities: [workout("2026-11-21", 90)],
         alcohol: [drinks("2026-11-21", 2)],
+        travel: [trip("2026-11-19", "2026-11-23")],
+        illnesses: [illness("2026-11-20", null)],
+        injuries: [injury("2026-11-16", null)],
       },
       "2026-11-21",
     );
@@ -84,91 +87,33 @@ describe("entriesForDay", () => {
     expect(entries.map((e) => [e.kind, e.title, e.detail])).toEqual([
       ["workout", "Ride · 90 min", "Effort 6 · load 540"],
       ["alcohol", "2 drinks", "Logged for this day"],
+      ["travel", "Denver", "Day 3 of trip · 1,600 m"],
+      ["illness", "Illness · Mild", "Day 2 · ongoing"],
+      ["injury", "Knee injury · severity 3/10", "Day 6 · ongoing"],
     ]);
   });
 
-  it("includes an injury that's still going, with its day number", () => {
+  it("says 1 drink, not 1 drinks", () => {
     const [entry] = entriesForDay(
-      { ...empty, injuries: [injury("2026-11-16", null)] },
+      { ...empty, alcohol: [drinks("2026-11-21", 1)] },
       "2026-11-21",
     );
-    expect(entry?.title).toBe("Knee injury · severity 3/10");
-    expect(entry?.detail).toBe("Day 6 · ongoing");
+    expect(entry?.title).toBe("1 drink");
   });
 
-  it("leaves out an injury or illness that ended on or before the day", () => {
-    const entries = entriesForDay(
+  it("leaves out a trip's altitude when it isn't known", () => {
+    const [entry] = entriesForDay(
       {
         ...empty,
-        injuries: [injury("2026-11-10", "2026-11-21")],
-        illnesses: [illness("2026-11-01", "2026-11-05")],
+        travel: [{ ...trip("2026-11-21", null), altitudeM: null }],
       },
       "2026-11-21",
     );
-    expect(entries).toEqual([]);
+    expect(entry?.detail).toBe("Day 1 of trip");
   });
 
-  it("includes a trip on both its leaving and return day", () => {
-    const lists = { ...empty, travel: [trip("2026-11-19", "2026-11-21")] };
-    expect(entriesForDay(lists, "2026-11-19")[0]?.detail).toBe(
-      "Day 1 of trip · 1,600 m",
-    );
-    expect(entriesForDay(lists, "2026-11-21")[0]?.detail).toBe(
-      "Day 3 of trip · 1,600 m",
-    );
-    expect(entriesForDay(lists, "2026-11-22")).toEqual([]);
-  });
-});
-
-describe("monthToDate", () => {
-  it("totals workouts, time and drinks from the 1st of the month to today", () => {
-    const totals = monthToDate(
-      {
-        ...empty,
-        activities: [
-          workout("2026-10-31", 60), // last month: not counted
-          workout("2026-11-01", 45),
-          workout("2026-11-21", 90),
-          workout("2026-11-22", 30), // after today: not counted
-        ],
-        alcohol: [drinks("2026-11-03", 2), drinks("2026-11-20", 4)],
-      },
-      "2026-11-21",
-    );
-
-    expect(totals.workouts).toBe(2);
-    expect(totals.trainingMinutes).toBe(135);
-    expect(totals.drinks).toBe(6);
-  });
-
-  it("counts calendar days injured, ill and travelling, within this month only", () => {
-    const totals = monthToDate(
-      {
-        ...empty,
-        // Oct 28 to still going: counts Nov 1–21 (21 days); the overlapping one adds nothing.
-        injuries: [injury("2026-10-28", null), injury("2026-11-15", null)],
-        // Ended Nov 4: counts Nov 1, 2 and 3.
-        illnesses: [illness("2026-11-01", "2026-11-04")],
-        // Nov 5–10, both ends included: 6 days.
-        travel: [trip("2026-11-05", "2026-11-10")],
-      },
-      "2026-11-21",
-    );
-
-    expect(totals.daysInjured).toBe(21);
-    expect(totals.daysIll).toBe(3);
-    expect(totals.daysTravelling).toBe(6);
-  });
-
-  it("is all zeros with nothing logged", () => {
-    expect(monthToDate(empty, "2026-11-21")).toEqual({
-      workouts: 0,
-      trainingMinutes: 0,
-      daysTravelling: 0,
-      drinks: 0,
-      daysInjured: 0,
-      daysIll: 0,
-    });
+  it("is empty with nothing logged", () => {
+    expect(entriesForDay(empty, "2026-11-21")).toEqual([]);
   });
 });
 

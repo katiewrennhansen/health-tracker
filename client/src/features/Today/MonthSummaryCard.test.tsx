@@ -1,24 +1,26 @@
-import type { Activity, Alcohol } from "@health-tracker/shared";
+import type { Activity, Alcohol, Injury } from "@health-tracker/shared";
 import { render, screen } from "@testing-library/react";
 import { format } from "date-fns";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MonthSummaryCard } from "@/features/Today/MonthSummaryCard";
-import { today } from "@/utils/utils";
+import { firstDayOfMonth, lastDayOfMonth, today } from "@/utils/utils";
 
 const data = vi.hoisted(() => ({
   activities: [] as Activity[],
   alcohol: [] as Alcohol[],
+  injuries: [] as Injury[],
 }));
-vi.mock("@/queries/useActivities", () => ({
-  useActivities: () => ({ data: data.activities }),
-}));
+const useActivities = vi.hoisted(() => vi.fn());
+vi.mock("@/queries/useActivities", () => ({ useActivities }));
 vi.mock("@/queries/useAlcohol", () => ({
   useAlcohol: () => ({ data: data.alcohol }),
 }));
 vi.mock("@/queries/useIllnesses", () => ({
   useIllnesses: () => ({ data: [] }),
 }));
-vi.mock("@/queries/useInjuries", () => ({ useInjuries: () => ({ data: [] }) }));
+vi.mock("@/queries/useInjuries", () => ({
+  useInjuries: () => ({ data: data.injuries }),
+}));
 vi.mock("@/queries/useTravel", () => ({ useTravel: () => ({ data: [] }) }));
 
 const stamps = {
@@ -31,8 +33,10 @@ const statValue = (label: string) =>
   screen.getByText(label).nextElementSibling?.textContent;
 
 beforeEach(() => {
+  useActivities.mockImplementation(() => ({ data: data.activities }));
   data.activities = [];
   data.alcohol = [];
+  data.injuries = [];
 });
 
 describe("MonthSummaryCard", () => {
@@ -72,5 +76,56 @@ describe("MonthSummaryCard", () => {
     expect(statValue("Time training")).toBe("1 h 30 m");
     expect(statValue("Drinks")).toBe("3");
     expect(statValue("Days ill")).toBe("0");
+  });
+
+  it("asks for this month's activities so far", () => {
+    render(<MonthSummaryCard />);
+
+    expect(useActivities).toHaveBeenCalledWith({
+      startDate: firstDayOfMonth(),
+      endDate: today(),
+    });
+  });
+
+  it("counts every workout the month's query returns", () => {
+    // The server filters by month, so the card totals whatever comes back.
+    data.activities = [
+      {
+        id: "w1",
+        date: firstDayOfMonth(),
+        type: "swim",
+        durationMinutes: 45,
+        effort: 4,
+        ...stamps,
+      },
+      {
+        id: "w2",
+        date: lastDayOfMonth(),
+        type: "lift",
+        durationMinutes: 75,
+        effort: 7,
+        ...stamps,
+      },
+    ];
+    render(<MonthSummaryCard />);
+
+    expect(statValue("Workouts")).toBe("2");
+    expect(statValue("Time training")).toBe("2 h 0 m");
+  });
+
+  it("counts days injured, not injuries", () => {
+    // Two injuries, both going since the 1st: every day so far counts once.
+    const ongoing = (id: string): Injury => ({
+      id,
+      startDate: firstDayOfMonth(),
+      endDate: null,
+      bodyArea: "knee",
+      severity: 3,
+      ...stamps,
+    });
+    data.injuries = [ongoing("i1"), ongoing("i2")];
+    render(<MonthSummaryCard />);
+
+    expect(statValue("Days injured")).toBe(String(new Date().getDate()));
   });
 });

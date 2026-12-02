@@ -1,4 +1,3 @@
-import { isOngoingOn } from "@health-tracker/shared";
 import { Spinner } from "@heroui/react";
 import { useState } from "react";
 import { useUser } from "@/queries/useUser";
@@ -14,26 +13,27 @@ import { TrainingLoadChart } from "@/features/Today/TrainingLoadChart";
 import { useAdvice } from "@/queries/useAdvice";
 import { useIllnesses } from "@/queries/useIllnesses";
 import { useInjuries } from "@/queries/useInjuries";
-import { useTodayCheckIn } from "@/queries/useTodayCheckIn";
 import { today } from "@/utils/utils";
 import { PageHeader } from "@/components/PageHeader";
 import { CheckInSuccessBanner } from "@/components/CheckInSucessBanner";
+import { useCheckIns } from "@/queries/useCheckIns";
+
+/** Just today: the server returns only injuries and illnesses still going on it. */
+const dateFilters = { startDate: today(), endDate: today() };
 
 export function Today() {
-  const [checkInModalOpen, setCheckInModalOpen] = useState(false);
   const { data: user } = useUser();
   const { data: advice, isPending, error } = useAdvice();
-  const { checkedInToday } = useTodayCheckIn();
-  const { data: injuries = [] } = useInjuries();
-  const { data: illnesses = [] } = useIllnesses();
-  // Still going today: the same rule the advice uses (an end date of today means it's over).
-  const activeInjuries = injuries.filter((i) => isOngoingOn(i, today()));
-  const activeIllnesses = illnesses.filter((i) => isOngoingOn(i, today()));
+  const { todayCheckIn } = useCheckIns(dateFilters);
+  const { data: activeInjuries = [] } = useInjuries(dateFilters);
+  const { data: activeIllnesses = [] } = useIllnesses(dateFilters);
+
+  const [checkInModalOpen, setCheckInModalOpen] = useState(false);
 
   return (
     <section className="flex flex-col gap-4">
       <PageHeader displayDate title={user?.name ? `Hi ${user.name}!` : "Hi!"} />
-      {!checkedInToday ? (
+      {!todayCheckIn ? (
         <CheckInBanner onStartCheckIn={() => setCheckInModalOpen(true)} />
       ) : (
         <CheckInSuccessBanner />

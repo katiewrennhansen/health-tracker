@@ -1,7 +1,12 @@
 import { db } from "./client.ts";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { injuries } from "./schema.ts";
-import type { InjuryInput, InjuryPatch } from "@health-tracker/shared";
+import type {
+  DateRangeQuery,
+  InjuryInput,
+  InjuryPatch,
+} from "@health-tracker/shared";
+import { overlapsRange } from "./date-range.ts";
 
 const generateInjurySelect = (i: typeof injuries) => ({
   id: i.id,
@@ -15,11 +20,20 @@ const generateInjurySelect = (i: typeof injuries) => ({
 
 const notDeleted = isNull(injuries.deletedAt);
 
-export const getAllInjuries = (userId: string) => {
+/** A user's entries (not deleted), newest first, optionally only those overlapping `range`. */
+export const getAllInjuries = (userId: string, range: DateRangeQuery = {}) => {
   return db
     .select(generateInjurySelect(injuries))
     .from(injuries)
-    .where(and(eq(injuries.userId, userId), notDeleted))
+    .where(
+      and(
+        eq(injuries.userId, userId),
+        notDeleted,
+        ...overlapsRange(injuries.startDate, injuries.endDate, range, {
+          endDayCounts: false,
+        }),
+      ),
+    )
     .orderBy(desc(injuries.startDate));
 };
 

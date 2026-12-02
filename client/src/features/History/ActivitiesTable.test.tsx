@@ -20,6 +20,32 @@ vi.mock("@heroui/react", async (importOriginal) => ({
   ...(await importOriginal<typeof HeroUI>()),
   toast,
 }));
+// The edit modal is tested with its form; a stand-in shows which row it opened for.
+vi.mock("@/components/ActivityModal", () => ({
+  ActivityModal: ({
+    activity,
+    onClose,
+  }: {
+    activity: Activity;
+    onClose: () => void;
+  }) => (
+    <div role="dialog">
+      Editing {activity.id}
+      <button type="button" onClick={onClose}>
+        Close
+      </button>
+    </div>
+  ),
+}));
+// The table loads its own list; a stand-in query hook returns what each test sets.
+const useActivities = vi.hoisted(() => vi.fn());
+vi.mock("@/queries/useActivities", () => ({ useActivities }));
+
+/** Renders the table with `data` as its loaded list. */
+const renderTable = (data: Activity[]) => {
+  useActivities.mockReturnValue({ data, isPending: false, error: null });
+  return render(<ActivitiesTable dates={{}} />);
+};
 
 const ride: Activity = {
   id: "w1",
@@ -43,9 +69,7 @@ beforeEach(() => {
 
 describe("ActivitiesTable", () => {
   it("shows a row per workout", () => {
-    render(
-      <ActivitiesTable activities={[ride]} handleOpenActivityModal={vi.fn()} />,
-    );
+    renderTable([ride]);
 
     const row = screen.getByRole("row", { name: /Nov 20 2026/ });
     expect(cellText(row).slice(0, 4)).toEqual([
@@ -57,28 +81,24 @@ describe("ActivitiesTable", () => {
   });
 
   it("says so when there are no workouts", () => {
-    render(
-      <ActivitiesTable activities={[]} handleOpenActivityModal={vi.fn()} />,
-    );
+    renderTable([]);
     expect(screen.getByText("No activities yet.")).toBeInTheDocument();
   });
 
   it("opens the edit modal for the row's workout", async () => {
-    const onEdit = vi.fn();
-    render(
-      <ActivitiesTable activities={[ride]} handleOpenActivityModal={onEdit} />,
-    );
+    renderTable([ride]);
 
     await userEvent.click(
       screen.getByRole("button", { name: "Edit ride on 2026-11-20" }),
     );
-    expect(onEdit).toHaveBeenCalledWith(ride);
+    expect(screen.getByRole("dialog")).toHaveTextContent(`Editing ${ride.id}`);
+
+    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("deletes the workout and confirms", async () => {
-    render(
-      <ActivitiesTable activities={[ride]} handleOpenActivityModal={vi.fn()} />,
-    );
+    renderTable([ride]);
 
     await userEvent.click(
       screen.getByRole("button", { name: "Delete ride on 2026-11-20" }),
@@ -89,13 +109,44 @@ describe("ActivitiesTable", () => {
 
   it("tells the user when deleting fails", async () => {
     deleteActivity.mutateAsync.mockRejectedValueOnce(new Error("500"));
-    render(
-      <ActivitiesTable activities={[ride]} handleOpenActivityModal={vi.fn()} />,
-    );
+    renderTable([ride]);
 
     await userEvent.click(
       screen.getByRole("button", { name: "Delete ride on 2026-11-20" }),
     );
     expect(toast.danger).toHaveBeenCalledWith("Failed to delete activity");
+  });
+
+  it("asks for the entries in the given date range", () => {
+    useActivities.mockReturnValue({ data: [], isPending: false, error: null });
+    const dates = { startDate: "2026-11-01", endDate: "2026-11-30" };
+    render(<ActivitiesTable dates={dates} />);
+
+    expect(useActivities).toHaveBeenCalledWith(dates);
+  });
+
+  it("shows a spinner while the entries load", () => {
+    useActivities.mockReturnValue({
+      data: undefined,
+      isPending: true,
+      error: null,
+    });
+    render(<ActivitiesTable dates={{}} />);
+
+    expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
+    expect(screen.queryByRole("grid")).not.toBeInTheDocument();
+  });
+
+  it("says when the entries fail to load", () => {
+    useActivities.mockReturnValue({
+      data: undefined,
+      isPending: false,
+      error: new Error("500"),
+    });
+    render(<ActivitiesTable dates={{}} />);
+
+    expect(
+      screen.getByText("Unable to load your activities."),
+    ).toBeInTheDocument();
   });
 });

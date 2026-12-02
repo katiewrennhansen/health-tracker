@@ -118,3 +118,19 @@ describe("deleteInjury", () => {
     expect(await getAllInjuries(owner)).toEqual([created]);
   });
 });
+
+describe("getAllInjuries with a date range", () => {
+  it("returns injuries that overlap the range, including ongoing ones", async () => {
+    const userId = newUserId();
+    await create(userId, { startDate: "2026-02-01", endDate: "2026-02-10" });
+    await create(userId, { startDate: "2026-02-20", endDate: null });
+    await create(userId, { startDate: "2026-04-02", endDate: null });
+
+    const rows = await getAllInjuries(userId, {
+      startDate: "2026-03-01",
+      endDate: "2026-03-31",
+    });
+
+    expect(rows.map((r) => r.startDate)).toEqual(["2026-02-20"]);
+  });
+});
