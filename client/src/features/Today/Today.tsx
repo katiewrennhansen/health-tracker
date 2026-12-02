@@ -53,7 +53,7 @@ export function Today() {
             <FactorsCard factors={advice.factors} />
           </div>
           <div className="grid items-stretch gap-4 lg:grid-cols-2">
-            <DaySummaryCard readiness={advice.readiness} />
+            <DaySummaryCard />
             <MonthSummaryCard />
           </div>
           <TrainingLoadChart trainingLoad={advice.trainingLoad} />
