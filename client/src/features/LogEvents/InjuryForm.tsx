@@ -7,11 +7,17 @@ import {
 } from "@health-tracker/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
-import { Controller, useForm } from "react-hook-form";
-import { type Choice, ChoiceField } from "@/components/ChoiceField";
-import { ScaleField } from "@/components/ScaleField";
+import { useForm } from "react-hook-form";
 import { useInjuriesMutations } from "@/queries/useInjuriesMutations";
-import { Alert, Button, toast, DatePickerField } from "@/ui";
+import {
+  Alert,
+  Button,
+  type Choice,
+  FormChoiceField,
+  FormDatePickerField,
+  FormScaleField,
+  toast,
+} from "@/ui";
 import { today } from "@/utils/utils";
 
 const bodyAreaOptions: readonly Choice<BodyArea>[] = [
@@ -90,76 +96,45 @@ export function InjuryForm({ injury, onSaved }: InjuryFormProps) {
       noValidate
       onSubmit={handleSubmit(onSubmit)}
     >
-      <Controller
+      <FormChoiceField
         control={control}
         name="bodyArea"
-        render={({ field, fieldState }) => (
-          <ChoiceField
-            label="Where"
-            options={bodyAreaOptions}
-            value={field.value}
-            onChange={field.onChange}
-            fullWidth={false}
-            errorMessage={fieldState.error?.message}
-          />
-        )}
+        label="Where"
+        options={bodyAreaOptions}
+        fullWidth={false}
       />
 
-      <Controller
+      <FormScaleField
         control={control}
         name="severity"
-        render={({ field, fieldState }) => (
-          <ScaleField
-            label="Severity"
-            min={1}
-            max={10}
-            value={field.value}
-            onChange={field.onChange}
-            lowLabel="1 · Barely noticeable"
-            highLabel="10 · Can't train"
-            valueText={`${field.value} / 10`}
-            errorMessage={fieldState.error?.message}
-          />
-        )}
+        label="Severity"
+        min={1}
+        max={10}
+        lowLabel="1 · Barely noticeable"
+        highLabel="10 · Can't train"
+        valueText={(value) => `${value} / 10`}
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Controller
+        <FormDatePickerField
           control={control}
           name="startDate"
-          render={({ field, fieldState }) => (
-            <DatePickerField
-              label="Started"
-              calendarLabel="Start date"
-              name={field.name}
-              value={field.value}
-              onChange={(value) => field.onChange(value ?? "")}
-              onBlur={field.onBlur}
-              errorMessage={fieldState.error?.message}
-            />
-          )}
+          label="Started"
+          calendarLabel="Start date"
         />
-        <Controller
+        <FormDatePickerField
           control={control}
           name="endDate"
-          render={({ field, fieldState }) => (
-            <DatePickerField
-              label={
-                <>
-                  Ended{" "}
-                  <span className="font-normal text-muted">
-                    (leave empty if still injured)
-                  </span>
-                </>
-              }
-              calendarLabel="End date"
-              name={field.name}
-              value={field.value}
-              onChange={field.onChange}
-              onBlur={field.onBlur}
-              errorMessage={fieldState.error?.message}
-            />
-          )}
+          label={
+            <>
+              Ended{" "}
+              <span className="font-normal text-muted">
+                (leave empty if still injured)
+              </span>
+            </>
+          }
+          calendarLabel="End date"
+          emptyAsNull
         />
       </div>
 

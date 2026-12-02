@@ -74,6 +74,7 @@ export function UserForm({ user }: UserFormProps) {
       <FormTextField
         control={control}
         name="name"
+        className="max-w-100"
         label="Name"
         placeholder="Your name"
       />
@@ -105,6 +106,7 @@ export function UserForm({ user }: UserFormProps) {
       <FormTextField
         control={control}
         name="city"
+        className="max-w-100"
         label="City"
         placeholder="Your city"
         emptyAsNull
@@ -112,6 +114,7 @@ export function UserForm({ user }: UserFormProps) {
       <FormTextField
         control={control}
         name="state"
+        className="max-w-100"
         label="State"
         placeholder="Your state"
         emptyAsNull
@@ -119,6 +122,7 @@ export function UserForm({ user }: UserFormProps) {
       <FormTextField
         control={control}
         name="country"
+        className="max-w-100"
         label="Country"
         placeholder="Your country"
         emptyAsNull

@@ -1,4 +1,4 @@
-import { FieldError, Input, Label, TextField } from "@heroui/react";
+import { FieldError, Input, Label, TextArea, TextField } from "@heroui/react";
 import type { ReactNode } from "react";
 import {
   type Control,
@@ -15,6 +15,8 @@ type FormTextFieldProps<T extends FieldValues> = {
   placeholder?: string;
   /** Store an empty (or blank) box as `null` instead of `""`, for optional fields. */
   emptyAsNull?: boolean;
+  /** A multi-line box (TextArea) instead of a single line, e.g. for notes. */
+  multiline?: boolean;
   className?: string;
 };
 
@@ -28,7 +30,8 @@ export function FormTextField<T extends FieldValues>({
   label,
   placeholder,
   emptyAsNull = false,
-  className = "max-w-100",
+  multiline = false,
+  className,
 }: FormTextFieldProps<T>) {
   return (
     <Controller
@@ -47,7 +50,11 @@ export function FormTextField<T extends FieldValues>({
           className={className}
         >
           <Label>{label}</Label>
-          <Input placeholder={placeholder} />
+          {multiline ? (
+            <TextArea placeholder={placeholder} />
+          ) : (
+            <Input placeholder={placeholder} />
+          )}
           <FieldError>{fieldState.error?.message}</FieldError>
         </TextField>
       )}

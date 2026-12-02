@@ -6,9 +6,8 @@ import {
 } from "@health-tracker/shared";
 import { Separator, toast } from "@heroui/react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm } from "react-hook-form";
-import { NumberField, Button } from "@/ui";
-import { RatingField } from "@/features/CheckIns/RatingField";
+import { useForm } from "react-hook-form";
+import { Button, FormNumberField, FormRatingField } from "@/ui";
 import { useCheckInsMutation } from "@/queries/useCheckInsMutations";
 import { today } from "@/utils/utils";
 import { clsx } from "clsx";
@@ -94,28 +93,19 @@ export function CheckInForm({
       noValidate
       onSubmit={handleSubmit(onSubmit)}
     >
-      <Controller
+      {/* Stored as whole minutes; shown and edited as hours, in steps of 0.1 h (6 minutes). */}
+      <FormNumberField
         control={control}
         name="sleepMinutes"
-        render={({ field, fieldState }) => (
-          // Stored as whole minutes; shown and edited as hours, in steps of 0.1 h (6 minutes).
-          <NumberField
-            name={field.name}
-            value={field.value / 60}
-            onChange={(hours) => field.onChange(Math.round(hours * 60))}
-            onBlur={field.onBlur}
-            minValue={0}
-            maxValue={24}
-            step={0.1}
-            formatOptions={{ maximumFractionDigits: 1 }}
-            className="flex flex-row flex-wrap items-center justify-between gap-3"
-            label="Hours slept last night"
-            labelClassName="font-semibold"
-            groupClassName="w-34"
-            inputClassName="text-center"
-            errorMessage={fieldState.error?.message}
-          />
-        )}
+        scale={60}
+        minValue={0}
+        maxValue={24}
+        step={0.1}
+        formatOptions={{ maximumFractionDigits: 1 }}
+        className="flex flex-row flex-wrap items-center justify-between gap-3"
+        label="Hours slept last night"
+        labelClassName="font-semibold"
+        groupClassName="w-34"
       />
 
       <Separator />
@@ -125,57 +115,33 @@ export function CheckInForm({
           displayGrid ? "md:grid grid-cols-2 gap-4" : "flex flex-col gap-4",
         )}
       >
-        <Controller
+        <FormRatingField
           control={control}
           name="soreness"
-          render={({ field }) => (
-            <RatingField
-              label="Muscle soreness"
-              value={field.value}
-              onChange={field.onChange}
-              lowLabel="None"
-              highLabel="Very sore"
-            />
-          )}
+          label="Muscle soreness"
+          lowLabel="None"
+          highLabel="Very sore"
         />
-        <Controller
+        <FormRatingField
           control={control}
           name="mood"
-          render={({ field }) => (
-            <RatingField
-              label="Mood"
-              value={field.value}
-              onChange={field.onChange}
-              lowLabel="Low"
-              highLabel="Great"
-            />
-          )}
+          label="Mood"
+          lowLabel="Low"
+          highLabel="Great"
         />
-        <Controller
+        <FormRatingField
           control={control}
           name="energy"
-          render={({ field }) => (
-            <RatingField
-              label="Energy"
-              value={field.value}
-              onChange={field.onChange}
-              lowLabel="Drained"
-              highLabel="Full of energy"
-            />
-          )}
+          label="Energy"
+          lowLabel="Drained"
+          highLabel="Full of energy"
         />
-        <Controller
+        <FormRatingField
           control={control}
           name="stress"
-          render={({ field }) => (
-            <RatingField
-              label="Stress"
-              value={field.value}
-              onChange={field.onChange}
-              lowLabel="Low"
-              highLabel="High"
-            />
-          )}
+          label="Stress"
+          lowLabel="Low"
+          highLabel="High"
         />
       </div>
 

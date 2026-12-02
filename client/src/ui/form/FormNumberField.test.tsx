@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { useForm } from "react-hook-form";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import { renderWithForm } from "@/test/renderWithForm";
 import { FormNumberField } from "./FormNumberField";
 
 const schema = z.object({
@@ -81,5 +82,32 @@ describe("FormNumberField", () => {
       await screen.findByText("Age must be at least 13"),
     ).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("shows and edits a different unit than it stores with scale", async () => {
+    // Stored as minutes, shown as hours.
+    const { onSubmit, save } = renderWithForm(
+      z.object({ sleepMinutes: z.int() }),
+      { sleepMinutes: 450 },
+      (control) => (
+        <FormNumberField
+          control={control}
+          name="sleepMinutes"
+          label="Hours slept"
+          scale={60}
+          step={0.1}
+          formatOptions={{ maximumFractionDigits: 1 }}
+        />
+      ),
+    );
+    const box = screen.getByRole("textbox", { name: "Hours slept" });
+    expect(box).toHaveValue("7.5");
+
+    await userEvent.clear(box);
+    await userEvent.type(box, "6.2");
+    await userEvent.tab();
+    await save();
+
+    expect(onSubmit).toHaveBeenCalledWith({ sleepMinutes: 372 });
   });
 });

@@ -7,14 +7,20 @@ import {
   illnessInputSchema,
   illnessSymptomSchema,
 } from "@health-tracker/shared";
-import { FieldError, Label, ListBox, Select } from "@heroui/react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
-import { Controller, useForm } from "react-hook-form";
-import { Alert, Button, toast, DatePickerField } from "@/ui";
+import { useForm } from "react-hook-form";
+import {
+  Alert,
+  Button,
+  type Choice,
+  FormChoiceField,
+  FormDatePickerField,
+  FormMultiSelectField,
+  toast,
+} from "@/ui";
 import { useIllnessesMutations } from "@/queries/useIllnessesMutations";
 import { today } from "@/utils/utils";
-import { type Choice, ChoiceField } from "@/components/ChoiceField";
 
 const severityOptions: readonly Choice<IllnessSeverity>[] = [
   { value: "mild", label: "Mild", description: "Can do daily things" },
@@ -31,6 +37,13 @@ const symptomLabels: Record<IllnessSymptom, string> = {
   shortness_of_breath: "Shortness of breath",
   other: "Other",
 };
+
+/** Every symptom, in the schema's order, for the dropdown. */
+const symptomOptions: readonly Choice<IllnessSymptom>[] =
+  illnessSymptomSchema.options.map((value) => ({
+    value,
+    label: symptomLabels[value],
+  }));
 
 const defaultValues: IllnessInput = {
   startDate: today(),
@@ -103,101 +116,41 @@ export function IllnessForm({ illness, onSaved }: IllnessFormProps) {
       onSubmit={handleSubmit(onSubmit)}
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Controller
+        <FormDatePickerField
           control={control}
           name="startDate"
-          render={({ field, fieldState }) => (
-            <DatePickerField
-              label="Started"
-              calendarLabel="Start date"
-              name={field.name}
-              value={field.value}
-              onChange={(value) => field.onChange(value ?? "")}
-              onBlur={field.onBlur}
-              errorMessage={fieldState.error?.message}
-            />
-          )}
+          label="Started"
+          calendarLabel="Start date"
         />
-        <Controller
+        <FormDatePickerField
           control={control}
           name="endDate"
-          render={({ field, fieldState }) => (
-            <DatePickerField
-              label={
-                <>
-                  Ended{" "}
-                  <span className="font-normal text-muted">
-                    (leave empty if still ill)
-                  </span>
-                </>
-              }
-              calendarLabel="End date"
-              name={field.name}
-              value={field.value}
-              onChange={field.onChange}
-              onBlur={field.onBlur}
-              errorMessage={fieldState.error?.message}
-            />
-          )}
+          label={
+            <>
+              Ended{" "}
+              <span className="font-normal text-muted">
+                (leave empty if still ill)
+              </span>
+            </>
+          }
+          calendarLabel="End date"
+          emptyAsNull
         />
       </div>
 
-      <Controller
+      <FormChoiceField
         control={control}
         name="severity"
-        render={({ field, fieldState }) => (
-          <ChoiceField
-            label="Severity"
-            options={severityOptions}
-            value={field.value}
-            onChange={field.onChange}
-            errorMessage={fieldState.error?.message}
-          />
-        )}
+        label="Severity"
+        options={severityOptions}
       />
 
-      <Controller
+      <FormMultiSelectField
         control={control}
         name="symptoms"
-        render={({ field, fieldState }) => (
-          <Select
-            selectionMode="multiple"
-            name={field.name}
-            value={field.value}
-            // Rebuild the list from the known symptoms, so the form only ever holds valid values.
-            onChange={(keys) =>
-              field.onChange(
-                illnessSymptomSchema.options.filter((symptom) =>
-                  keys.includes(symptom),
-                ),
-              )
-            }
-            onBlur={field.onBlur}
-            isInvalid={!!fieldState.error}
-            placeholder="Choose symptoms"
-          >
-            <Label>Symptoms</Label>
-            <Select.Trigger>
-              <Select.Value />
-              <Select.Indicator />
-            </Select.Trigger>
-            <Select.Popover>
-              <ListBox>
-                {illnessSymptomSchema.options.map((symptom) => (
-                  <ListBox.Item
-                    key={symptom}
-                    id={symptom}
-                    textValue={symptomLabels[symptom]}
-                  >
-                    {symptomLabels[symptom]}
-                    <ListBox.ItemIndicator />
-                  </ListBox.Item>
-                ))}
-              </ListBox>
-            </Select.Popover>
-            <FieldError>{fieldState.error?.message}</FieldError>
-          </Select>
-        )}
+        label="Symptoms"
+        options={symptomOptions}
+        placeholder="Choose symptoms"
       />
 
       <Alert

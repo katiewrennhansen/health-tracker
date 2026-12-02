@@ -7,10 +7,16 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { type Choice, ChoiceField } from "@/components/ChoiceField";
-import { WhenField } from "@/components/WhenField";
 import { useAlcoholMutations } from "@/queries/useAlcoholMutations";
-import { Alert, Button, toast, NumberField } from "@/ui";
+import {
+  Alert,
+  Button,
+  type Choice,
+  ChoiceField,
+  FormWhenField,
+  NumberField,
+  toast,
+} from "@/ui";
 import { today } from "@/utils/utils";
 
 const manyDrinks = "6+";
@@ -76,23 +82,14 @@ export function AlcoholForm({ entry, onSaved }: AlcoholFormProps) {
       noValidate
       onSubmit={handleSubmit(onSubmit)}
     >
-      <Controller
+      <FormWhenField
         control={control}
         name="date"
-        render={({ field, fieldState }) => (
-          <WhenField
-            label="When"
-            shortcuts={[
-              { label: "Last night", daysAgo: 1 },
-              { label: "Today", daysAgo: 0 },
-            ]}
-            name={field.name}
-            value={field.value}
-            onChange={field.onChange}
-            onBlur={field.onBlur}
-            errorMessage={fieldState.error?.message}
-          />
-        )}
+        label="When"
+        shortcuts={[
+          { label: "Last night", daysAgo: 1 },
+          { label: "Today", daysAgo: 0 },
+        ]}
       />
 
       <Controller

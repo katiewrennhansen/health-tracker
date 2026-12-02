@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { useForm } from "react-hook-form";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import { renderWithForm } from "@/test/renderWithForm";
 import { FormTextField } from "./FormTextField";
 
 const schema = z.object({
@@ -97,5 +98,30 @@ describe("FormTextField", () => {
 
     expect(await screen.findByText("Enter your name")).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("shows a multi-line box with multiline", async () => {
+    const { onSubmit, save } = renderWithForm(
+      z.object({ notes: z.string().nullable() }),
+      { notes: null },
+      (control) => (
+        <FormTextField
+          control={control}
+          name="notes"
+          label="Notes"
+          multiline
+          emptyAsNull
+        />
+      ),
+    );
+    const box = screen.getByRole("textbox", { name: "Notes" });
+    expect(box.tagName).toBe("TEXTAREA");
+
+    await userEvent.type(box, "Long flight{Enter}Slept badly");
+    await save();
+
+    expect(onSubmit).toHaveBeenCalledWith({
+      notes: "Long flight\nSlept badly",
+    });
   });
 });

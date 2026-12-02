@@ -4,11 +4,17 @@ import {
   type TravelPatch,
   travelInputSchema,
 } from "@health-tracker/shared";
-import { FieldError, Input, Label, TextArea, TextField } from "@heroui/react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
-import { Controller, useForm } from "react-hook-form";
-import { NumberField, DatePickerField, Alert, Button, toast } from "@/ui";
+import { useForm } from "react-hook-form";
+import {
+  Alert,
+  Button,
+  FormDatePickerField,
+  FormNumberField,
+  FormTextField,
+  toast,
+} from "@/ui";
 import { today } from "@/utils/utils";
 import { useTravelMutations } from "@/queries/useTravelMutations";
 
@@ -86,132 +92,75 @@ export function TravelForm({ trip, onSaved }: TravelFormProps) {
       noValidate
       onSubmit={handleSubmit(onSubmit)}
     >
-      <Controller
+      <FormTextField
         control={control}
         name="destination"
-        render={({ field, fieldState }) => (
-          <TextField
-            name={field.name}
-            value={field.value}
-            onChange={field.onChange}
-            onBlur={field.onBlur}
-            isInvalid={!!fieldState.error}
-          >
-            <Label>Where to?</Label>
-            <Input placeholder="e.g. Denver" />
-            <FieldError>{fieldState.error?.message}</FieldError>
-          </TextField>
-        )}
+        label="Where to?"
+        placeholder="e.g. Denver"
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Controller
+        <FormDatePickerField
           control={control}
           name="startDate"
-          render={({ field, fieldState }) => (
-            <DatePickerField
-              label="Leaving"
-              calendarLabel="Leaving date"
-              name={field.name}
-              value={field.value}
-              onChange={(value) => field.onChange(value ?? "")}
-              onBlur={field.onBlur}
-              errorMessage={fieldState.error?.message}
-            />
-          )}
+          label="Leaving"
+          calendarLabel="Leaving date"
         />
-        <Controller
+        <FormDatePickerField
           control={control}
           name="endDate"
-          render={({ field, fieldState }) => (
-            <DatePickerField
-              label={
-                <>
-                  Back{" "}
-                  <span className="font-normal text-muted">
-                    (leave empty if still away)
-                  </span>
-                </>
-              }
-              calendarLabel="Return date"
-              name={field.name}
-              value={field.value}
-              onChange={field.onChange}
-              onBlur={field.onBlur}
-              errorMessage={fieldState.error?.message}
-            />
-          )}
+          label={
+            <>
+              Back{" "}
+              <span className="font-normal text-muted">
+                (leave empty if still away)
+              </span>
+            </>
+          }
+          calendarLabel="Return date"
+          emptyAsNull
         />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Controller
+        <FormNumberField
           control={control}
           name="altitudeM"
-          render={({ field, fieldState }) => (
-            <NumberField
-              name={field.name}
-              // NaN shows an empty input for a `null` value.
-              value={field.value ?? 0}
-              onChange={(value) => field.onChange(value)}
-              onBlur={field.onBlur}
-              step={100}
-              label={
-                <>
-                  Altitude (m){" "}
-                  <span className="font-normal text-muted">(optional)</span>
-                </>
-              }
-              errorMessage={fieldState.error?.message}
-              groupClassName="w-46"
-              inputClassName="text-center"
-            />
-          )}
+          step={100}
+          label={
+            <>
+              Altitude (m){" "}
+              <span className="font-normal text-muted">(optional)</span>
+            </>
+          }
+          groupClassName="w-46"
         />
-        <Controller
+        <FormNumberField
           control={control}
           name="timeZoneShift"
-          render={({ field, fieldState }) => (
-            <NumberField
-              name={field.name}
-              value={field.value ?? 0}
-              onChange={(value) => field.onChange(value)}
-              onBlur={field.onBlur}
-              // Show a "+" on eastward shifts, e.g. "+5".
-              formatOptions={{ signDisplay: "exceptZero" }}
-              label={
-                <>
-                  Time zone (+/- hours){" "}
-                  <span className="font-normal text-muted">(optional)</span>
-                </>
-              }
-              errorMessage={fieldState.error?.message}
-              groupClassName="w-46"
-              inputClassName="text-center"
-            />
-          )}
+          // Show a "+" on eastward shifts, e.g. "+5".
+          formatOptions={{ signDisplay: "exceptZero" }}
+          label={
+            <>
+              Time zone (+/- hours){" "}
+              <span className="font-normal text-muted">(optional)</span>
+            </>
+          }
+          groupClassName="w-46"
         />
       </div>
 
-      <Controller
+      <FormTextField
         control={control}
         name="notes"
-        render={({ field, fieldState }) => (
-          <TextField
-            name={field.name}
-            value={field.value ?? ""}
-            // An empty box is stored as `null`, matching the nullable `notes` column.
-            onChange={(value) => field.onChange(value === "" ? null : value)}
-            onBlur={field.onBlur}
-            isInvalid={!!fieldState.error}
-          >
-            <Label>
-              Notes <span className="font-normal text-muted">(optional)</span>
-            </Label>
-            <TextArea placeholder="Anything that might affect training?" />
-            <FieldError>{fieldState.error?.message}</FieldError>
-          </TextField>
-        )}
+        label={
+          <>
+            Notes <span className="font-normal text-muted">(optional)</span>
+          </>
+        }
+        placeholder="Anything that might affect training?"
+        multiline
+        emptyAsNull
       />
 
       <Alert

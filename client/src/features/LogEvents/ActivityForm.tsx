@@ -8,11 +8,18 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
-import { type Choice, ChoiceField } from "@/components/ChoiceField";
-import { ScaleField } from "@/components/ScaleField";
-import { WhenField } from "@/components/WhenField";
 import { useActivitiesMutation } from "@/queries/useActivitiesMutations";
-import { Alert, Button, toast, NumberField } from "@/ui";
+import {
+  Alert,
+  Button,
+  type Choice,
+  ChoiceField,
+  FormChoiceField,
+  FormScaleField,
+  FormWhenField,
+  NumberField,
+  toast,
+} from "@/ui";
 import { today } from "@/utils/utils";
 
 type ActivityFormProps = {
@@ -117,38 +124,22 @@ export function ActivityForm({ onSaved, activity }: ActivityFormProps) {
       noValidate
       onSubmit={handleSubmit(onSubmit)}
     >
-      <Controller
+      <FormChoiceField
         control={control}
         name="type"
-        render={({ field, fieldState }) => (
-          <ChoiceField
-            label="Type"
-            options={typeOptions}
-            value={field.value}
-            onChange={field.onChange}
-            fullWidth={false}
-            errorMessage={fieldState.error?.message}
-          />
-        )}
+        label="Type"
+        options={typeOptions}
+        fullWidth={false}
       />
 
-      <Controller
+      <FormWhenField
         control={control}
         name="date"
-        render={({ field, fieldState }) => (
-          <WhenField
-            label="When"
-            shortcuts={[
-              { label: "Today", daysAgo: 0 },
-              { label: "Yesterday", daysAgo: 1 },
-            ]}
-            name={field.name}
-            value={field.value}
-            onChange={field.onChange}
-            onBlur={field.onBlur}
-            errorMessage={fieldState.error?.message}
-          />
-        )}
+        label="When"
+        shortcuts={[
+          { label: "Today", daysAgo: 0 },
+          { label: "Yesterday", daysAgo: 1 },
+        ]}
       />
 
       <Controller
@@ -181,26 +172,17 @@ export function ActivityForm({ onSaved, activity }: ActivityFormProps) {
         )}
       />
 
-      <Controller
+      <FormScaleField
         control={control}
         name="effort"
-        render={({ field, fieldState }) => (
-          <ScaleField
-            label="Effort"
-            min={1}
-            max={10}
-            value={field.value}
-            onChange={field.onChange}
-            lowLabel="1 · Very easy"
-            highLabel="10 · All out"
-            valueText={
-              field.value > 0
-                ? `${field.value} / 10 · ${effortWord(field.value)}`
-                : undefined
-            }
-            errorMessage={fieldState.error?.message}
-          />
-        )}
+        label="Effort"
+        min={1}
+        max={10}
+        lowLabel="1 · Very easy"
+        highLabel="10 · All out"
+        valueText={(value) =>
+          value > 0 ? `${value} / 10 · ${effortWord(value)}` : undefined
+        }
       />
 
       <Alert

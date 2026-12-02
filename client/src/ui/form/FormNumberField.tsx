@@ -14,6 +14,11 @@ type FormNumberFieldProps<T extends FieldValues> = Omit<
   control: Control<T>;
   /** A number field in the form's values (`number`, or `number | null` for optional ones). */
   name: FieldPathByValue<T, number | null>;
+  /**
+   * Stored units per shown unit, when the form stores a different unit than it shows. E.g. `60`
+   * for a value stored as whole minutes but shown and edited as hours. The stored value is rounded.
+   */
+  scale?: number;
 };
 
 /**
@@ -24,6 +29,7 @@ type FormNumberFieldProps<T extends FieldValues> = Omit<
 export function FormNumberField<T extends FieldValues>({
   control,
   name,
+  scale = 1,
   groupClassName = "w-42",
   inputClassName = "text-center",
   ...props
@@ -37,10 +43,16 @@ export function FormNumberField<T extends FieldValues>({
           {...props}
           name={field.name}
           // `name` only accepts number fields; NumberField shows NaN as an empty box.
-          value={field.value ?? NaN}
+          value={field.value === null ? NaN : field.value / scale}
           // NumberField reports an empty box as NaN; the form stores that as `null` ("not given").
           onChange={(value) =>
-            field.onChange(Number.isNaN(value) ? null : value)
+            field.onChange(
+              Number.isNaN(value)
+                ? null
+                : scale === 1
+                  ? value
+                  : Math.round(value * scale),
+            )
           }
           onBlur={field.onBlur}
           errorMessage={fieldState.error?.message}

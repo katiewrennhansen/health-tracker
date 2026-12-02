@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { ChoiceField } from "@/components/ChoiceField";
-import { DatePickerField } from "@/ui";
+import { ChoiceField } from "./ChoiceField";
+import { DatePickerField } from "./DatePickerField";
 import { daysAgo } from "@/utils/utils";
 
 export type DateShortcut = {

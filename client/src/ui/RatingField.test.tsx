@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { RatingField } from "@/features/CheckIns/RatingField";
+import { RatingField } from "./RatingField";
 
 const renderField = (value = 3, onChange = vi.fn()) =>
   render(
