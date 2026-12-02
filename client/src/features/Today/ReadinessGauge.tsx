@@ -51,7 +51,7 @@ export function ReadinessGauge({ readiness }: ReadinessGaugeProps) {
   const marker = pointAt(markerAngle);
 
   return (
-    <div className="relative size-52 shrink-0">
+    <div className="relative size-64 shrink-0">
       <svg viewBox={`0 0 ${size} ${size}`} className="size-full" aria-hidden>
         {readinessLevels.map((level, index) => {
           const from = startAngle + segmentSweep * index + gapDegrees / 2;
@@ -78,11 +78,11 @@ export function ReadinessGauge({ readiness }: ReadinessGaugeProps) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-xs font-medium tracking-wide text-muted uppercase">
+        <span className="text-sm font-medium tracking-wide text-muted uppercase">
           Readiness
         </span>
-        <span className="text-3xl font-bold capitalize">{readiness}</span>
-        <span className="text-xs text-muted">
+        <span className="text-4xl font-bold capitalize">{readiness}</span>
+        <span className="text-sm text-muted">
           {levelIndex + 1} of {readinessLevels.length}
         </span>
       </div>

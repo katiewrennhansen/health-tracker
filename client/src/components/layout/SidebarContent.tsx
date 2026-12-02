@@ -50,7 +50,7 @@ export function SidebarContent({
         </span>
         {isExpanded && (
           <span className="flex-1 text-lg leading-tight font-semibold">
-            Workout tracker
+            Kinevo
           </span>
         )}
         <Button
