@@ -19,7 +19,7 @@ import { type DayEntry, entriesForDay } from "@/utils/daySummaryUtils";
 import { hours, today } from "@/utils/utils";
 
 /**
- * Today at a glance: the readiness, this morning's check-in, and everything logged for today
+ * Today at a glance: this morning's check-in, and everything logged for today
  * (workouts, drinks, and any trip, illness or injury still going), each with an Edit button.
  */
 export function DaySummaryCard() {

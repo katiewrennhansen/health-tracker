@@ -65,13 +65,8 @@ beforeEach(() => {
 });
 
 describe("DaySummaryCard", () => {
-  it("shows today's readiness", () => {
-    render(<DaySummaryCard readiness="easy" />);
-    expect(screen.getByText(/Readiness:/)).toHaveTextContent("Readiness: easy");
-  });
-
   it("summarises this morning's check-in, or says it isn't done", () => {
-    const { unmount } = render(<DaySummaryCard readiness="go" />);
+    const { unmount } = render(<DaySummaryCard />);
     expect(screen.getByText("Not done yet today")).toBeInTheDocument();
     unmount();
 
@@ -85,14 +80,14 @@ describe("DaySummaryCard", () => {
       energy: 4,
       ...stamps,
     };
-    render(<DaySummaryCard readiness="go" />);
+    render(<DaySummaryCard />);
     expect(
-      screen.getByText("6.9 h sleep · soreness 3 · stress 1 · energy 4"),
+      screen.getByText("6.9 h Sleep · Soreness 3 · Stress 1 · Energy 4"),
     ).toBeInTheDocument();
   });
 
   it("lists today's entries, or says there are none", () => {
-    const { unmount } = render(<DaySummaryCard readiness="go" />);
+    const { unmount } = render(<DaySummaryCard />);
     expect(
       screen.getByText("Nothing logged for today yet."),
     ).toBeInTheDocument();
@@ -109,7 +104,7 @@ describe("DaySummaryCard", () => {
       },
     ];
     data.alcohol = [{ id: "d1", date: today(), drinks: 2, ...stamps }];
-    render(<DaySummaryCard readiness="go" />);
+    render(<DaySummaryCard />);
 
     expect(screen.getByText("Ride · 90 min")).toBeInTheDocument();
     expect(screen.getByText("2 drinks")).toBeInTheDocument();
@@ -136,7 +131,7 @@ describe("DaySummaryCard", () => {
         ...stamps,
       },
     ];
-    render(<DaySummaryCard readiness="easy" />);
+    render(<DaySummaryCard />);
 
     await userEvent.click(
       screen.getByRole("button", { name: "Edit Run · 30 min" }),
@@ -145,7 +140,7 @@ describe("DaySummaryCard", () => {
   });
 
   it("goes to the Log page from Add to this day", async () => {
-    render(<DaySummaryCard readiness="go" />);
+    render(<DaySummaryCard />);
     await userEvent.click(
       screen.getByRole("button", { name: /add to this day/i }),
     );

@@ -79,7 +79,7 @@ describe("Today", () => {
     expect(screen.getByText("What's behind it")).toBeInTheDocument();
     expect(screen.getByText("Day summary")).toBeInTheDocument();
     expect(screen.getByText("Month summary")).toBeInTheDocument();
-    expect(screen.getByText("Training load, last 7 days")).toBeInTheDocument();
+    expect(screen.getByText("7 Day training load")).toBeInTheDocument();
   });
 
   it("shows a spinner while the advice loads", () => {
