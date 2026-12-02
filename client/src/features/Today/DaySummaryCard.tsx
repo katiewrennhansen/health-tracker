@@ -1,4 +1,3 @@
-import type { Readiness } from "@health-tracker/shared";
 import { PlusIcon } from "@heroicons/react/24/outline";
 import { format } from "date-fns";
 import { useState } from "react";
@@ -18,10 +17,6 @@ import { useTravel } from "@/queries/useTravel";
 import { Button, Card } from "@/ui";
 import { type DayEntry, entriesForDay } from "@/utils/daySummaryUtils";
 import { hours, today } from "@/utils/utils";
-
-type DaySummaryCardProps = {
-  readiness: Readiness;
-};
 
 /**
  * Today at a glance: the readiness, this morning's check-in, and everything logged for today
