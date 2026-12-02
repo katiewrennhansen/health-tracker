@@ -1,6 +1,5 @@
 import type { Readiness } from "@health-tracker/shared";
 import { PlusIcon } from "@heroicons/react/24/outline";
-import clsx from "clsx";
 import { format } from "date-fns";
 import { useState } from "react";
 import { useNavigate } from "react-router";
@@ -20,14 +19,6 @@ import { Button, Card } from "@/ui";
 import { type DayEntry, entriesForDay } from "@/utils/daySummaryUtils";
 import { hours, today } from "@/utils/utils";
 
-/** Colour of the readiness dot, matching the gauge. */
-const readinessDot: Record<Readiness, string> = {
-  rest: "bg-danger",
-  easy: "bg-warning",
-  moderate: "bg-accent",
-  go: "bg-success",
-};
-
 type DaySummaryCardProps = {
   readiness: Readiness;
 };
@@ -36,7 +27,7 @@ type DaySummaryCardProps = {
  * Today at a glance: the readiness, this morning's check-in, and everything logged for today
  * (workouts, drinks, and any trip, illness or injury still going), each with an Edit button.
  */
-export function DaySummaryCard({ readiness }: DaySummaryCardProps) {
+export function DaySummaryCard() {
   const navigate = useNavigate();
   const { todayCheckIn } = useTodayCheckIn();
   const { data: activities = [] } = useActivities();
