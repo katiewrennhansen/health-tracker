@@ -14,7 +14,7 @@ const migrationsFolder = fileURLToPath(
  */
 export const setup = async () => {
   const testUrl = new URL(testDatabaseUrl);
-  const databaseName = testUrl.pathname.slice(1);
+  const databaseName = decodeURIComponent(testUrl.pathname.slice(1));
   // Guard against ever dropping the dev (or any real) database.
   if (!databaseName.endsWith("_test")) {
     throw new Error(
