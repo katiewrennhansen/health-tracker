@@ -1,0 +1,56 @@
+import { FieldError, Input, Label, TextField } from "@heroui/react";
+import type { ReactNode } from "react";
+import {
+  type Control,
+  Controller,
+  type FieldPathByValue,
+  type FieldValues,
+} from "react-hook-form";
+
+type FormTextFieldProps<T extends FieldValues> = {
+  control: Control<T>;
+  /** A text field in the form's values (`string`, or `string | null` with `emptyAsNull`). */
+  name: FieldPathByValue<T, string | null>;
+  label: ReactNode;
+  placeholder?: string;
+  /** Store an empty (or blank) box as `null` instead of `""`, for optional fields. */
+  emptyAsNull?: boolean;
+  className?: string;
+};
+
+/**
+ * A HeroUI text field wired to a react-hook-form field: its value, changes, blur and validation
+ * error. Pass the form's `control` and the field's `name`.
+ */
+export function FormTextField<T extends FieldValues>({
+  control,
+  name,
+  label,
+  placeholder,
+  emptyAsNull = false,
+  className = "max-w-100",
+}: FormTextFieldProps<T>) {
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field, fieldState }) => (
+        <TextField
+          name={field.name}
+          // `name` only accepts text fields, so the value is a string (or null when empty).
+          value={field.value ?? ""}
+          onChange={(value) =>
+            field.onChange(emptyAsNull && value.trim() === "" ? null : value)
+          }
+          onBlur={field.onBlur}
+          isInvalid={!!fieldState.error}
+          className={className}
+        >
+          <Label>{label}</Label>
+          <Input placeholder={placeholder} />
+          <FieldError>{fieldState.error?.message}</FieldError>
+        </TextField>
+      )}
+    />
+  );
+}

@@ -6,4 +6,6 @@ export * from "./NumberField";
 export * from "./RatingChip";
 export * from "./Table";
 export * from "./Modal";
+export * from "./form/FormNumberField";
+export * from "./form/FormTextField";
 export { toast } from "@heroui/react";
