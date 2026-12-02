@@ -27,7 +27,7 @@ export function CheckIn() {
         <p className="text-sm text-muted">
           {format(new Date(), "EEEE, MMMM d")}
         </p>
-        <h1 className="text-3xl font-bold">Morning check-in</h1>
+        <h1 className="text-3xl font-semibold">Morning check-in</h1>
         <p className="text-muted">
           Rate how you feel this morning. Today's advice updates when you save.
         </p>

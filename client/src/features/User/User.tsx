@@ -10,7 +10,7 @@ export function User() {
   return (
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">Account</h1>
+        <h1 className="text-3xl font-semibold">Account</h1>
         <p className="text-muted">
           Your details. Age, height and weight are optional.
         </p>
