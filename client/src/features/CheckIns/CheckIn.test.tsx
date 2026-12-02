@@ -88,6 +88,7 @@ describe("CheckIn", () => {
   it("shows only a spinner while check-ins load", () => {
     data.checkIns = { data: [], isPending: true, error: null };
     render(<CheckIn />);
+    expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
 
     expect(
       screen.queryByRole("form", { name: "Check-in form" }),
