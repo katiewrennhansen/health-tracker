@@ -25,8 +25,11 @@ describe("PastWeekTable", () => {
     ).toBeInTheDocument();
     const row = screen.getByRole("row", { name: /Nov 20 2026/ });
     expect(row).toHaveTextContent("7.0 h");
-    expect(row).toHaveTextContent("2");
-    expect(row).toHaveTextContent("4");
+    const cells = screen.getAllByRole("gridcell");
+    expect(cells[1]).toHaveTextContent(/^2$/);
+    expect(cells[2]).toHaveTextContent(/^4$/);
+    expect(cells[3]).toHaveTextContent(/^3$/);
+    expect(cells[4]).toHaveTextContent(/^1$/);
   });
 
   it("shows only the latest seven check-ins", () => {
