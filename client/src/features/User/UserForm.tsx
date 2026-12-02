@@ -76,6 +76,7 @@ export function UserForm({ user }: UserFormProps) {
             onChange={field.onChange}
             onBlur={field.onBlur}
             isInvalid={!!fieldState.error}
+            className="max-w-100"
           >
             <Label>Name</Label>
             <Input placeholder="Your name" />
@@ -84,67 +85,64 @@ export function UserForm({ user }: UserFormProps) {
         )}
       />
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Controller
-          control={control}
-          name="age"
-          render={({ field, fieldState }) => (
-            <NumberField
-              name={field.name}
-              // NaN shows an empty box for a `null` value.
-              value={field.value ?? NaN}
-              onChange={(value) => field.onChange(toNullable(value))}
-              onBlur={field.onBlur}
-              minValue={13}
-              maxValue={120}
-              label="Age"
-              errorMessage={fieldState.error?.message}
-              groupClassName="w-42"
-              inputClassName="text-center"
-            />
-          )}
-        />
-        <Controller
-          control={control}
-          name="heightCm"
-          render={({ field, fieldState }) => (
-            <NumberField
-              name={field.name}
-              value={field.value ?? NaN}
-              onChange={(value) => field.onChange(toNullable(value))}
-              onBlur={field.onBlur}
-              minValue={50}
-              maxValue={272}
-              step={0.5}
-              formatOptions={{ maximumFractionDigits: 1 }}
-              label="Height (cm)"
-              errorMessage={fieldState.error?.message}
-              groupClassName="w-42"
-              inputClassName="text-center"
-            />
-          )}
-        />
-        <Controller
-          control={control}
-          name="weightKg"
-          render={({ field, fieldState }) => (
-            <NumberField
-              name={field.name}
-              value={field.value ?? NaN}
-              onChange={(value) => field.onChange(toNullable(value))}
-              onBlur={field.onBlur}
-              minValue={20}
-              maxValue={400}
-              step={0.1}
-              formatOptions={{ maximumFractionDigits: 1 }}
-              label="Weight (kg)"
-              errorMessage={fieldState.error?.message}
-              groupClassName="w-42"
-              inputClassName="text-center"
-            />
-          )}
-        />
-      </div>
+      <Controller
+        control={control}
+        name="age"
+        render={({ field, fieldState }) => (
+          <NumberField
+            name={field.name}
+            value={field.value ?? NaN}
+            onChange={(value) => field.onChange(toNullable(value))}
+            onBlur={field.onBlur}
+            minValue={13}
+            maxValue={120}
+            label="Age"
+            errorMessage={fieldState.error?.message}
+            groupClassName="w-42"
+            inputClassName="text-center"
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="heightCm"
+        render={({ field, fieldState }) => (
+          <NumberField
+            name={field.name}
+            value={field.value ?? NaN}
+            onChange={(value) => field.onChange(toNullable(value))}
+            onBlur={field.onBlur}
+            minValue={50}
+            maxValue={272}
+            step={0.5}
+            formatOptions={{ maximumFractionDigits: 1 }}
+            label="Height (cm)"
+            errorMessage={fieldState.error?.message}
+            groupClassName="w-42"
+            inputClassName="text-center"
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="weightKg"
+        render={({ field, fieldState }) => (
+          <NumberField
+            name={field.name}
+            value={field.value ?? NaN}
+            onChange={(value) => field.onChange(toNullable(value))}
+            onBlur={field.onBlur}
+            minValue={20}
+            maxValue={400}
+            step={0.1}
+            formatOptions={{ maximumFractionDigits: 1 }}
+            label="Weight (kg)"
+            errorMessage={fieldState.error?.message}
+            groupClassName="w-42"
+            inputClassName="text-center"
+          />
+        )}
+      />
 
       <div className="flex justify-end">
         <Button
