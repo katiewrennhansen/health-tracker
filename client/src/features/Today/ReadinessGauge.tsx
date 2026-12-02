@@ -51,7 +51,7 @@ export function ReadinessGauge({ readiness }: ReadinessGaugeProps) {
   const marker = pointAt(markerAngle);
 
   return (
-    <div className="relative size-64 shrink-0">
+    <div className="relative aspect-square w-full max-w-64 shrink-0">
       <svg viewBox={`0 0 ${size} ${size}`} className="size-full" aria-hidden>
         {readinessLevels.map((level, index) => {
           const from = startAngle + segmentSweep * index + gapDegrees / 2;
