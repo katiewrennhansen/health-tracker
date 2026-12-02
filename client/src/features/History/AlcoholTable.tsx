@@ -1,13 +1,16 @@
 import type { Alcohol } from "@health-tracker/shared";
 import { PencilIcon, TrashIcon } from "@heroicons/react/24/solid";
-import { Button, toast } from "@heroui/react";
+import { Button, Spinner, toast } from "@heroui/react";
+import { useState } from "react";
+import { useAlcohol } from "@/queries/useAlcohol";
+import { AlcoholModal } from "@/components/AlcoholModal";
 import { useAlcoholMutations } from "@/queries/useAlcoholMutations";
 import { Card, type TableColumn, Table } from "@/ui";
-import { formatDate } from "@/utils/utils";
+import { type DateRange, formatDate } from "@/utils/utils";
 
 type AlcoholTableProps = {
-  entries: Alcohol[];
-  onEdit: (entry: Alcohol) => void;
+  /** Only entries in this range (`YYYY-MM-DD`, inclusive); empty ends mean no limit. */
+  dates: DateRange;
 };
 
 const columns: readonly TableColumn[] = [
@@ -17,7 +20,10 @@ const columns: readonly TableColumn[] = [
 ];
 
 /** The user's alcohol entries, newest first: how many drinks on which day, with edit and delete buttons. */
-export function AlcoholTable({ entries, onEdit }: AlcoholTableProps) {
+export function AlcoholTable({ dates }: AlcoholTableProps) {
+  const { data: entries = [], isPending, error } = useAlcohol(dates);
+  // The row being edited, if any; its modal shows while this is set.
+  const [editing, setEditing] = useState<Alcohol>();
   const { deleteAlcohol } = useAlcoholMutations();
 
   const handleDelete = async (id: string) => {
@@ -29,49 +35,59 @@ export function AlcoholTable({ entries, onEdit }: AlcoholTableProps) {
     }
   };
 
+  if (isPending) return <Spinner />;
+  if (error) {
+    return <p className="text-danger">Unable to load your alcohol entries.</p>;
+  }
+
   return (
-    <Card
-      title="Alcohol"
-      className="min-h-72 flex-1"
-      contentClassName="min-h-0"
-    >
-      <Table
-        aria-label="Alcohol"
-        columns={columns}
-        emptyMessage="No drinks logged."
-        contentClassName="min-w-[400px]"
+    <>
+      <Card
+        title="Alcohol"
+        className="min-h-72 flex-1"
+        contentClassName="min-h-0"
       >
-        {entries.map((entry) => (
-          <Table.Row key={entry.id} id={entry.id}>
-            <Table.Cell>{formatDate(entry.date)}</Table.Cell>
-            <Table.Cell className="text-end">{entry.drinks}</Table.Cell>
-            <Table.Cell className="flex justify-end gap-2">
-              <Button
-                isIconOnly
-                aria-label={`Edit drinks on ${formatDate(entry.date)}`}
-                size="sm"
-                variant="outline"
-                onPress={() => onEdit(entry)}
-              >
-                <PencilIcon className="size-4" />
-              </Button>
-              <Button
-                isIconOnly
-                aria-label={`Delete drinks on ${formatDate(entry.date)}`}
-                size="sm"
-                variant="danger-soft"
-                onPress={() => handleDelete(entry.id)}
-                isPending={
-                  deleteAlcohol.isPending &&
-                  deleteAlcohol.variables === entry.id
-                }
-              >
-                <TrashIcon className="size-4" />
-              </Button>
-            </Table.Cell>
-          </Table.Row>
-        ))}
-      </Table>
-    </Card>
+        <Table
+          aria-label="Alcohol"
+          columns={columns}
+          emptyMessage="No drinks logged."
+          contentClassName="min-w-[400px]"
+        >
+          {entries.map((entry) => (
+            <Table.Row key={entry.id} id={entry.id}>
+              <Table.Cell>{formatDate(entry.date)}</Table.Cell>
+              <Table.Cell className="text-end">{entry.drinks}</Table.Cell>
+              <Table.Cell className="flex justify-end gap-2">
+                <Button
+                  isIconOnly
+                  aria-label={`Edit drinks on ${formatDate(entry.date)}`}
+                  size="sm"
+                  variant="outline"
+                  onPress={() => setEditing(entry)}
+                >
+                  <PencilIcon className="size-4" />
+                </Button>
+                <Button
+                  isIconOnly
+                  aria-label={`Delete drinks on ${formatDate(entry.date)}`}
+                  size="sm"
+                  variant="danger-soft"
+                  onPress={() => handleDelete(entry.id)}
+                  isPending={
+                    deleteAlcohol.isPending &&
+                    deleteAlcohol.variables === entry.id
+                  }
+                >
+                  <TrashIcon className="size-4" />
+                </Button>
+              </Table.Cell>
+            </Table.Row>
+          ))}
+        </Table>
+      </Card>
+      {editing && (
+        <AlcoholModal entry={editing} onClose={() => setEditing(undefined)} />
+      )}
+    </>
   );
 }

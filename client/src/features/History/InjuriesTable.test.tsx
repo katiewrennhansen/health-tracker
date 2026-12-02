@@ -20,6 +20,32 @@ vi.mock("@heroui/react", async (importOriginal) => ({
   ...(await importOriginal<typeof HeroUI>()),
   toast,
 }));
+// The edit modal is tested with its form; a stand-in shows which row it opened for.
+vi.mock("@/components/InjuryModal", () => ({
+  InjuryModal: ({
+    injury,
+    onClose,
+  }: {
+    injury: Injury;
+    onClose: () => void;
+  }) => (
+    <div role="dialog">
+      Editing {injury.id}
+      <button type="button" onClick={onClose}>
+        Close
+      </button>
+    </div>
+  ),
+}));
+// The table loads its own list; a stand-in query hook returns what each test sets.
+const useInjuries = vi.hoisted(() => vi.fn());
+vi.mock("@/queries/useInjuries", () => ({ useInjuries }));
+
+/** Renders the table with `data` as its loaded list. */
+const renderTable = (data: Injury[]) => {
+  useInjuries.mockReturnValue({ data, isPending: false, error: null });
+  return render(<InjuriesTable dates={{}} />);
+};
 
 const stamps = {
   createdAt: "2026-11-01T00:00:00Z",
@@ -48,7 +74,7 @@ beforeEach(() => {
 
 describe("InjuriesTable", () => {
   it("shows where, how bad, and whether it's healed", () => {
-    render(<InjuriesTable injuries={[knee, healed]} onEdit={vi.fn()} />);
+    renderTable([knee, healed]);
 
     expect(screen.getByText("knee")).toBeInTheDocument();
     expect(screen.getByText("4 / 10")).toBeInTheDocument();
@@ -57,18 +83,17 @@ describe("InjuriesTable", () => {
   });
 
   it("says so when nothing is logged", () => {
-    render(<InjuriesTable injuries={[]} onEdit={vi.fn()} />);
+    renderTable([]);
     expect(screen.getByText("No injuries logged.")).toBeInTheDocument();
   });
 
   it("edits and deletes the row's injury", async () => {
-    const onEdit = vi.fn();
-    render(<InjuriesTable injuries={[knee]} onEdit={onEdit} />);
+    renderTable([knee]);
 
     await userEvent.click(
       screen.getByRole("button", { name: "Edit knee injury from Nov 16 2026" }),
     );
-    expect(onEdit).toHaveBeenCalledWith(knee);
+    expect(screen.getByRole("dialog")).toHaveTextContent(`Editing ${knee.id}`);
 
     await userEvent.click(
       screen.getByRole("button", {
@@ -81,7 +106,7 @@ describe("InjuriesTable", () => {
 
   it("tells the user when deleting fails", async () => {
     deleteInjury.mutateAsync.mockRejectedValueOnce(new Error("500"));
-    render(<InjuriesTable injuries={[knee]} onEdit={vi.fn()} />);
+    renderTable([knee]);
 
     await userEvent.click(
       screen.getByRole("button", {
@@ -89,5 +114,38 @@ describe("InjuriesTable", () => {
       }),
     );
     expect(toast.danger).toHaveBeenCalledWith("Failed to delete injury");
+  });
+
+  it("asks for the entries in the given date range", () => {
+    useInjuries.mockReturnValue({ data: [], isPending: false, error: null });
+    const dates = { startDate: "2026-11-01", endDate: "2026-11-30" };
+    render(<InjuriesTable dates={dates} />);
+
+    expect(useInjuries).toHaveBeenCalledWith(dates);
+  });
+
+  it("shows a spinner while the entries load", () => {
+    useInjuries.mockReturnValue({
+      data: undefined,
+      isPending: true,
+      error: null,
+    });
+    render(<InjuriesTable dates={{}} />);
+
+    expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
+    expect(screen.queryByRole("grid")).not.toBeInTheDocument();
+  });
+
+  it("says when the entries fail to load", () => {
+    useInjuries.mockReturnValue({
+      data: undefined,
+      isPending: false,
+      error: new Error("500"),
+    });
+    render(<InjuriesTable dates={{}} />);
+
+    expect(
+      screen.getByText("Unable to load your injuries."),
+    ).toBeInTheDocument();
   });
 });

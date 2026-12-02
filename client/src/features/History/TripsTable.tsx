@@ -1,13 +1,16 @@
 import type { Travel } from "@health-tracker/shared";
 import { PencilIcon, TrashIcon } from "@heroicons/react/24/solid";
-import { Button, Chip, toast } from "@heroui/react";
+import { Button, Chip, Spinner, toast } from "@heroui/react";
+import { useState } from "react";
+import { useTravel } from "@/queries/useTravel";
+import { TravelModal } from "@/components/TravelModal";
 import { useTravelMutations } from "@/queries/useTravelMutations";
 import { Card, type TableColumn, Table } from "@/ui";
-import { formatDate } from "@/utils/utils";
+import { type DateRange, formatDate } from "@/utils/utils";
 
 type TripsTableProps = {
-  trips: Travel[];
-  onEdit: (trip: Travel) => void;
+  /** Only entries in this range (`YYYY-MM-DD`, inclusive); empty ends mean no limit. */
+  dates: DateRange;
 };
 
 /** Hours as "+5 h" or "−3 h" (a real minus sign), or "—" when not given. */
@@ -26,7 +29,10 @@ const columns: readonly TableColumn[] = [
 ];
 
 /** The user's trips, newest first: where, when, and the altitude and time zone change. */
-export function TripsTable({ trips, onEdit }: TripsTableProps) {
+export function TripsTable({ dates }: TripsTableProps) {
+  const { data: trips = [], isPending, error } = useTravel(dates);
+  // The row being edited, if any; its modal shows while this is set.
+  const [editing, setEditing] = useState<Travel>();
   const { deleteTravel } = useTravelMutations();
 
   const handleDelete = async (id: string) => {
@@ -38,61 +44,75 @@ export function TripsTable({ trips, onEdit }: TripsTableProps) {
     }
   };
 
+  if (isPending) return <Spinner />;
+  if (error) {
+    return <p className="text-danger">Unable to load your trips.</p>;
+  }
+
   return (
-    <Card title="Trips" className="min-h-72 flex-1" contentClassName="min-h-0">
-      <Table
-        aria-label="Trips"
-        columns={columns}
-        emptyMessage="No trips logged."
-        contentClassName="min-w-[760px]"
+    <>
+      <Card
+        title="Trips"
+        className="min-h-72 flex-1"
+        contentClassName="min-h-0"
       >
-        {trips.map((trip) => (
-          <Table.Row key={trip.id} id={trip.id}>
-            <Table.Cell>{trip.destination}</Table.Cell>
-            <Table.Cell>{formatDate(trip.startDate)}</Table.Cell>
-            <Table.Cell>
-              {trip.endDate ? (
-                formatDate(trip.endDate)
-              ) : (
-                <Chip variant="soft" color="accent" size="sm">
-                  <Chip.Label>Away</Chip.Label>
-                </Chip>
-              )}
-            </Table.Cell>
-            <Table.Cell className="text-end">
-              {trip.altitudeM === null
-                ? "—"
-                : `${trip.altitudeM.toLocaleString()} m`}
-            </Table.Cell>
-            <Table.Cell className="text-end">
-              {timeZoneText(trip.timeZoneShift)}
-            </Table.Cell>
-            <Table.Cell className="flex justify-end gap-2">
-              <Button
-                isIconOnly
-                aria-label={`Edit trip to ${trip.destination}`}
-                size="sm"
-                variant="outline"
-                onPress={() => onEdit(trip)}
-              >
-                <PencilIcon className="size-4" />
-              </Button>
-              <Button
-                isIconOnly
-                aria-label={`Delete trip to ${trip.destination}`}
-                size="sm"
-                variant="danger-soft"
-                onPress={() => handleDelete(trip.id)}
-                isPending={
-                  deleteTravel.isPending && deleteTravel.variables === trip.id
-                }
-              >
-                <TrashIcon className="size-4" />
-              </Button>
-            </Table.Cell>
-          </Table.Row>
-        ))}
-      </Table>
-    </Card>
+        <Table
+          aria-label="Trips"
+          columns={columns}
+          emptyMessage="No trips logged."
+          contentClassName="min-w-[760px]"
+        >
+          {trips.map((trip) => (
+            <Table.Row key={trip.id} id={trip.id}>
+              <Table.Cell>{trip.destination}</Table.Cell>
+              <Table.Cell>{formatDate(trip.startDate)}</Table.Cell>
+              <Table.Cell>
+                {trip.endDate ? (
+                  formatDate(trip.endDate)
+                ) : (
+                  <Chip variant="soft" color="accent" size="sm">
+                    <Chip.Label>Away</Chip.Label>
+                  </Chip>
+                )}
+              </Table.Cell>
+              <Table.Cell className="text-end">
+                {trip.altitudeM === null
+                  ? "—"
+                  : `${trip.altitudeM.toLocaleString()} m`}
+              </Table.Cell>
+              <Table.Cell className="text-end">
+                {timeZoneText(trip.timeZoneShift)}
+              </Table.Cell>
+              <Table.Cell className="flex justify-end gap-2">
+                <Button
+                  isIconOnly
+                  aria-label={`Edit trip to ${trip.destination}`}
+                  size="sm"
+                  variant="outline"
+                  onPress={() => setEditing(trip)}
+                >
+                  <PencilIcon className="size-4" />
+                </Button>
+                <Button
+                  isIconOnly
+                  aria-label={`Delete trip to ${trip.destination}`}
+                  size="sm"
+                  variant="danger-soft"
+                  onPress={() => handleDelete(trip.id)}
+                  isPending={
+                    deleteTravel.isPending && deleteTravel.variables === trip.id
+                  }
+                >
+                  <TrashIcon className="size-4" />
+                </Button>
+              </Table.Cell>
+            </Table.Row>
+          ))}
+        </Table>
+      </Card>
+      {editing && (
+        <TravelModal trip={editing} onClose={() => setEditing(undefined)} />
+      )}
+    </>
   );
 }

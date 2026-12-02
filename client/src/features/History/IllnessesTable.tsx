@@ -1,9 +1,12 @@
 import type { Illness, IllnessSymptom } from "@health-tracker/shared";
 import { PencilIcon, TrashIcon } from "@heroicons/react/24/solid";
-import { Button, Chip, toast } from "@heroui/react";
+import { Button, Chip, Spinner, toast } from "@heroui/react";
+import { useState } from "react";
+import { useIllnesses } from "@/queries/useIllnesses";
+import { IllnessModal } from "@/components/IllnessModal";
 import { useIllnessesMutations } from "@/queries/useIllnessesMutations";
 import { Card, type TableColumn, Table } from "@/ui";
-import { capitalize, formatDate } from "@/utils/utils";
+import { capitalize, type DateRange, formatDate } from "@/utils/utils";
 
 const symptomLabels: Record<IllnessSymptom, string> = {
   fever: "Fever",
@@ -16,8 +19,8 @@ const symptomLabels: Record<IllnessSymptom, string> = {
 };
 
 type IllnessesTableProps = {
-  illnesses: Illness[];
-  onEdit: (illness: Illness) => void;
+  /** Only entries in this range (`YYYY-MM-DD`, inclusive); empty ends mean no limit. */
+  dates: DateRange;
 };
 
 const columns: readonly TableColumn[] = [
@@ -32,7 +35,10 @@ const columns: readonly TableColumn[] = [
  * The user's illnesses, newest first: when, how bad, the symptoms, and whether it's over yet,
  * with edit and delete buttons per row.
  */
-export function IllnessesTable({ illnesses, onEdit }: IllnessesTableProps) {
+export function IllnessesTable({ dates }: IllnessesTableProps) {
+  const { data: illnesses = [], isPending, error } = useIllnesses(dates);
+  // The row being edited, if any; its modal shows while this is set.
+  const [editing, setEditing] = useState<Illness>();
   const { deleteIllness } = useIllnessesMutations();
 
   const handleDelete = async (id: string) => {
@@ -44,63 +50,73 @@ export function IllnessesTable({ illnesses, onEdit }: IllnessesTableProps) {
     }
   };
 
+  if (isPending) return <Spinner />;
+  if (error) {
+    return <p className="text-danger">Unable to load your illnesses.</p>;
+  }
+
   return (
-    <Card
-      title="Illnesses"
-      className="min-h-72 flex-1"
-      contentClassName="min-h-0"
-    >
-      <Table
-        aria-label="Illnesses"
-        columns={columns}
-        emptyMessage="No illnesses logged."
-        contentClassName="min-w-[720px]"
+    <>
+      <Card
+        title="Illnesses"
+        className="min-h-72 flex-1"
+        contentClassName="min-h-0"
       >
-        {illnesses.map((illness) => (
-          <Table.Row key={illness.id} id={illness.id}>
-            <Table.Cell>{formatDate(illness.startDate)}</Table.Cell>
-            <Table.Cell>{capitalize(illness.severity)}</Table.Cell>
-            <Table.Cell>
-              {illness.symptoms
-                .map((symptom) => symptomLabels[symptom])
-                .join(", ")}
-            </Table.Cell>
-            <Table.Cell>
-              {illness.endDate ? (
-                formatDate(illness.endDate)
-              ) : (
-                <Chip variant="soft" color="warning" size="sm">
-                  <Chip.Label>Ongoing</Chip.Label>
-                </Chip>
-              )}
-            </Table.Cell>
-            <Table.Cell className="flex justify-end gap-2">
-              <Button
-                isIconOnly
-                aria-label={`Edit illness from ${formatDate(illness.startDate)}`}
-                size="sm"
-                variant="outline"
-                onPress={() => onEdit(illness)}
-              >
-                <PencilIcon className="size-4" />
-              </Button>
-              <Button
-                isIconOnly
-                aria-label={`Delete illness from ${formatDate(illness.startDate)}`}
-                size="sm"
-                variant="danger-soft"
-                onPress={() => handleDelete(illness.id)}
-                isPending={
-                  deleteIllness.isPending &&
-                  deleteIllness.variables === illness.id
-                }
-              >
-                <TrashIcon className="size-4" />
-              </Button>
-            </Table.Cell>
-          </Table.Row>
-        ))}
-      </Table>
-    </Card>
+        <Table
+          aria-label="Illnesses"
+          columns={columns}
+          emptyMessage="No illnesses logged."
+          contentClassName="min-w-[720px]"
+        >
+          {illnesses.map((illness) => (
+            <Table.Row key={illness.id} id={illness.id}>
+              <Table.Cell>{formatDate(illness.startDate)}</Table.Cell>
+              <Table.Cell>{capitalize(illness.severity)}</Table.Cell>
+              <Table.Cell>
+                {illness.symptoms
+                  .map((symptom) => symptomLabels[symptom])
+                  .join(", ")}
+              </Table.Cell>
+              <Table.Cell>
+                {illness.endDate ? (
+                  formatDate(illness.endDate)
+                ) : (
+                  <Chip variant="soft" color="warning" size="sm">
+                    <Chip.Label>Ongoing</Chip.Label>
+                  </Chip>
+                )}
+              </Table.Cell>
+              <Table.Cell className="flex justify-end gap-2">
+                <Button
+                  isIconOnly
+                  aria-label={`Edit illness from ${formatDate(illness.startDate)}`}
+                  size="sm"
+                  variant="outline"
+                  onPress={() => setEditing(illness)}
+                >
+                  <PencilIcon className="size-4" />
+                </Button>
+                <Button
+                  isIconOnly
+                  aria-label={`Delete illness from ${formatDate(illness.startDate)}`}
+                  size="sm"
+                  variant="danger-soft"
+                  onPress={() => handleDelete(illness.id)}
+                  isPending={
+                    deleteIllness.isPending &&
+                    deleteIllness.variables === illness.id
+                  }
+                >
+                  <TrashIcon className="size-4" />
+                </Button>
+              </Table.Cell>
+            </Table.Row>
+          ))}
+        </Table>
+      </Card>
+      {editing && (
+        <IllnessModal illness={editing} onClose={() => setEditing(undefined)} />
+      )}
+    </>
   );
 }
