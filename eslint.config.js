@@ -6,7 +6,15 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["**/dist/**", "**/node_modules/**", "**/*.tsbuildinfo"] },
+  // .claude/ holds agent worktrees (other branches' copies of the repo), so skip it.
+  {
+    ignores: [
+      "**/dist/**",
+      "**/node_modules/**",
+      "**/*.tsbuildinfo",
+      ".claude/**",
+    ],
+  },
 
   js.configs.recommended,
   // typescript-eslint's standard starting point: rules that almost always flag a real bug.
