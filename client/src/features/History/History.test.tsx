@@ -1,6 +1,7 @@
 import type { Activity, Injury } from "@health-tracker/shared";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { withNuqsTestingAdapter } from "nuqs/adapters/testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { History } from "@/features/History/History";
 
@@ -16,9 +17,8 @@ const queries = vi.hoisted(() => ({
   activities: undefined as unknown as QueryState<Activity>,
   injuries: undefined as unknown as QueryState<Injury>,
 }));
-vi.mock("@/queries/useActivities", () => ({
-  useActivities: () => queries.activities,
-}));
+const useActivities = vi.hoisted(() => vi.fn());
+vi.mock("@/queries/useActivities", () => ({ useActivities }));
 vi.mock("@/queries/useInjuries", () => ({
   useInjuries: () => queries.injuries,
 }));
@@ -104,17 +104,58 @@ const knee: Injury = {
   ...stamps,
 };
 
+/** Renders the page with `searchParams` as the URL's query string. */
+const renderHistory = (searchParams = "") =>
+  render(<History />, { wrapper: withNuqsTestingAdapter({ searchParams }) });
+
 beforeEach(() => {
   queries.activities = loaded([run]);
+  useActivities.mockImplementation(() => queries.activities);
   queries.injuries = loaded([knee]);
 });
 
 describe("History", () => {
   it("opens on the workouts table", () => {
-    render(<History />);
+    renderHistory();
 
     expect(screen.getByRole("heading", { name: "History" })).toBeVisible();
     expect(screen.getByText("Workouts table (1)")).toBeInTheDocument();
+  });
+
+  it("loads workouts for the date range in the URL", () => {
+    renderHistory("?startDate=2026-03-01&endDate=2026-03-31");
+
+    expect(useActivities).toHaveBeenLastCalledWith({
+      startDate: "2026-03-01",
+      endDate: "2026-03-31",
+    });
+  });
+
+  it("loads every workout when the URL has no dates", () => {
+    renderHistory();
+
+    expect(useActivities).toHaveBeenLastCalledWith({
+      startDate: null,
+      endDate: null,
+    });
+  });
+
+  it("ignores a URL date that isn't YYYY-MM-DD", () => {
+    renderHistory("?startDate=10/10/26");
+
+    expect(useActivities).toHaveBeenLastCalledWith({
+      startDate: null,
+      endDate: null,
+    });
+  });
+
+  it("shows the date filter only for workouts", async () => {
+    renderHistory();
+    expect(screen.getByText("From")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("radio", { name: "Alcohol" }));
+
+    expect(screen.queryByText("From")).not.toBeInTheDocument();
   });
 
   it.each([
@@ -123,7 +164,7 @@ describe("History", () => {
     ["Injury", "Injuries table (1)"],
     ["Travel", "Trips table"],
   ])("shows the %s table when picked", async (option, table) => {
-    render(<History />);
+    renderHistory();
 
     await userEvent.click(screen.getByRole("radio", { name: option }));
 
@@ -133,7 +174,7 @@ describe("History", () => {
 
   it("shows a spinner while the selected list loads", () => {
     queries.activities = { isPending: true, error: null };
-    render(<History />);
+    renderHistory();
 
     expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
     expect(screen.queryByText(/Workouts table/)).not.toBeInTheDocument();
@@ -141,7 +182,7 @@ describe("History", () => {
 
   it("says when the selected list fails to load", () => {
     queries.activities = { isPending: false, error: new Error("500") };
-    render(<History />);
+    renderHistory();
 
     expect(
       screen.getByText("Unable to load your history."),
@@ -149,14 +190,14 @@ describe("History", () => {
   });
 
   it("opens the edit modal for the row that was picked", async () => {
-    render(<History />);
+    renderHistory();
 
     await userEvent.click(screen.getByRole("button", { name: "Edit w1" }));
     expect(screen.getByRole("dialog")).toHaveTextContent("Editing workout w1");
   });
 
   it("opens the injury edit modal from the injuries table", async () => {
-    render(<History />);
+    renderHistory();
 
     await userEvent.click(screen.getByRole("radio", { name: "Injury" }));
     await userEvent.click(screen.getByRole("button", { name: "Edit i1" }));

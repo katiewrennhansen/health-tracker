@@ -5,19 +5,37 @@ import {
   updateActivity,
   deleteActivity,
 } from "../db/activities.ts";
+import { z } from "zod";
+import { endsOnOrAfterStart } from "@health-tracker/shared";
 import { signedInUserId } from "../middleware/auth.ts";
 import {
   activityIdSchema,
   activityInputSchema,
   activityPatchSchema,
+  endDateMessage,
 } from "@health-tracker/shared";
 
 const activitiesRouter = Router();
 
-// GET /api/activities: the signed-in user's activities, newest first.
+export const activityQuerySchema = z
+  .strictObject({
+    startDate: z.iso.date().optional(),
+    endDate: z.iso.date().optional(),
+  })
+  .refine(endsOnOrAfterStart, endDateMessage);
+
+// GET /api/activities?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD: the signed-in user's activities,
+// newest first. Both dates are optional and inclusive.
 activitiesRouter.get("/", async (req, res) => {
   const userId = signedInUserId(req);
-  const activities = await getActivities(userId);
+  const range = activityQuerySchema.safeParse(req.query);
+  if (!range.success) {
+    res
+      .status(400)
+      .json({ error: "Invalid date range", issues: range.error.issues });
+    return;
+  }
+  const activities = await getActivities(userId, range.data);
   res.json(activities);
 });
 

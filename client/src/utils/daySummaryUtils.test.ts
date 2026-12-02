@@ -121,23 +121,20 @@ describe("entriesForDay", () => {
 });
 
 describe("monthToDate", () => {
-  it("totals workouts, time and drinks from the 1st of the month to today", () => {
+  it("totals drinks from the 1st of the month to today", () => {
     const totals = monthToDate(
       {
         ...empty,
-        activities: [
-          workout("2026-10-31", 60), // last month: not counted
-          workout("2026-11-01", 45),
-          workout("2026-11-21", 90),
-          workout("2026-11-22", 30), // after today: not counted
+        alcohol: [
+          drinks("2026-10-31", 5), // last month: not counted
+          drinks("2026-11-03", 2),
+          drinks("2026-11-20", 4),
+          drinks("2026-11-22", 1), // after today: not counted
         ],
-        alcohol: [drinks("2026-11-03", 2), drinks("2026-11-20", 4)],
       },
       "2026-11-21",
     );
 
-    expect(totals.workouts).toBe(2);
-    expect(totals.trainingMinutes).toBe(135);
     expect(totals.drinks).toBe(6);
   });
 
@@ -162,8 +159,6 @@ describe("monthToDate", () => {
 
   it("is all zeros with nothing logged", () => {
     expect(monthToDate(empty, "2026-11-21")).toEqual({
-      workouts: 0,
-      trainingMinutes: 0,
       daysTravelling: 0,
       drinks: 0,
       daysInjured: 0,

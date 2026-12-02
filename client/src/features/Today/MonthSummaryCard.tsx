@@ -6,23 +6,29 @@ import { useInjuries } from "@/queries/useInjuries";
 import { useTravel } from "@/queries/useTravel";
 import { Card } from "@/ui";
 import { formatDuration, monthToDate } from "@/utils/daySummaryUtils";
-import { today } from "@/utils/utils";
+import { firstDayOfMonth, lastDayOfMonth, today } from "@/utils/utils";
 
 /** Totals for the month so far: workouts, time training, and days travelling, injured and ill. */
 export function MonthSummaryCard() {
-  const { data: activities = [] } = useActivities();
+  const { data: activities = [] } = useActivities({
+    startDate: firstDayOfMonth(),
+    endDate: lastDayOfMonth(),
+  });
   const { data: alcohol = [] } = useAlcohol();
   const { data: illnesses = [] } = useIllnesses();
   const { data: injuries = [] } = useInjuries();
   const { data: travel = [] } = useTravel();
 
-  const totals = monthToDate(
-    { activities, alcohol, illnesses, injuries, travel },
-    today(),
+  const trainingMinutes = activities.reduce(
+    (sum, activity) => sum + activity.durationMinutes,
+    0,
   );
+
+  const totals = monthToDate({ alcohol, illnesses, injuries, travel }, today());
+
   const stats = [
-    { label: "Workouts", value: String(totals.workouts) },
-    { label: "Time training", value: formatDuration(totals.trainingMinutes) },
+    { label: "Workouts", value: String(activities.length) },
+    { label: "Time training", value: formatDuration(trainingMinutes) },
     { label: "Days travelling", value: String(totals.daysTravelling) },
     { label: "Drinks", value: String(totals.drinks) },
     { label: "Days injured", value: String(totals.daysInjured) },

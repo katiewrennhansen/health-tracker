@@ -6,6 +6,7 @@ import type {
   Travel,
 } from "@health-tracker/shared";
 import { Spinner } from "@heroui/react";
+import { useQueryStates } from "nuqs";
 import { useState } from "react";
 import { ActivityModal } from "@/components/ActivityModal";
 import { AlcoholModal } from "@/components/AlcoholModal";
@@ -27,11 +28,18 @@ import { useIllnesses } from "@/queries/useIllnesses";
 import { useInjuries } from "@/queries/useInjuries";
 import { useTravel } from "@/queries/useTravel";
 import { PageHeader } from "@/components/PageHeader";
+import { DatePickerField } from "@/ui";
+import { parseAsIsoDate } from "@/utils/utils";
 
 /** History page: a menu to pick what to show (workouts, alcohol, illnesses, injuries or trips), then that table. */
 export function History() {
   const [view, setView] = useState<HistoryView>("workouts");
-  const activities = useActivities();
+  // The workouts date range lives in the URL (?startDate=...&endDate=...), so it survives a reload.
+  const [dates, setDates] = useQueryStates({
+    startDate: parseAsIsoDate,
+    endDate: parseAsIsoDate,
+  });
+  const activities = useActivities(dates);
   const alcohol = useAlcohol();
   const illnesses = useIllnesses();
   const injuries = useInjuries();
@@ -75,6 +83,26 @@ export function History() {
       />
 
       <HistoryFilter value={view} onChange={setView} />
+      {view === "workouts" && (
+        <div className="flex flex-wrap gap-3 *:w-44">
+          <DatePickerField
+            label="From"
+            calendarLabel="From date"
+            name="startDate"
+            value={dates.startDate}
+            onChange={(startDate) => void setDates({ startDate })}
+            onBlur={() => undefined}
+          />
+          <DatePickerField
+            label="To"
+            calendarLabel="To date"
+            name="endDate"
+            value={dates.endDate}
+            onChange={(endDate) => void setDates({ endDate })}
+            onBlur={() => undefined}
+          />
+        </div>
+      )}
 
       {selected.isPending && <Spinner />}
       {selected.error && (

@@ -40,6 +40,82 @@ describe("GET /api/activities", () => {
   });
 });
 
+describe("GET /api/activities with a date range", () => {
+  it("returns only activities from startDate to endDate, inclusive", async () => {
+    const userId = newUserId();
+    for (const date of [
+      "2026-03-01",
+      "2026-03-05",
+      "2026-03-09",
+      "2026-03-12",
+    ]) {
+      await create(userId, { ...run, date });
+    }
+
+    const res = await asUser(userId).get(
+      "/api/activities?startDate=2026-03-05&endDate=2026-03-09",
+    );
+
+    expect(res.status).toBe(200);
+    expect(activityListSchema.parse(res.body).map((a) => a.date)).toEqual([
+      "2026-03-09",
+      "2026-03-05",
+    ]);
+  });
+
+  it("accepts just one end of the range", async () => {
+    const userId = newUserId();
+    for (const date of ["2026-03-01", "2026-03-05", "2026-03-09"]) {
+      await create(userId, { ...run, date });
+    }
+
+    const from = await asUser(userId).get(
+      "/api/activities?startDate=2026-03-05",
+    );
+    const until = await asUser(userId).get(
+      "/api/activities?endDate=2026-03-05",
+    );
+
+    expect(activityListSchema.parse(from.body).map((a) => a.date)).toEqual([
+      "2026-03-09",
+      "2026-03-05",
+    ]);
+    expect(activityListSchema.parse(until.body).map((a) => a.date)).toEqual([
+      "2026-03-05",
+      "2026-03-01",
+    ]);
+  });
+
+  it("still only returns the signed-in user's activities", async () => {
+    await create(newUserId(), { ...run, date: "2026-03-05" });
+
+    const res = await asUser(newUserId()).get(
+      "/api/activities?startDate=2026-03-01&endDate=2026-03-31",
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([]);
+  });
+
+  it.each([
+    ["a date that isn't YYYY-MM-DD", "startDate=10/10/26", ["startDate"]],
+    [
+      "an end date before the start date",
+      "startDate=2026-03-09&endDate=2026-03-01",
+      ["endDate"],
+    ],
+    ["an unknown parameter", "start=2026-03-01", []],
+  ])("returns 400 for %s", async (_case, query, path) => {
+    const res = await asUser(newUserId()).get(`/api/activities?${query}`);
+
+    expect(res.status).toBe(400);
+    expect(res.body).toMatchObject({
+      error: "Invalid date range",
+      issues: [expect.objectContaining({ path })],
+    });
+  });
+});
+
 describe("POST /api/activities", () => {
   it("saves the activity and returns 201 without the user ID", async () => {
     const res = await asUser(newUserId()).post("/api/activities").send(run);

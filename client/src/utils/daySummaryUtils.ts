@@ -31,8 +31,6 @@ export type DayEntry = { title: string; detail: string } & (
 );
 
 export type MonthToDate = {
-  workouts: number;
-  trainingMinutes: number;
   daysTravelling: number;
   drinks: number;
   daysInjured: number;
@@ -117,19 +115,19 @@ const daysOfMonthSoFar = (today: string) => {
 
 /**
  * Totals from the 1st of the month to `today`. "Days" counts calendar days, so two injuries on the
- * same day count once.
+ * same day count once. Workouts aren't counted here: the card asks the server for just this month's.
  */
-export const monthToDate = (lists: LoggedLists, today: string): MonthToDate => {
+export const monthToDate = (
+  lists: Omit<LoggedLists, "activities">,
+  today: string,
+): MonthToDate => {
   const days = daysOfMonthSoFar(today);
   const first = days[0] ?? today;
   const inMonth = (date: string) => date >= first && date <= today;
-  const workouts = lists.activities.filter((a) => inMonth(a.date));
   const countDays = (isOn: (day: string) => boolean) =>
     days.filter(isOn).length;
 
   return {
-    workouts: workouts.length,
-    trainingMinutes: workouts.reduce((sum, a) => sum + a.durationMinutes, 0),
     drinks: lists.alcohol
       .filter((a) => inMonth(a.date))
       .reduce((sum, a) => sum + a.drinks, 0),

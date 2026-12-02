@@ -3,15 +3,14 @@ import { render, screen } from "@testing-library/react";
 import { format } from "date-fns";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MonthSummaryCard } from "@/features/Today/MonthSummaryCard";
-import { today } from "@/utils/utils";
+import { firstDayOfMonth, lastDayOfMonth, today } from "@/utils/utils";
 
 const data = vi.hoisted(() => ({
   activities: [] as Activity[],
   alcohol: [] as Alcohol[],
 }));
-vi.mock("@/queries/useActivities", () => ({
-  useActivities: () => ({ data: data.activities }),
-}));
+const useActivities = vi.hoisted(() => vi.fn());
+vi.mock("@/queries/useActivities", () => ({ useActivities }));
 vi.mock("@/queries/useAlcohol", () => ({
   useAlcohol: () => ({ data: data.alcohol }),
 }));
@@ -31,6 +30,7 @@ const statValue = (label: string) =>
   screen.getByText(label).nextElementSibling?.textContent;
 
 beforeEach(() => {
+  useActivities.mockImplementation(() => ({ data: data.activities }));
   data.activities = [];
   data.alcohol = [];
 });
@@ -72,5 +72,40 @@ describe("MonthSummaryCard", () => {
     expect(statValue("Time training")).toBe("1 h 30 m");
     expect(statValue("Drinks")).toBe("3");
     expect(statValue("Days ill")).toBe("0");
+  });
+
+  it("asks for this month's activities", () => {
+    render(<MonthSummaryCard />);
+
+    expect(useActivities).toHaveBeenCalledWith({
+      startDate: firstDayOfMonth(),
+      endDate: lastDayOfMonth(),
+    });
+  });
+
+  it("counts every workout the month's query returns", () => {
+    // The server filters by month, so the card totals whatever comes back.
+    data.activities = [
+      {
+        id: "w1",
+        date: firstDayOfMonth(),
+        type: "swim",
+        durationMinutes: 45,
+        effort: 4,
+        ...stamps,
+      },
+      {
+        id: "w2",
+        date: lastDayOfMonth(),
+        type: "lift",
+        durationMinutes: 75,
+        effort: 7,
+        ...stamps,
+      },
+    ];
+    render(<MonthSummaryCard />);
+
+    expect(statValue("Workouts")).toBe("2");
+    expect(statValue("Time training")).toBe("2 h 0 m");
   });
 });
