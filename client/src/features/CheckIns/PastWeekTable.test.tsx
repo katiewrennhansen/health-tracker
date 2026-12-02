@@ -42,7 +42,9 @@ describe("PastWeekTable", () => {
   it("averages sleep over the check-ins shown", () => {
     render(
       <PastWeekTable
-        checkIns={[checkInOn(20, 360), checkInOn(19, 480)]}
+        checkIns={[360, 480, 420, 420, 420, 420, 420, 600, 600].map(
+          (sleepMinutes, i) => checkInOn(20 - i, sleepMinutes),
+        )}
         onEdit={vi.fn()}
       />,
     );
