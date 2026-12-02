@@ -17,7 +17,10 @@ export default tseslint.config(
       parserOptions: {
         projectService: {
           // Tool configs outside any tsconfig's `include`, type-checked with the server's settings.
-          allowDefaultProject: ["server/drizzle.config.ts"],
+          allowDefaultProject: [
+            "server/drizzle.config.ts",
+            "server/vitest.config.ts",
+          ],
           defaultProject: "server/tsconfig.json",
         },
         tsconfigRootDir: import.meta.dirname,

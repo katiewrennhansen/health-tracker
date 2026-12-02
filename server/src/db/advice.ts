@@ -89,6 +89,7 @@ const getRecentDrinks = (userId: string, date: string) => {
     .where(
       and(
         eq(alcohol.userId, userId),
+        isNull(alcohol.deletedAt),
         gte(alcohol.date, daysBefore(date, 1)),
         lte(alcohol.date, date),
       ),
@@ -108,6 +109,7 @@ const getActiveIllnesses = (userId: string, date: string) => {
     .where(
       and(
         eq(illnesses.userId, userId),
+        isNull(illnesses.deletedAt),
         isOngoingOn(illnesses.startDate, illnesses.endDate, date),
       ),
     );
@@ -126,6 +128,7 @@ const getActiveInjuries = (userId: string, date: string) => {
     .where(
       and(
         eq(injuries.userId, userId),
+        isNull(injuries.deletedAt),
         isOngoingOn(injuries.startDate, injuries.endDate, date),
       ),
     );
@@ -142,7 +145,13 @@ const getRecentTrips = (userId: string, date: string) => {
       timeZoneShift: travel.timeZoneShift,
     })
     .from(travel)
-    .where(and(eq(travel.userId, userId), lte(travel.startDate, date)))
+    .where(
+      and(
+        eq(travel.userId, userId),
+        isNull(travel.deletedAt),
+        lte(travel.startDate, date),
+      ),
+    )
     .orderBy(desc(travel.startDate), desc(travel.createdAt))
     .limit(recentTrips);
 };

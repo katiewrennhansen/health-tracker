@@ -9,7 +9,9 @@
     "start": "node --env-file-if-exists=.env dist/index.js",
     "dev": "node --watch --conditions=development --env-file-if-exists=.env src/index.ts",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@clerk/express": "^2.1.91",
@@ -23,6 +25,7 @@
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/pg": "^8.23.1",
-    "drizzle-kit": "^0.31.11"
+    "drizzle-kit": "^0.31.11",
+    "vitest": "^5.1.2"
   }
 }
