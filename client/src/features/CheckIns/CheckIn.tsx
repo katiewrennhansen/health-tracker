@@ -5,7 +5,6 @@ import { CheckInSuccessBanner } from "@/components/CheckInSucessBanner";
 import { CheckInForm } from "@/features/CheckIns/CheckInForm";
 import { PastWeekTable } from "@/features/CheckIns/PastWeekTable";
 import { useCheckIns } from "@/queries/useCheckIns";
-import { useTodayCheckIn } from "@/queries/useTodayCheckIn";
 import { CheckInModal } from "@/components/CheckInModal";
 import { PageHeader } from "@/components/PageHeader";
 import { Card } from "@/ui";
@@ -15,8 +14,8 @@ import { Card } from "@/ui";
  * each check-in can be edited. Editing opens the same form in a modal.
  */
 export function CheckIn() {
-  const { data: checkIns = [], isPending, error } = useCheckIns();
-  const { todayCheckIn } = useTodayCheckIn();
+  // The past seven days, today included.
+  const { data: checkIns = [], isPending, error, todayCheckIn } = useCheckIns();
   const [editing, setEditing] = useState<CheckInEntry>();
 
   return (

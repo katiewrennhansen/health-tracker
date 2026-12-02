@@ -131,4 +131,16 @@ describe("getTravel with a date range", () => {
 
     expect(rows.map((r) => r.startDate)).toEqual(["2026-02-27"]);
   });
+
+  it("includes a trip on its return day", async () => {
+    const userId = newUserId();
+    await create(userId, { startDate: "2026-02-25", endDate: "2026-03-01" });
+
+    const rows = await getTravel(userId, {
+      startDate: "2026-03-01",
+      endDate: "2026-03-01",
+    });
+
+    expect(rows.map((r) => r.startDate)).toEqual(["2026-02-25"]);
+  });
 });

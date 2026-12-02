@@ -29,7 +29,9 @@ export const getAllInjuries = (userId: string, range: DateRangeQuery = {}) => {
       and(
         eq(injuries.userId, userId),
         notDeleted,
-        ...overlapsRange(injuries.startDate, injuries.endDate, range),
+        ...overlapsRange(injuries.startDate, injuries.endDate, range, {
+          endDayCounts: false,
+        }),
       ),
     )
     .orderBy(desc(injuries.startDate));

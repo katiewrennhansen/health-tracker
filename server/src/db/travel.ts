@@ -31,7 +31,9 @@ export const getTravel = (userId: string, range: DateRangeQuery = {}) => {
       and(
         eq(travel.userId, userId),
         notDeleted,
-        ...overlapsRange(travel.startDate, travel.endDate, range),
+        ...overlapsRange(travel.startDate, travel.endDate, range, {
+          endDayCounts: true,
+        }),
       ),
     )
     .orderBy(desc(travel.startDate));

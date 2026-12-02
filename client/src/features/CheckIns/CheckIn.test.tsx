@@ -12,14 +12,8 @@ const data = vi.hoisted(() => ({
     error: null as Error | null,
   },
 }));
-vi.mock("@/queries/useCheckIns", () => ({
-  useCheckIns: () => data.checkIns,
-}));
-vi.mock("@/queries/useTodayCheckIn", () => ({
-  useTodayCheckIn: () => ({
-    todayCheckIn: data.checkIns.data.find((c) => c.date === today()),
-  }),
-}));
+const useCheckIns = vi.hoisted(() => vi.fn());
+vi.mock("@/queries/useCheckIns", () => ({ useCheckIns }));
 // The form and modal save through their own hooks and have their own tests; stand-ins here.
 vi.mock("@/features/CheckIns/CheckInForm", () => ({
   CheckInForm: () => <form aria-label="Check-in form" />,
@@ -54,6 +48,10 @@ const yesterday: CheckInEntry = {
 
 beforeEach(() => {
   data.checkIns = { data: [yesterday], isPending: false, error: null };
+  useCheckIns.mockImplementation(() => ({
+    ...data.checkIns,
+    todayCheckIn: data.checkIns.data.find((c) => c.date === today()),
+  }));
 });
 
 describe("CheckIn", () => {
@@ -118,5 +116,11 @@ describe("CheckIn", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("asks for every check-in, with no date range", () => {
+    render(<CheckIn />);
+
+    expect(useCheckIns).toHaveBeenCalledWith();
   });
 });

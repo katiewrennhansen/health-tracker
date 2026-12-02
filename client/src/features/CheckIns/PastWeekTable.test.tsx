@@ -32,21 +32,27 @@ describe("PastWeekTable", () => {
     expect(cells[4]).toHaveTextContent(/^1$/);
   });
 
-  it("shows only the latest seven check-ins", () => {
-    // Newest first, as the API returns them.
-    const checkIns = Array.from({ length: 9 }, (_, i) => checkInOn(20 - i));
+  it("shows every check-in it's given, newest first", () => {
+    // The page asks the server for just the past week, so the table doesn't trim the list.
+    const checkIns = Array.from({ length: 5 }, (_, i) => checkInOn(20 - i));
     render(<PastWeekTable checkIns={checkIns} onEdit={vi.fn()} />);
 
-    expect(screen.getAllByRole("rowheader")).toHaveLength(7);
-    expect(screen.getByText("Nov 14 2026")).toBeInTheDocument();
-    expect(screen.queryByText("Nov 13 2026")).not.toBeInTheDocument();
+    expect(
+      screen.getAllByRole("rowheader").map((cell) => cell.textContent),
+    ).toEqual([
+      "Nov 20 2026",
+      "Nov 19 2026",
+      "Nov 18 2026",
+      "Nov 17 2026",
+      "Nov 16 2026",
+    ]);
   });
 
   it("averages sleep over the check-ins shown", () => {
     render(
       <PastWeekTable
-        checkIns={[360, 480, 420, 420, 420, 420, 420, 600, 600].map(
-          (sleepMinutes, i) => checkInOn(20 - i, sleepMinutes),
+        checkIns={[360, 480, 420, 420, 420, 420, 420].map((sleepMinutes, i) =>
+          checkInOn(20 - i, sleepMinutes),
         )}
         onEdit={vi.fn()}
       />,

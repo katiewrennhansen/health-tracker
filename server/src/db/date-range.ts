@@ -1,5 +1,13 @@
 import type { DateRangeQuery } from "@health-tracker/shared";
-import { type AnyColumn, type SQL, gte, isNull, lte, or } from "drizzle-orm";
+import {
+  type AnyColumn,
+  type SQL,
+  gt,
+  gte,
+  isNull,
+  lte,
+  or,
+} from "drizzle-orm";
 
 /**
  * Conditions for entries with one date (activities, alcohol, check-ins) that falls in the range.
@@ -17,18 +25,26 @@ export const onDateInRange = (
 
 /**
  * Conditions for entries with a start and an optional end (illnesses, injuries, travel) that
- * overlap the range: they start on or before `endDate`, and are ongoing (no end) or end on or
- * after `startDate`. So an illness from Feb 25 to Mar 3 matches a March range.
+ * overlap the range: they start on or before `endDate`, and are ongoing (no end) or still going on
+ * `startDate`. So an illness from Feb 25 to Mar 5 matches a March range.
+ *
+ * `endDayCounts`: whether the end date is itself one of the entry's days. False for illnesses and
+ * injuries, whose end date is the first day it's over (the same rule as the advice and the shared
+ * `isOngoingOn`); true for trips, whose end date is the day you travel home.
  */
 export const overlapsRange = (
   start: AnyColumn,
   end: AnyColumn,
   { startDate, endDate }: DateRangeQuery,
+  { endDayCounts }: { endDayCounts: boolean },
 ): SQL[] => {
   const filters: SQL[] = [];
   if (endDate) filters.push(lte(start, endDate));
   if (startDate) {
-    const stillGoingOnStart = or(isNull(end), gte(end, startDate));
+    const stillGoingOnStart = or(
+      isNull(end),
+      endDayCounts ? gte(end, startDate) : gt(end, startDate),
+    );
     if (stillGoingOnStart) filters.push(stillGoingOnStart);
   }
   return filters;

@@ -5,7 +5,7 @@ import { Card, type TableColumn, Table, RatingChip } from "@/ui";
 import { formatDate, hours } from "@/utils/utils";
 
 type PastWeekTableProps = {
-  /** The user's check-ins, newest first (as the API returns them). */
+  /** The past week's check-ins, newest first (as the API returns them). */
   checkIns: CheckIn[];
   onEdit: (checkIn: CheckIn) => void;
 };
@@ -20,11 +20,10 @@ const columns: readonly TableColumn[] = [
   { label: "Actions", align: "end" },
 ];
 
-/** The last seven check-ins with an edit button each, plus the average sleep over the last fourteen. */
+/** The past week's check-ins with an edit button each, plus their average sleep. */
 export function PastWeekTable({ checkIns, onEdit }: PastWeekTableProps) {
-  const pastWeek = checkIns.slice(0, 7);
-  const usualSleepMinutes = pastWeek.length
-    ? pastWeek.reduce((total, c) => total + c.sleepMinutes, 0) / pastWeek.length
+  const usualSleepMinutes = checkIns.length
+    ? checkIns.reduce((total, c) => total + c.sleepMinutes, 0) / checkIns.length
     : null;
 
   return (
@@ -38,7 +37,7 @@ export function PastWeekTable({ checkIns, onEdit }: PastWeekTableProps) {
         columns={columns}
         emptyMessage="No check-ins yet."
       >
-        {pastWeek.map((checkIn) => (
+        {checkIns.map((checkIn) => (
           <Table.Row key={checkIn.id} id={checkIn.id}>
             <Table.Cell>{formatDate(checkIn.date)}</Table.Cell>
             <Table.Cell className="text-end">

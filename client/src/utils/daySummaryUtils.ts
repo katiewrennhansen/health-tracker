@@ -1,6 +1,6 @@
 /**
- * What to show for a day (its entries) and for the month so far (its totals). Pure functions of the
- * logged lists and a `YYYY-MM-DD` day, so they can be unit tested without React or the API.
+ * What to show for a day (its entries). Pure functions of the logged lists and a `YYYY-MM-DD` day,
+ * so they can be unit tested without React or the API.
  */
 import type {
   Activity,
@@ -28,13 +28,6 @@ export type DayEntry = { title: string; detail: string } & (
   | { kind: "injury"; record: Injury }
   | { kind: "travel"; record: Travel }
 );
-
-export type MonthToDate = {
-  daysTravelling: number;
-  drinks: number;
-  daysInjured: number;
-  daysIll: number;
-};
 
 /** Day 1 is the day something started. */
 const dayOf = (startDate: string, day: string) =>

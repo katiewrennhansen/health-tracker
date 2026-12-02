@@ -1,7 +1,7 @@
-import { format, subDays } from "date-fns";
 import { useState } from "react";
 import { ChoiceField } from "@/components/ChoiceField";
 import { DatePickerField } from "@/ui";
+import { daysAgo } from "@/utils/utils";
 
 export type DateShortcut = {
   label: string;
@@ -10,10 +10,6 @@ export type DateShortcut = {
 };
 
 const pickKey = "pick";
-
-/** A local calendar day `daysAgo` days back, as `YYYY-MM-DD`. */
-const dateDaysAgo = (daysAgo: number) =>
-  format(subDays(new Date(), daysAgo), "yyyy-MM-dd");
 
 type WhenFieldProps = {
   label: string;
@@ -37,9 +33,7 @@ export function WhenField({
   onBlur,
   errorMessage,
 }: WhenFieldProps) {
-  const matchingShortcut = shortcuts.find(
-    (s) => dateDaysAgo(s.daysAgo) === value,
-  );
+  const matchingShortcut = shortcuts.find((s) => daysAgo(s.daysAgo) === value);
   // Start on "Pick a date" when the value isn't one of the shortcuts.
   const [isPicking, setIsPicking] = useState(!matchingShortcut);
 
@@ -56,7 +50,7 @@ export function WhenField({
     const shortcut = shortcuts.find((s) => s.label === choice);
     if (!shortcut) return;
     setIsPicking(false);
-    onChange(dateDaysAgo(shortcut.daysAgo));
+    onChange(daysAgo(shortcut.daysAgo));
   };
 
   return (

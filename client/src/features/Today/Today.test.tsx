@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Today } from "@/features/Today/Today";
 import { adviceFixture } from "@/test/fixtures";
+import { today } from "@/utils/utils";
 
 const data = vi.hoisted(() => ({
   user: null as User | null,
@@ -17,12 +18,13 @@ const data = vi.hoisted(() => ({
 }));
 vi.mock("@/queries/useUser", () => ({ useUser: () => ({ data: data.user }) }));
 vi.mock("@/queries/useAdvice", () => ({ useAdvice: () => data.advice }));
-vi.mock("@/queries/useTodayCheckIn", () => ({
-  useTodayCheckIn: () => ({ checkedInToday: data.checkedInToday }),
+vi.mock("@/queries/useCheckIns", () => ({
+  useCheckIns: () => ({
+    todayCheckIn: data.checkedInToday ? { id: "c1" } : undefined,
+  }),
 }));
-vi.mock("@/queries/useInjuries", () => ({
-  useInjuries: () => ({ data: data.injuries }),
-}));
+const useInjuries = vi.hoisted(() => vi.fn());
+vi.mock("@/queries/useInjuries", () => ({ useInjuries }));
 vi.mock("@/queries/useIllnesses", () => ({
   useIllnesses: () => ({ data: [] }),
 }));
@@ -52,6 +54,7 @@ beforeEach(() => {
   data.advice = { data: adviceFixture, isPending: false, error: null };
   data.checkedInToday = true;
   data.injuries = [];
+  useInjuries.mockImplementation(() => ({ data: data.injuries }));
 });
 
 describe("Today", () => {
@@ -115,7 +118,8 @@ describe("Today", () => {
     expect(screen.queryByText("Morning check-in")).not.toBeInTheDocument();
   });
 
-  it("shows a banner for each injury still going, but not ones that are over", () => {
+  it("asks for today's injuries and shows a banner for each one", () => {
+    // The server returns only injuries still going today, so the page doesn't filter them.
     data.injuries = [
       {
         id: "i1",
@@ -125,18 +129,13 @@ describe("Today", () => {
         severity: 3,
         ...stamps,
       },
-      {
-        id: "i2",
-        startDate: "2026-01-01",
-        endDate: "2026-01-10",
-        bodyArea: "ankle",
-        severity: 2,
-        ...stamps,
-      },
     ];
     render(<Today />);
 
+    expect(useInjuries).toHaveBeenCalledWith({
+      startDate: today(),
+      endDate: today(),
+    });
     expect(screen.getByText("Injury banner: knee")).toBeInTheDocument();
-    expect(screen.queryByText("Injury banner: ankle")).not.toBeInTheDocument();
   });
 });

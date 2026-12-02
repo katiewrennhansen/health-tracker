@@ -19,8 +19,8 @@ const data = vi.hoisted(() => ({
   injuries: [] as Injury[],
   navigate: vi.fn(),
 }));
-vi.mock("@/queries/useTodayCheckIn", () => ({
-  useTodayCheckIn: () => ({ todayCheckIn: data.checkIn }),
+vi.mock("@/queries/useCheckIns", () => ({
+  useCheckIns: () => ({ todayCheckIn: data.checkIn }),
 }));
 vi.mock("@/queries/useActivities", () => ({
   useActivities: () => ({ data: data.activities }),

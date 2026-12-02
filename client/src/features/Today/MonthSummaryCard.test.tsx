@@ -1,4 +1,4 @@
-import type { Activity, Alcohol } from "@health-tracker/shared";
+import type { Activity, Alcohol, Injury } from "@health-tracker/shared";
 import { render, screen } from "@testing-library/react";
 import { format } from "date-fns";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,6 +8,7 @@ import { firstDayOfMonth, lastDayOfMonth, today } from "@/utils/utils";
 const data = vi.hoisted(() => ({
   activities: [] as Activity[],
   alcohol: [] as Alcohol[],
+  injuries: [] as Injury[],
 }));
 const useActivities = vi.hoisted(() => vi.fn());
 vi.mock("@/queries/useActivities", () => ({ useActivities }));
@@ -17,7 +18,9 @@ vi.mock("@/queries/useAlcohol", () => ({
 vi.mock("@/queries/useIllnesses", () => ({
   useIllnesses: () => ({ data: [] }),
 }));
-vi.mock("@/queries/useInjuries", () => ({ useInjuries: () => ({ data: [] }) }));
+vi.mock("@/queries/useInjuries", () => ({
+  useInjuries: () => ({ data: data.injuries }),
+}));
 vi.mock("@/queries/useTravel", () => ({ useTravel: () => ({ data: [] }) }));
 
 const stamps = {
@@ -33,6 +36,7 @@ beforeEach(() => {
   useActivities.mockImplementation(() => ({ data: data.activities }));
   data.activities = [];
   data.alcohol = [];
+  data.injuries = [];
 });
 
 describe("MonthSummaryCard", () => {
@@ -74,12 +78,12 @@ describe("MonthSummaryCard", () => {
     expect(statValue("Days ill")).toBe("0");
   });
 
-  it("asks for this month's activities", () => {
+  it("asks for this month's activities so far", () => {
     render(<MonthSummaryCard />);
 
     expect(useActivities).toHaveBeenCalledWith({
       startDate: firstDayOfMonth(),
-      endDate: lastDayOfMonth(),
+      endDate: today(),
     });
   });
 
@@ -107,5 +111,21 @@ describe("MonthSummaryCard", () => {
 
     expect(statValue("Workouts")).toBe("2");
     expect(statValue("Time training")).toBe("2 h 0 m");
+  });
+
+  it("counts days injured, not injuries", () => {
+    // Two injuries, both going since the 1st: every day so far counts once.
+    const ongoing = (id: string): Injury => ({
+      id,
+      startDate: firstDayOfMonth(),
+      endDate: null,
+      bodyArea: "knee",
+      severity: 3,
+      ...stamps,
+    });
+    data.injuries = [ongoing("i1"), ongoing("i2")];
+    render(<MonthSummaryCard />);
+
+    expect(statValue("Days injured")).toBe(String(new Date().getDate()));
   });
 });
