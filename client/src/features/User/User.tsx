@@ -1,6 +1,7 @@
 import { Spinner } from "@heroui/react";
 import { UserForm } from "@/features/User/UserForm";
 import { useUser } from "@/queries/useUser";
+import { PageHeader } from "@/components/PageHeader";
 import { Card } from "@/ui";
 
 /** Account page: the user's name, age, height and weight, which they can add or change. */
@@ -9,12 +10,10 @@ export function User() {
 
   return (
     <section className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-semibold">Account</h1>
-        <p className="text-muted">
-          Your details. Age, height and weight are optional.
-        </p>
-      </header>
+      <PageHeader
+        title="Account"
+        description="Your details. Age, height and weight are optional."
+      />
 
       {isPending && <Spinner />}
       {error && <p className="text-danger">Unable to load your details.</p>}

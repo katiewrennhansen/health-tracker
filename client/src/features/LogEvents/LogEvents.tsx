@@ -1,4 +1,3 @@
-import { format } from "date-fns";
 import { useState } from "react";
 import { AlcoholForm } from "@/features/LogEvents/AlcoholForm";
 import { EventTypePicker } from "@/features/LogEvents/EventTypePicker";
@@ -7,6 +6,7 @@ import { IllnessForm } from "@/features/LogEvents/IllnessForm";
 import { InjuryForm } from "@/features/LogEvents/InjuryForm";
 import { TravelForm } from "@/features/LogEvents/TravelForm";
 import { ActivityForm } from "@/features/LogEvents/ActivityForm";
+import { PageHeader } from "@/components/PageHeader";
 import { Card } from "@/ui";
 
 /**
@@ -19,12 +19,7 @@ export function LogEvents() {
 
   return (
     <section className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
-        <p className="text-sm text-muted">
-          {format(new Date(), "EEEE, MMMM d")}
-        </p>
-        <h1 className="text-3xl font-semibold">Log Events</h1>
-      </header>
+      <PageHeader displayDate title="Log Events" />
 
       <div className="flex flex-col gap-6 md:flex-row md:items-start">
         <nav aria-label="What to log" className="md:w-52 md:shrink-0">

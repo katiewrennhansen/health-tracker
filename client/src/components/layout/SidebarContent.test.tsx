@@ -55,7 +55,7 @@ describe("SidebarContent", () => {
   it("hides the labels when collapsed but keeps the links named", () => {
     renderAt("/", { isExpanded: false });
 
-    expect(screen.queryByText("Workout tracker")).not.toBeInTheDocument();
+    expect(screen.queryByText("Kinevo")).not.toBeInTheDocument();
     expect(navLinks().map((link) => link.textContent)).toEqual([
       "",
       "",

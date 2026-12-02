@@ -1,7 +1,6 @@
 import { isOngoingOn } from "@health-tracker/shared";
-import { Chip, Spinner } from "@heroui/react";
+import { Spinner } from "@heroui/react";
 import { useState } from "react";
-import { format } from "date-fns";
 import { useUser } from "@/queries/useUser";
 import { CheckInModal } from "@/components/CheckInModal";
 import { CheckInBanner } from "@/features/Today/CheckInBanner";
@@ -17,6 +16,7 @@ import { useIllnesses } from "@/queries/useIllnesses";
 import { useInjuries } from "@/queries/useInjuries";
 import { useTodayCheckIn } from "@/queries/useTodayCheckIn";
 import { today } from "@/utils/utils";
+import { PageHeader } from "@/components/PageHeader";
 
 export function Today() {
   const [checkInModalOpen, setCheckInModalOpen] = useState(false);
@@ -31,8 +31,7 @@ export function Today() {
 
   return (
     <section className="flex flex-col gap-4">
-      <Chip>{format(new Date(), "EEEE, MMMM do")}</Chip>
-      <h1 className="text-3xl font-semibold">Hi {user?.name}!</h1>
+      <PageHeader displayDate title={user?.name ? `Hi ${user.name}!` : "Hi!"} />
       {!checkedInToday && (
         <CheckInBanner onStartCheckIn={() => setCheckInModalOpen(true)} />
       )}
