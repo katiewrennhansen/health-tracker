@@ -1,4 +1,4 @@
-# Health Tracker
+# Kinevo
 
 A training tracker that tells you how hard to train today, and why.
 

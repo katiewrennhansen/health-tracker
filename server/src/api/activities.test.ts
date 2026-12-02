@@ -1,0 +1,167 @@
+import { randomUUID } from "node:crypto";
+import {
+  type ActivityInput,
+  activityListSchema,
+  activitySchema,
+} from "@health-tracker/shared";
+import { describe, expect, it, vi } from "vitest";
+import { asUser } from "../test/api.ts";
+import { newUserId } from "../test/new-user-id.ts";
+
+vi.mock("@clerk/express", () => import("../test/clerk-mock.ts"));
+
+const run: ActivityInput = {
+  date: "2026-03-10",
+  type: "run",
+  durationMinutes: 45,
+  effort: 6,
+};
+
+/** Creates an activity through the API and returns it. */
+const create = async (userId: string, input: ActivityInput = run) => {
+  const res = await asUser(userId).post("/api/activities").send(input);
+  return activitySchema.parse(res.body);
+};
+
+describe("GET /api/activities", () => {
+  it("returns only the signed-in user's activities, newest first", async () => {
+    const userId = newUserId();
+    await create(userId, { ...run, date: "2026-03-01" });
+    await create(userId, { ...run, date: "2026-03-05" });
+    await create(newUserId(), { ...run, date: "2026-03-03" });
+
+    const res = await asUser(userId).get("/api/activities");
+
+    expect(res.status).toBe(200);
+    expect(activityListSchema.parse(res.body).map((a) => a.date)).toEqual([
+      "2026-03-05",
+      "2026-03-01",
+    ]);
+  });
+});
+
+describe("POST /api/activities", () => {
+  it("saves the activity and returns 201 without the user ID", async () => {
+    const res = await asUser(newUserId()).post("/api/activities").send(run);
+
+    expect(res.status).toBe(201);
+    expect(activitySchema.parse(res.body)).toMatchObject(run);
+    expect(res.body).not.toHaveProperty("userId");
+  });
+
+  it("returns 400 with field issues for an invalid body", async () => {
+    const res = await asUser(newUserId())
+      .post("/api/activities")
+      .send({ ...run, effort: 11 });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toMatchObject({
+      error: "Invalid activity",
+      issues: [expect.objectContaining({ path: ["effort"] })],
+    });
+  });
+
+  it("rejects a user ID sent in the body", async () => {
+    const userId = newUserId();
+    const other = newUserId();
+
+    const res = await asUser(userId)
+      .post("/api/activities")
+      .send({ ...run, userId: other });
+
+    // The schema is strict, so the extra field is rejected rather than used.
+    expect(res.status).toBe(400);
+    const otherList = await asUser(other).get("/api/activities");
+    expect(otherList.body).toEqual([]);
+  });
+});
+
+describe("PATCH /api/activities/:id", () => {
+  it("updates only the fields sent", async () => {
+    const userId = newUserId();
+    const created = await create(userId);
+
+    const res = await asUser(userId)
+      .patch(`/api/activities/${created.id}`)
+      .send({ effort: 9 });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ ...created, effort: 9 });
+  });
+
+  it("returns 400 for an empty patch", async () => {
+    const userId = newUserId();
+    const created = await create(userId);
+
+    const res = await asUser(userId)
+      .patch(`/api/activities/${created.id}`)
+      .send({});
+
+    expect(res.status).toBe(400);
+  });
+
+  it("returns 400 for an ID that isn't a UUID", async () => {
+    const res = await asUser(newUserId())
+      .patch("/api/activities/not-a-uuid")
+      .send({ effort: 2 });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toMatchObject({ error: "Invalid ID" });
+  });
+
+  it("returns 404 for another user's activity and leaves it unchanged", async () => {
+    const owner = newUserId();
+    const created = await create(owner);
+
+    const res = await asUser(newUserId())
+      .patch(`/api/activities/${created.id}`)
+      .send({ effort: 1 });
+
+    expect(res.status).toBe(404);
+    expect((await asUser(owner).get("/api/activities")).body).toEqual([
+      created,
+    ]);
+  });
+
+  it("returns 404 for an unknown ID", async () => {
+    const res = await asUser(newUserId())
+      .patch(`/api/activities/${randomUUID()}`)
+      .send({ effort: 2 });
+
+    expect(res.status).toBe(404);
+  });
+});
+
+describe("DELETE /api/activities/:id", () => {
+  it("deletes the activity, then returns 404 for it", async () => {
+    const userId = newUserId();
+    const created = await create(userId);
+
+    const first = await asUser(userId).delete(`/api/activities/${created.id}`);
+    const second = await asUser(userId).delete(`/api/activities/${created.id}`);
+
+    expect(first.status).toBe(204);
+    expect(second.status).toBe(404);
+    expect((await asUser(userId).get("/api/activities")).body).toEqual([]);
+  });
+
+  it("returns 404 for another user's activity and keeps it", async () => {
+    const owner = newUserId();
+    const created = await create(owner);
+
+    const res = await asUser(newUserId()).delete(
+      `/api/activities/${created.id}`,
+    );
+
+    expect(res.status).toBe(404);
+    expect((await asUser(owner).get("/api/activities")).body).toEqual([
+      created,
+    ]);
+  });
+
+  it("returns 400 for an ID that isn't a UUID", async () => {
+    const res = await asUser(newUserId()).delete("/api/activities/123");
+
+    expect(res.status).toBe(400);
+  });
+});
