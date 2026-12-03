@@ -6,7 +6,6 @@ import {
   GlobeAltIcon,
   MoonIcon,
   PlusCircleIcon,
-  SignalIcon,
 } from "@heroicons/react/24/outline";
 import { Chip } from "@heroui/react";
 import type { ComponentType, SVGProps } from "react";
@@ -20,7 +19,6 @@ const factorIcons: Record<FactorKey, ComponentType<SVGProps<SVGSVGElement>>> = {
   illness: FaceFrownIcon,
   injury: PlusCircleIcon,
   soreness: FireIcon,
-  stress: SignalIcon,
   travel: GlobeAltIcon,
 };
 

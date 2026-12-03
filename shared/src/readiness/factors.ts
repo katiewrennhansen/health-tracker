@@ -1,6 +1,7 @@
 /**
  * The factors behind today's readiness (training load, sleep, alcohol, illness, injury, soreness,
- * stress, travel), each compared with the user's usual. Pure functions of the logged data and
+ * travel), each compared with the user's usual. Stress is logged in the check-in but deliberately
+ * doesn't affect readiness. Pure functions of the logged data and
  * "today". The hard rule lives here: fever or chest symptoms always mean rest.
  */
 import { differenceInCalendarDays, format, parseISO, subDays } from "date-fns";
@@ -37,10 +38,7 @@ export type ReadinessInputs = {
 };
 
 /** The parts of a check-in the factors read. */
-type CheckInInput = Pick<
-  CheckIn,
-  "date" | "sleepMinutes" | "soreness" | "stress"
->;
+type CheckInInput = Pick<CheckIn, "date" | "sleepMinutes" | "soreness">;
 
 // Thresholds. Each is a training nudge based on sport-science guidance, not a medical cut-off; the
 // notes say how strong the evidence is, so it's clear which are safe to tune.
@@ -53,7 +51,7 @@ type CheckInInput = Pick<
 const enoughSleepMinutes = 8 * 60;
 
 /**
- * A soreness or stress rating this many points above the user's usual limits readiness. Wellness
+ * A soreness rating this many points above the user's usual limits readiness. Wellness
  * monitoring (e.g. the Hooper Index) flags changes from each athlete's own baseline rather than a
  * fixed score; 1 point on a 1–5 scale is a simple stand-in for a z-score of about 1.
  */
@@ -187,21 +185,20 @@ const sleepFactor = (
 };
 
 /**
- * Soreness or stress: today's 1–5 rating compared with the user's usual. With enough earlier
- * check-ins it's flagged when clearly above their own baseline; before that, a high score is used.
+ * Soreness: today's 1–5 rating compared with the user's usual. With enough earlier check-ins it's
+ * flagged when clearly above their own baseline; before that, a high score is used.
  */
-const ratingFactor = (
-  key: "soreness" | "stress",
+const sorenessFactor = (
   checkIns: ReadinessInputs["checkIns"],
   todayIso: string,
 ): Factor => {
   const { todayCheckIn, earlier } = checkInsAround(checkIns, todayIso);
-  const base = { key, label: capitalize(key) };
+  const base = { key: "soreness", label: "Soreness" } as const;
   if (!todayCheckIn) {
     return { ...base, detail: "No check-in yet today", effect: "none" };
   }
-  const rating = todayCheckIn[key];
-  const usual = average(earlier.map((c) => c[key]));
+  const rating = todayCheckIn.soreness;
+  const usual = average(earlier.map((c) => c.soreness));
   const detail =
     usual === null
       ? `${rating} of 5`
@@ -215,10 +212,7 @@ const ratingFactor = (
         ...base,
         detail,
         effect: "limits",
-        reason:
-          key === "soreness"
-            ? "your muscles are sorer than usual"
-            : "your stress is higher than usual",
+        reason: "your muscles are sorer than usual",
       }
     : { ...base, detail, effect: "none" };
 };
@@ -385,8 +379,7 @@ export const readinessFactors = (
     alcoholFactor(inputs.alcohol, today),
     illnessFactor(inputs.illnesses, todayIso),
     injuryFactor(inputs.injuries, today, todayIso),
-    ratingFactor("soreness", inputs.checkIns, todayIso),
-    ratingFactor("stress", inputs.checkIns, todayIso),
+    sorenessFactor(inputs.checkIns, todayIso),
     travelFactor(inputs.travel, today, todayIso),
   ];
 };
