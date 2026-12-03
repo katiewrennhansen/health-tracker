@@ -172,6 +172,36 @@ describe("GET /api/injuries with a date range", () => {
     const res = await asUser(newUserId()).get(`/api/injuries?${query}`);
 
     expect(res.status).toBe(400);
-    expect(res.body).toMatchObject({ error: "Invalid date range" });
+    expect(res.body).toMatchObject({ error: "Invalid query" });
+  });
+});
+
+describe("GET /api/injuries pages", () => {
+  it("returns `limit` entries after skipping `offset`, newest first", async () => {
+    const userId = newUserId();
+    for (const day of ["01", "02", "03"]) {
+      await create(userId, { ...knee, startDate: `2026-03-${day}` });
+    }
+
+    const first = await asUser(userId).get("/api/injuries?limit=2");
+    const rest = await asUser(userId).get("/api/injuries?limit=2&offset=2");
+
+    expect(injuryListSchema.parse(first.body).map((e) => e.startDate)).toEqual([
+      "2026-03-03",
+      "2026-03-02",
+    ]);
+    expect(injuryListSchema.parse(rest.body).map((e) => e.startDate)).toEqual([
+      "2026-03-01",
+    ]);
+  });
+
+  it.each([
+    ["a limit over 200", "limit=201"],
+    ["a negative offset", "offset=-1"],
+  ])("returns 400 for %s", async (_case, query) => {
+    const res = await asUser(newUserId()).get(`/api/injuries?${query}`);
+
+    expect(res.status).toBe(400);
+    expect(res.body).toMatchObject({ error: "Invalid query" });
   });
 });

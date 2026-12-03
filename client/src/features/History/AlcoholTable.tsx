@@ -2,7 +2,7 @@ import type { Alcohol } from "@health-tracker/shared";
 import { PencilIcon, TrashIcon } from "@heroicons/react/24/solid";
 import { Button, Spinner, toast } from "@heroui/react";
 import { useState } from "react";
-import { useAlcohol } from "@/queries/useAlcohol";
+import { usePaginatedAlcohol } from "@/queries/usePaginatedAlcohol";
 import { AlcoholModal } from "@/components/AlcoholModal";
 import { useAlcoholMutations } from "@/queries/useAlcoholMutations";
 import { Card, type TableColumn, Table } from "@/ui";
@@ -21,7 +21,12 @@ const columns: readonly TableColumn[] = [
 
 /** The user's alcohol entries, newest first: how many drinks on which day, with edit and delete buttons. */
 export function AlcoholTable({ dates }: AlcoholTableProps) {
-  const { data: entries = [], isPending, error } = useAlcohol(dates);
+  const {
+    items: entries,
+    isPending,
+    error,
+    loadMore,
+  } = usePaginatedAlcohol(dates);
   // The row being edited, if any; its modal shows while this is set.
   const [editing, setEditing] = useState<Alcohol>();
   const { deleteAlcohol } = useAlcoholMutations();
@@ -52,6 +57,7 @@ export function AlcoholTable({ dates }: AlcoholTableProps) {
           columns={columns}
           emptyMessage="No drinks logged."
           contentClassName="min-w-[400px]"
+          loadMore={loadMore}
         >
           {entries.map((entry) => (
             <Table.Row key={entry.id} id={entry.id}>

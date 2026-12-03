@@ -2,7 +2,7 @@ import type { Travel } from "@health-tracker/shared";
 import { PencilIcon, TrashIcon } from "@heroicons/react/24/solid";
 import { Button, Chip, Spinner, toast } from "@heroui/react";
 import { useState } from "react";
-import { useTravel } from "@/queries/useTravel";
+import { usePaginatedTravel } from "@/queries/usePaginatedTravel";
 import { TravelModal } from "@/components/TravelModal";
 import { useTravelMutations } from "@/queries/useTravelMutations";
 import { Card, type TableColumn, Table } from "@/ui";
@@ -30,7 +30,12 @@ const columns: readonly TableColumn[] = [
 
 /** The user's trips, newest first: where, when, and the altitude and time zone change. */
 export function TripsTable({ dates }: TripsTableProps) {
-  const { data: trips = [], isPending, error } = useTravel(dates);
+  const {
+    items: trips,
+    isPending,
+    error,
+    loadMore,
+  } = usePaginatedTravel(dates);
   // The row being edited, if any; its modal shows while this is set.
   const [editing, setEditing] = useState<Travel>();
   const { deleteTravel } = useTravelMutations();
@@ -61,6 +66,7 @@ export function TripsTable({ dates }: TripsTableProps) {
           columns={columns}
           emptyMessage="No trips logged."
           contentClassName="min-w-[760px]"
+          loadMore={loadMore}
         >
           {trips.map((trip) => (
             <Table.Row key={trip.id} id={trip.id}>

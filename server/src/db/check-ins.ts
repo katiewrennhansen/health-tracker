@@ -1,10 +1,11 @@
 import { dailyCheckins } from "./schema.ts";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "./client.ts";
-import type {
-  CheckInInput,
-  CheckInPatch,
-  DateRangeQuery,
+import {
+  type CheckInInput,
+  type CheckInPatch,
+  type ListQuery,
+  maxPageSize,
 } from "@health-tracker/shared";
 import { onDateInRange } from "./date-range.ts";
 
@@ -23,18 +24,26 @@ const generateCheckInSelect = (a: typeof dailyCheckins) => ({
   updatedAt: a.updatedAt,
 });
 
-/** A user's check-ins, newest first, optionally only those in `range`. */
-export const getAllCheckIns = (userId: string, range: DateRangeQuery = {}) => {
-  return db
-    .select(generateCheckInSelect(dailyCheckins))
-    .from(dailyCheckins)
-    .where(
-      and(
-        eq(dailyCheckins.userId, userId),
-        ...onDateInRange(dailyCheckins.date, range),
-      ),
-    )
-    .orderBy(desc(dailyCheckins.date));
+/** A user's check-ins, newest first, optionally only those in `range`. One page: `limit` after skipping `offset` (default: the first 200). */
+export const getAllCheckIns = (
+  userId: string,
+  { limit = maxPageSize, offset = 0, ...range }: Partial<ListQuery> = {},
+) => {
+  return (
+    db
+      .select(generateCheckInSelect(dailyCheckins))
+      .from(dailyCheckins)
+      .where(
+        and(
+          eq(dailyCheckins.userId, userId),
+          ...onDateInRange(dailyCheckins.date, range),
+        ),
+      )
+      // `id` last, so entries that tie on the other columns keep one order and pages never overlap.
+      .orderBy(desc(dailyCheckins.date), desc(dailyCheckins.id))
+      .limit(limit)
+      .offset(offset)
+  );
 };
 
 export const createCheckIn = async (

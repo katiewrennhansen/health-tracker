@@ -1,6 +1,6 @@
 import {
   type ActivityInput,
-  type ActivityListQuery,
+  type ListQuery,
   type ActivityPatch,
   maxPageSize,
 } from "@health-tracker/shared";
@@ -28,11 +28,7 @@ const notDeleted = isNull(activities.deletedAt);
  */
 export const getActivities = (
   userId: string,
-  {
-    limit = maxPageSize,
-    offset = 0,
-    ...range
-  }: Partial<ActivityListQuery> = {},
+  { limit = maxPageSize, offset = 0, ...range }: Partial<ListQuery> = {},
 ) => {
   return (
     db

@@ -32,12 +32,40 @@ vi.mock("@/components/TravelModal", () => ({
   ),
 }));
 // The table loads its own list; a stand-in query hook returns what each test sets.
-const useTravel = vi.hoisted(() => vi.fn());
-vi.mock("@/queries/useTravel", () => ({ useTravel }));
+const usePaginatedTravel = vi.hoisted(() => vi.fn());
+vi.mock("@/queries/usePaginatedTravel", () => ({ usePaginatedTravel }));
+
+type ListState = {
+  data: Travel[] | undefined;
+  isPending: boolean;
+  error: Error | null;
+  hasNextPage?: boolean;
+};
+
+/** Sets what the stand-in hook returns, from a plain query state. */
+const mockList = ({
+  data,
+  isPending,
+  error,
+  hasNextPage = false,
+}: ListState) => {
+  const loadMore = {
+    watchEnd: vi.fn(),
+    hasNextPage,
+    isFetchingNextPage: false,
+  };
+  usePaginatedTravel.mockReturnValue({
+    items: data ?? [],
+    isPending,
+    error,
+    loadMore,
+  });
+  return loadMore;
+};
 
 /** Renders the table with `data` as its loaded list. */
 const renderTable = (data: Travel[]) => {
-  useTravel.mockReturnValue({ data, isPending: false, error: null });
+  mockList({ data, isPending: false, error: null });
   return render(<TripsTable dates={{}} />);
 };
 
@@ -140,15 +168,15 @@ describe("TripsTable", () => {
   });
 
   it("asks for the entries in the given date range", () => {
-    useTravel.mockReturnValue({ data: [], isPending: false, error: null });
+    mockList({ data: [], isPending: false, error: null });
     const dates = { startDate: "2026-11-01", endDate: "2026-11-30" };
     render(<TripsTable dates={dates} />);
 
-    expect(useTravel).toHaveBeenCalledWith(dates);
+    expect(usePaginatedTravel).toHaveBeenCalledWith(dates);
   });
 
   it("shows a spinner while the entries load", () => {
-    useTravel.mockReturnValue({
+    mockList({
       data: undefined,
       isPending: true,
       error: null,
@@ -160,7 +188,7 @@ describe("TripsTable", () => {
   });
 
   it("says when the entries fail to load", () => {
-    useTravel.mockReturnValue({
+    mockList({
       data: undefined,
       isPending: false,
       error: new Error("500"),
@@ -168,5 +196,18 @@ describe("TripsTable", () => {
     render(<TripsTable dates={{}} />);
 
     expect(screen.getByText("Unable to load your trips.")).toBeInTheDocument();
+  });
+
+  it("gives the Table the hook's loadMore, so scrolling to the end loads more", () => {
+    const loadMore = mockList({
+      data: [denver],
+      isPending: false,
+      error: null,
+      hasNextPage: true,
+    });
+    render(<TripsTable dates={{}} />);
+
+    // The Table puts the hook's callback ref on its end-of-rows marker (tested with the Table).
+    expect(loadMore.watchEnd).toHaveBeenCalledWith(expect.any(HTMLDivElement));
   });
 });

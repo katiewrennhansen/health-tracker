@@ -47,3 +47,14 @@ export const pageFields = {
   limit: z.coerce.number().int().min(1).max(maxPageSize).default(maxPageSize),
   offset: z.coerce.number().int().min(0).default(0),
 };
+
+/**
+ * Query string for a list endpoint (activities, alcohol, check-ins, illnesses, injuries, travel):
+ * an optional date range and a page, e.g. `?startDate=2026-03-01&limit=20&offset=20`. Without
+ * `limit` and `offset` it's the first 200.
+ */
+export const listQuerySchema = z
+  .strictObject({ ...dateRangeFields, ...pageFields })
+  .refine(endsOnOrAfterStart, endDateMessage);
+
+export type ListQuery = z.infer<typeof listQuerySchema>;

@@ -9,8 +9,8 @@ import { signedInUserId } from "../middleware/auth.ts";
 import {
   activityIdSchema,
   activityInputSchema,
-  activityListQuerySchema,
   activityPatchSchema,
+  listQuerySchema,
 } from "@health-tracker/shared";
 
 const activitiesRouter = Router();
@@ -20,7 +20,7 @@ const activitiesRouter = Router();
 // defaults to the first 200.
 activitiesRouter.get("/", async (req, res) => {
   const userId = signedInUserId(req);
-  const query = activityListQuerySchema.safeParse(req.query);
+  const query = listQuerySchema.safeParse(req.query);
   if (!query.success) {
     res
       .status(400)

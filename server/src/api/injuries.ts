@@ -11,23 +11,24 @@ import {
   injuryIdSchema,
   injuryInputSchema,
   injuryPatchSchema,
-  dateRangeQuerySchema,
+  listQuerySchema,
 } from "@health-tracker/shared";
 
 export const injuriesRouter = Router();
 
-// GET /api/injuries?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD: the signed-in user's injuries, most
-// recent first. With dates, only injuries that overlap the range (including ongoing ones).
+// GET /api/injuries?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD&limit=20&offset=0: one page of the
+// signed-in user's injuries, most recent first. All optional. With dates, only injuries that
+// overlap the range (including ongoing ones). The page defaults to the first 200.
 injuriesRouter.get("/", async (req, res) => {
   const userId = signedInUserId(req);
-  const range = dateRangeQuerySchema.safeParse(req.query);
-  if (!range.success) {
+  const query = listQuerySchema.safeParse(req.query);
+  if (!query.success) {
     res
       .status(400)
-      .json({ error: "Invalid date range", issues: range.error.issues });
+      .json({ error: "Invalid query", issues: query.error.issues });
     return;
   }
-  const injuries = await getAllInjuries(userId, range.data);
+  const injuries = await getAllInjuries(userId, query.data);
   res.json(injuries);
 });
 

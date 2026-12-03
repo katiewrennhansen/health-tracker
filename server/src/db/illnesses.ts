@@ -1,10 +1,11 @@
 import { illnesses } from "./schema.ts";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "./client.ts";
-import type {
-  DateRangeQuery,
-  IllnessInput,
-  IllnessPatch,
+import {
+  type IllnessInput,
+  type IllnessPatch,
+  type ListQuery,
+  maxPageSize,
 } from "@health-tracker/shared";
 import { overlapsRange } from "./date-range.ts";
 
@@ -20,21 +21,33 @@ const generateIllnessSelect = (i: typeof illnesses) => ({
 
 const notDeleted = isNull(illnesses.deletedAt);
 
-/** A user's entries (not deleted), newest first, optionally only those overlapping `range`. */
-export const getIllnesses = (userId: string, range: DateRangeQuery = {}) => {
-  return db
-    .select(generateIllnessSelect(illnesses))
-    .from(illnesses)
-    .where(
-      and(
-        eq(illnesses.userId, userId),
-        notDeleted,
-        ...overlapsRange(illnesses.startDate, illnesses.endDate, range, {
-          endDayCounts: false,
-        }),
-      ),
-    )
-    .orderBy(desc(illnesses.startDate));
+/** A user's entries (not deleted), newest first, optionally only those overlapping `range`. One page: `limit` after skipping `offset` (default: the first 200). */
+export const getIllnesses = (
+  userId: string,
+  { limit = maxPageSize, offset = 0, ...range }: Partial<ListQuery> = {},
+) => {
+  return (
+    db
+      .select(generateIllnessSelect(illnesses))
+      .from(illnesses)
+      .where(
+        and(
+          eq(illnesses.userId, userId),
+          notDeleted,
+          ...overlapsRange(illnesses.startDate, illnesses.endDate, range, {
+            endDayCounts: false,
+          }),
+        ),
+      )
+      // `id` last, so entries that tie on the other columns keep one order and pages never overlap.
+      .orderBy(
+        desc(illnesses.startDate),
+        desc(illnesses.createdAt),
+        desc(illnesses.id),
+      )
+      .limit(limit)
+      .offset(offset)
+  );
 };
 
 export const createIllness = async (

@@ -61,7 +61,7 @@ const mockList = ({
     isFetchingNextPage: false,
   };
   usePaginatedActivities.mockReturnValue({
-    activities: data ?? [],
+    items: data ?? [],
     isPending,
     error,
     loadMore,

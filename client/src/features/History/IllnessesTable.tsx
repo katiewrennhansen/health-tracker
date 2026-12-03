@@ -2,7 +2,7 @@ import type { Illness, IllnessSymptom } from "@health-tracker/shared";
 import { PencilIcon, TrashIcon } from "@heroicons/react/24/solid";
 import { Button, Chip, Spinner, toast } from "@heroui/react";
 import { useState } from "react";
-import { useIllnesses } from "@/queries/useIllnesses";
+import { usePaginatedIllnesses } from "@/queries/usePaginatedIllnesses";
 import { IllnessModal } from "@/components/IllnessModal";
 import { useIllnessesMutations } from "@/queries/useIllnessesMutations";
 import { Card, type TableColumn, Table } from "@/ui";
@@ -36,7 +36,12 @@ const columns: readonly TableColumn[] = [
  * with edit and delete buttons per row.
  */
 export function IllnessesTable({ dates }: IllnessesTableProps) {
-  const { data: illnesses = [], isPending, error } = useIllnesses(dates);
+  const {
+    items: illnesses,
+    isPending,
+    error,
+    loadMore,
+  } = usePaginatedIllnesses(dates);
   // The row being edited, if any; its modal shows while this is set.
   const [editing, setEditing] = useState<Illness>();
   const { deleteIllness } = useIllnessesMutations();
@@ -67,6 +72,7 @@ export function IllnessesTable({ dates }: IllnessesTableProps) {
           columns={columns}
           emptyMessage="No illnesses logged."
           contentClassName="min-w-[720px]"
+          loadMore={loadMore}
         >
           {illnesses.map((illness) => (
             <Table.Row key={illness.id} id={illness.id}>

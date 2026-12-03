@@ -26,8 +26,12 @@ const columns: readonly TableColumn[] = [
  * first page and loads more as the table is scrolled to the bottom.
  */
 export function ActivitiesTable({ dates }: ActivitiesTableProps) {
-  const { activities, isPending, error, loadMore } =
-    usePaginatedActivities(dates);
+  const {
+    items: activities,
+    isPending,
+    error,
+    loadMore,
+  } = usePaginatedActivities(dates);
   // The row being edited, if any; its modal shows while this is set.
   const [editing, setEditing] = useState<Activity>();
   const { deleteActivity } = useActivitiesMutation();
