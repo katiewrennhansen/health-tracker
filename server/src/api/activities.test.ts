@@ -5,6 +5,7 @@ import {
   activitySchema,
 } from "@health-tracker/shared";
 import { describe, expect, it, vi } from "vitest";
+import { createActivity } from "../db/activities.ts";
 import { asUser } from "../test/api.ts";
 import { newUserId } from "../test/new-user-id.ts";
 
@@ -110,7 +111,71 @@ describe("GET /api/activities with a date range", () => {
 
     expect(res.status).toBe(400);
     expect(res.body).toMatchObject({
-      error: "Invalid date range",
+      error: "Invalid query",
+      issues: [expect.objectContaining({ path })],
+    });
+  });
+});
+
+describe("GET /api/activities pages", () => {
+  /** Saves one activity on each of `days` March days (Mar 1, 2, ...), straight to the database. */
+  const createDays = async (userId: string, days: number) => {
+    for (let day = 1; day <= days; day++) {
+      await createActivity(userId, {
+        ...run,
+        date: `2026-03-${String(day).padStart(2, "0")}`,
+      });
+    }
+  };
+  const datesOf = (body: unknown) =>
+    activityListSchema.parse(body).map((a) => a.date);
+
+  it("returns `limit` activities after skipping `offset`, newest first", async () => {
+    const userId = newUserId();
+    await createDays(userId, 5);
+
+    const first = await asUser(userId).get("/api/activities?limit=2");
+    const second = await asUser(userId).get("/api/activities?limit=2&offset=2");
+    const last = await asUser(userId).get("/api/activities?limit=2&offset=4");
+
+    expect(datesOf(first.body)).toEqual(["2026-03-05", "2026-03-04"]);
+    expect(datesOf(second.body)).toEqual(["2026-03-03", "2026-03-02"]);
+    expect(datesOf(last.body)).toEqual(["2026-03-01"]);
+  });
+
+  it("pages within a date range", async () => {
+    const userId = newUserId();
+    await createDays(userId, 5);
+
+    const res = await asUser(userId).get(
+      "/api/activities?startDate=2026-03-02&endDate=2026-03-04&limit=2&offset=1",
+    );
+
+    expect(datesOf(res.body)).toEqual(["2026-03-03", "2026-03-02"]);
+  });
+
+  it("returns at most 200 when no limit is sent", async () => {
+    const userId = newUserId();
+    await Promise.all(
+      Array.from({ length: 201 }, () => createActivity(userId, run)),
+    );
+
+    const res = await asUser(userId).get("/api/activities");
+
+    expect(activityListSchema.parse(res.body)).toHaveLength(200);
+  });
+
+  it.each([
+    ["a limit of 0", "limit=0", ["limit"]],
+    ["a limit over 200", "limit=201", ["limit"]],
+    ["a limit that isn't a number", "limit=abc", ["limit"]],
+    ["a negative offset", "offset=-1", ["offset"]],
+  ])("returns 400 for %s", async (_case, query, path) => {
+    const res = await asUser(newUserId()).get(`/api/activities?${query}`);
+
+    expect(res.status).toBe(400);
+    expect(res.body).toMatchObject({
+      error: "Invalid query",
       issues: [expect.objectContaining({ path })],
     });
   });

@@ -1,4 +1,4 @@
-import { Table as HeroTable } from "@heroui/react";
+import { Table as HeroTable, Spinner } from "@heroui/react";
 import clsx from "clsx";
 import type { ReactNode } from "react";
 
@@ -9,11 +9,27 @@ export type TableColumn = {
   isRowHeader?: boolean;
 };
 
+/** What a table needs to load more rows as it's scrolled, e.g. from `usePaginatedActivities`. */
+export type TableLoadMore = {
+  /**
+   * A callback ref the Table puts on a marker under the rows; it watches the marker and loads the
+   * next page when it scrolls into view. (Not called `ref`, which the React lint takes for a useRef.)
+   */
+  watchEnd: (element: HTMLElement | null) => void;
+  hasNextPage: boolean;
+  isFetchingNextPage: boolean;
+};
+
 type TableProps = {
   "aria-label": string;
   columns: readonly TableColumn[];
   children: ReactNode;
   emptyMessage: string;
+  /**
+   * For an infinitely scrolling table: while there are more pages, a marker under the rows loads
+   * the next one when scrolled into view, with a small spinner while it loads.
+   */
+  loadMore?: TableLoadMore;
   contentClassName?: string;
   className?: string;
 };
@@ -30,9 +46,14 @@ export function Table({
   columns,
   children,
   emptyMessage,
+  loadMore,
   contentClassName,
   className,
 }: TableProps) {
+  // Separate values, so only `watchEnd` is treated as a ref by React's lint rules.
+  const { watchEnd, hasNextPage, isFetchingNextPage }: Partial<TableLoadMore> =
+    loadMore ?? {};
+
   return (
     <HeroTable
       variant="secondary"
@@ -63,6 +84,12 @@ export function Table({
             {children}
           </HeroTable.Body>
         </HeroTable.Content>
+        {/* Inside the scrolling area, so it comes into view at the end of the rows. */}
+        {hasNextPage && (
+          <div ref={watchEnd} className="flex justify-center py-3">
+            {isFetchingNextPage && <Spinner size="sm" />}
+          </div>
+        )}
       </HeroTable.ScrollContainer>
     </HeroTable>
   );

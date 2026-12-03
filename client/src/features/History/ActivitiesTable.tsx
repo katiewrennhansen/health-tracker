@@ -2,7 +2,7 @@ import type { Activity } from "@health-tracker/shared";
 import { PencilIcon, TrashIcon } from "@heroicons/react/24/solid";
 import { Button, Spinner, toast } from "@heroui/react";
 import { useState } from "react";
-import { useActivities } from "@/queries/useActivities";
+import { usePaginatedActivities } from "@/queries/usePaginatedActivities";
 import { ActivityModal } from "@/components/ActivityModal";
 import { Card, type TableColumn, Table } from "@/ui";
 import { useActivitiesMutation } from "@/queries/useActivitiesMutations";
@@ -21,9 +21,13 @@ const columns: readonly TableColumn[] = [
   { label: "Actions", align: "end" },
 ];
 
-/** The user's activities in a card, one row each, with edit and delete buttons per row. */
+/**
+ * The user's activities in a card, one row each, with edit and delete buttons per row. Shows the
+ * first page and loads more as the table is scrolled to the bottom.
+ */
 export function ActivitiesTable({ dates }: ActivitiesTableProps) {
-  const { data: activities = [], isPending, error } = useActivities(dates);
+  const { activities, isPending, error, loadMore } =
+    usePaginatedActivities(dates);
   // The row being edited, if any; its modal shows while this is set.
   const [editing, setEditing] = useState<Activity>();
   const { deleteActivity } = useActivitiesMutation();
@@ -54,6 +58,7 @@ export function ActivitiesTable({ dates }: ActivitiesTableProps) {
           columns={columns}
           emptyMessage="No activities yet."
           contentClassName="min-w-[600px]"
+          loadMore={loadMore}
         >
           {activities.map((activity) => (
             <Table.Row key={activity.id} id={activity.id}>

@@ -42,6 +42,34 @@ describe("createActivity", () => {
 });
 
 describe("getActivities", () => {
+  it("returns one page: `limit` activities after skipping `offset`", async () => {
+    const userId = newUserId();
+    for (const date of ["2026-03-01", "2026-03-02", "2026-03-03"]) {
+      await createActivity(userId, { ...run, date });
+    }
+
+    const page = await getActivities(userId, { limit: 1, offset: 1 });
+
+    expect(page.map((r) => r.date)).toEqual(["2026-03-02"]);
+  });
+
+  it("keeps one order for activities on the same date and time, so pages don't overlap", async () => {
+    const userId = newUserId();
+    // Created together, so several can share a `createdAt`; `id` breaks the tie.
+    await Promise.all(
+      Array.from({ length: 6 }, () => createActivity(userId, run)),
+    );
+
+    const pages = [
+      await getActivities(userId, { limit: 2, offset: 0 }),
+      await getActivities(userId, { limit: 2, offset: 2 }),
+      await getActivities(userId, { limit: 2, offset: 4 }),
+    ];
+    const ids = pages.flat().map((r) => r.id);
+
+    expect(new Set(ids).size).toBe(6);
+  });
+
   it("returns only the user's activities, newest date first", async () => {
     const userId = newUserId();
     await createActivity(userId, { ...run, date: "2026-03-01" });

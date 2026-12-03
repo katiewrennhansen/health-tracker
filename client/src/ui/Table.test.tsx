@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import { Table, type TableColumn } from "./Table";
+import { describe, expect, it, vi } from "vitest";
+import { Table, type TableColumn, type TableLoadMore } from "./Table";
 
 const columns: readonly TableColumn[] = [
   { label: "Day", isRowHeader: true },
@@ -59,5 +59,56 @@ describe("Table", () => {
       "overflow-y-auto",
       "[&_thead]:sticky",
     );
+  });
+
+  describe("with loadMore", () => {
+    const renderLoading = (loadMore: Partial<TableLoadMore>) => {
+      const watchEnd = vi.fn();
+      render(
+        <Table
+          aria-label="Workouts"
+          columns={[{ label: "Date", isRowHeader: true }]}
+          emptyMessage="Nothing yet."
+          loadMore={{
+            watchEnd,
+            hasNextPage: false,
+            isFetchingNextPage: false,
+            ...loadMore,
+          }}
+        >
+          <Table.Row id="r1">
+            <Table.Cell>Nov 20</Table.Cell>
+          </Table.Row>
+        </Table>,
+      );
+      return watchEnd;
+    };
+
+    it("puts the marker under the rows, inside the scrolling area, while there are more pages", () => {
+      const watchEnd = renderLoading({ hasNextPage: true });
+
+      const marker = watchEnd.mock.lastCall?.[0] as HTMLElement;
+      expect(marker.closest(".overflow-y-auto")).toContainElement(
+        screen.getByRole("grid"),
+      );
+      expect(
+        screen.getByRole("grid").compareDocumentPosition(marker) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it("shows a small spinner while the next page loads", () => {
+      renderLoading({ hasNextPage: true, isFetchingNextPage: true });
+
+      expect(
+        screen.getByRole("status", { name: "Loading" }),
+      ).toBeInTheDocument();
+    });
+
+    it("has no marker once everything is loaded", () => {
+      const watchEnd = renderLoading({ hasNextPage: false });
+
+      expect(watchEnd).not.toHaveBeenCalled();
+    });
   });
 });
