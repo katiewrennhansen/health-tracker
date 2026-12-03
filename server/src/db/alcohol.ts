@@ -1,10 +1,11 @@
 import { alcohol } from "./schema.ts";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "./client.ts";
-import type {
-  AlcoholInput,
-  AlcoholPatch,
-  DateRangeQuery,
+import {
+  type AlcoholInput,
+  type AlcoholPatch,
+  type ListQuery,
+  maxPageSize,
 } from "@health-tracker/shared";
 import { onDateInRange } from "./date-range.ts";
 
@@ -18,19 +19,27 @@ const generateAlcoholSelect = (a: typeof alcohol) => ({
 
 const notDeleted = isNull(alcohol.deletedAt);
 
-/** A user's alcohol entries (not deleted), newest first, optionally only those in `range`. */
-export const getAlcohol = (userId: string, range: DateRangeQuery = {}) => {
-  return db
-    .select(generateAlcoholSelect(alcohol))
-    .from(alcohol)
-    .where(
-      and(
-        eq(alcohol.userId, userId),
-        notDeleted,
-        ...onDateInRange(alcohol.date, range),
-      ),
-    )
-    .orderBy(desc(alcohol.date), desc(alcohol.createdAt));
+/** A user's alcohol entries (not deleted), newest first, optionally only those in `range`. One page: `limit` after skipping `offset` (default: the first 200). */
+export const getAlcohol = (
+  userId: string,
+  { limit = maxPageSize, offset = 0, ...range }: Partial<ListQuery> = {},
+) => {
+  return (
+    db
+      .select(generateAlcoholSelect(alcohol))
+      .from(alcohol)
+      .where(
+        and(
+          eq(alcohol.userId, userId),
+          notDeleted,
+          ...onDateInRange(alcohol.date, range),
+        ),
+      )
+      // `id` last, so entries that tie on the other columns keep one order and pages never overlap.
+      .orderBy(desc(alcohol.date), desc(alcohol.createdAt), desc(alcohol.id))
+      .limit(limit)
+      .offset(offset)
+  );
 };
 
 export const createAlcohol = async (

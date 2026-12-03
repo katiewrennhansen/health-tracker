@@ -38,12 +38,40 @@ vi.mock("@/components/InjuryModal", () => ({
   ),
 }));
 // The table loads its own list; a stand-in query hook returns what each test sets.
-const useInjuries = vi.hoisted(() => vi.fn());
-vi.mock("@/queries/useInjuries", () => ({ useInjuries }));
+const usePaginatedInjuries = vi.hoisted(() => vi.fn());
+vi.mock("@/queries/usePaginatedInjuries", () => ({ usePaginatedInjuries }));
+
+type ListState = {
+  data: Injury[] | undefined;
+  isPending: boolean;
+  error: Error | null;
+  hasNextPage?: boolean;
+};
+
+/** Sets what the stand-in hook returns, from a plain query state. */
+const mockList = ({
+  data,
+  isPending,
+  error,
+  hasNextPage = false,
+}: ListState) => {
+  const loadMore = {
+    watchEnd: vi.fn(),
+    hasNextPage,
+    isFetchingNextPage: false,
+  };
+  usePaginatedInjuries.mockReturnValue({
+    items: data ?? [],
+    isPending,
+    error,
+    loadMore,
+  });
+  return loadMore;
+};
 
 /** Renders the table with `data` as its loaded list. */
 const renderTable = (data: Injury[]) => {
-  useInjuries.mockReturnValue({ data, isPending: false, error: null });
+  mockList({ data, isPending: false, error: null });
   return render(<InjuriesTable dates={{}} />);
 };
 
@@ -117,15 +145,15 @@ describe("InjuriesTable", () => {
   });
 
   it("asks for the entries in the given date range", () => {
-    useInjuries.mockReturnValue({ data: [], isPending: false, error: null });
+    mockList({ data: [], isPending: false, error: null });
     const dates = { startDate: "2026-11-01", endDate: "2026-11-30" };
     render(<InjuriesTable dates={dates} />);
 
-    expect(useInjuries).toHaveBeenCalledWith(dates);
+    expect(usePaginatedInjuries).toHaveBeenCalledWith(dates);
   });
 
   it("shows a spinner while the entries load", () => {
-    useInjuries.mockReturnValue({
+    mockList({
       data: undefined,
       isPending: true,
       error: null,
@@ -137,7 +165,7 @@ describe("InjuriesTable", () => {
   });
 
   it("says when the entries fail to load", () => {
-    useInjuries.mockReturnValue({
+    mockList({
       data: undefined,
       isPending: false,
       error: new Error("500"),
@@ -147,5 +175,18 @@ describe("InjuriesTable", () => {
     expect(
       screen.getByText("Unable to load your injuries."),
     ).toBeInTheDocument();
+  });
+
+  it("gives the Table the hook's loadMore, so scrolling to the end loads more", () => {
+    const loadMore = mockList({
+      data: [knee],
+      isPending: false,
+      error: null,
+      hasNextPage: true,
+    });
+    render(<InjuriesTable dates={{}} />);
+
+    // The Table puts the hook's callback ref on its end-of-rows marker (tested with the Table).
+    expect(loadMore.watchEnd).toHaveBeenCalledWith(expect.any(HTMLDivElement));
   });
 });

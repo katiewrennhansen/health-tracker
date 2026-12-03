@@ -10,23 +10,24 @@ import {
   alcoholIdSchema,
   alcoholInputSchema,
   alcoholPatchSchema,
-  dateRangeQuerySchema,
+  listQuerySchema,
 } from "@health-tracker/shared";
 
 const alcoholRouter = Router();
 
-// GET /api/alcohol?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD: the signed-in user's alcohol entries,
-// newest first. Both dates are optional and inclusive.
+// GET /api/alcohol?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD&limit=20&offset=0: one page of the
+// signed-in user's alcohol entries, newest first. All optional. Both dates are optional and
+// inclusive. The page defaults to the first 200.
 alcoholRouter.get("/", async (req, res) => {
   const userId = signedInUserId(req);
-  const range = dateRangeQuerySchema.safeParse(req.query);
-  if (!range.success) {
+  const query = listQuerySchema.safeParse(req.query);
+  if (!query.success) {
     res
       .status(400)
-      .json({ error: "Invalid date range", issues: range.error.issues });
+      .json({ error: "Invalid query", issues: query.error.issues });
     return;
   }
-  const entries = await getAlcohol(userId, range.data);
+  const entries = await getAlcohol(userId, query.data);
   res.json(entries);
 });
 

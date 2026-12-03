@@ -1,7 +1,8 @@
-import type {
-  ActivityInput,
-  ActivityPatch,
-  DateRangeQuery,
+import {
+  type ActivityInput,
+  type ListQuery,
+  type ActivityPatch,
+  maxPageSize,
 } from "@health-tracker/shared";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "./client.ts";
@@ -21,21 +22,34 @@ const generateActivitySelect = (a: typeof activities) => ({
 const notDeleted = isNull(activities.deletedAt);
 
 /**
- * A user's activities (not deleted), newest first. `startDate` and `endDate` are inclusive and
- * each optional; leave both out for every activity.
+ * One page of a user's activities (not deleted), newest first. `startDate` and `endDate` are
+ * inclusive and each optional; leave both out for every date. The page is `limit` activities after
+ * skipping `offset` (default: the first 200).
  */
-export const getActivities = (userId: string, range: DateRangeQuery = {}) => {
-  return db
-    .select(generateActivitySelect(activities))
-    .from(activities)
-    .where(
-      and(
-        eq(activities.userId, userId),
-        notDeleted,
-        ...onDateInRange(activities.date, range),
-      ),
-    )
-    .orderBy(desc(activities.date), desc(activities.createdAt));
+export const getActivities = (
+  userId: string,
+  { limit = maxPageSize, offset = 0, ...range }: Partial<ListQuery> = {},
+) => {
+  return (
+    db
+      .select(generateActivitySelect(activities))
+      .from(activities)
+      .where(
+        and(
+          eq(activities.userId, userId),
+          notDeleted,
+          ...onDateInRange(activities.date, range),
+        ),
+      )
+      // `id` last, so activities created at the same moment keep one order and pages never overlap.
+      .orderBy(
+        desc(activities.date),
+        desc(activities.createdAt),
+        desc(activities.id),
+      )
+      .limit(limit)
+      .offset(offset)
+  );
 };
 
 export const createActivity = async (userId: string, input: ActivityInput) => {

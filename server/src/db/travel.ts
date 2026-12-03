@@ -1,10 +1,11 @@
 import { travel } from "./schema.ts";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "./client.ts";
-import type {
-  DateRangeQuery,
-  TravelInput,
-  TravelPatch,
+import {
+  type ListQuery,
+  type TravelInput,
+  type TravelPatch,
+  maxPageSize,
 } from "@health-tracker/shared";
 import { overlapsRange } from "./date-range.ts";
 
@@ -22,21 +23,29 @@ const generateTravelSelect = (t: typeof travel) => ({
 
 const notDeleted = isNull(travel.deletedAt);
 
-/** A user's entries (not deleted), newest first, optionally only those overlapping `range`. */
-export const getTravel = (userId: string, range: DateRangeQuery = {}) => {
-  return db
-    .select(generateTravelSelect(travel))
-    .from(travel)
-    .where(
-      and(
-        eq(travel.userId, userId),
-        notDeleted,
-        ...overlapsRange(travel.startDate, travel.endDate, range, {
-          endDayCounts: true,
-        }),
-      ),
-    )
-    .orderBy(desc(travel.startDate));
+/** A user's entries (not deleted), newest first, optionally only those overlapping `range`. One page: `limit` after skipping `offset` (default: the first 200). */
+export const getTravel = (
+  userId: string,
+  { limit = maxPageSize, offset = 0, ...range }: Partial<ListQuery> = {},
+) => {
+  return (
+    db
+      .select(generateTravelSelect(travel))
+      .from(travel)
+      .where(
+        and(
+          eq(travel.userId, userId),
+          notDeleted,
+          ...overlapsRange(travel.startDate, travel.endDate, range, {
+            endDayCounts: true,
+          }),
+        ),
+      )
+      // `id` last, so entries that tie on the other columns keep one order and pages never overlap.
+      .orderBy(desc(travel.startDate), desc(travel.createdAt), desc(travel.id))
+      .limit(limit)
+      .offset(offset)
+  );
 };
 
 export const createTravel = async (userId: string, travelData: TravelInput) => {

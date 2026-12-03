@@ -4,18 +4,25 @@ import { useState } from "react";
 import { CheckInSuccessBanner } from "@/components/CheckInSucessBanner";
 import { CheckInForm } from "@/features/CheckIns/CheckInForm";
 import { PastWeekTable } from "@/features/CheckIns/PastWeekTable";
-import { useCheckIns } from "@/queries/useCheckIns";
+import { usePaginatedCheckIns } from "@/queries/usePaginatedCheckIns";
 import { CheckInModal } from "@/components/CheckInModal";
 import { PageHeader } from "@/components/PageHeader";
 import { Card } from "@/ui";
+import { today } from "@/utils/utils";
 
 /**
  * Check-in page: today's form (or, once it's done, a banner to edit it), then the past week, where
  * each check-in can be edited. Editing opens the same form in a modal.
  */
 export function CheckIn() {
-  // The past seven days, today included.
-  const { data: checkIns = [], isPending, error, todayCheckIn } = useCheckIns();
+  const {
+    items: checkIns,
+    isPending,
+    error,
+    loadMore,
+  } = usePaginatedCheckIns();
+  // Newest first, so today's check-in (if there is one) is always on the first page.
+  const todayCheckIn = checkIns.find((checkIn) => checkIn.date === today());
   const [editing, setEditing] = useState<CheckInEntry>();
 
   return (
@@ -40,7 +47,11 @@ export function CheckIn() {
         {isPending && <Spinner />}
         {error && <p className="text-danger">Unable to load check-ins.</p>}
         {!isPending && !error && (
-          <PastWeekTable checkIns={checkIns} onEdit={setEditing} />
+          <PastWeekTable
+            checkIns={checkIns}
+            onEdit={setEditing}
+            loadMore={loadMore}
+          />
         )}
       </div>
 

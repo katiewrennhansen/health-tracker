@@ -1,13 +1,21 @@
 import type { CheckIn } from "@health-tracker/shared";
 import { PencilIcon } from "@heroicons/react/24/solid";
 import { Button } from "@heroui/react";
-import { Card, type TableColumn, Table, RatingChip } from "@/ui";
+import {
+  Card,
+  RatingChip,
+  Table,
+  type TableColumn,
+  type TableLoadMore,
+} from "@/ui";
 import { formatDate, hours } from "@/utils/utils";
 
 type PastWeekTableProps = {
   /** The past week's check-ins, newest first (as the API returns them). */
   checkIns: CheckIn[];
   onEdit: (checkIn: CheckIn) => void;
+  /** Loads more check-ins as the table is scrolled, from `usePaginatedCheckIns`. */
+  loadMore?: TableLoadMore;
 };
 
 const columns: readonly TableColumn[] = [
@@ -20,8 +28,15 @@ const columns: readonly TableColumn[] = [
   { label: "Actions", align: "end" },
 ];
 
-/** The past week's check-ins with an edit button each, plus their average sleep. */
-export function PastWeekTable({ checkIns, onEdit }: PastWeekTableProps) {
+/**
+ * The check-ins loaded so far with an edit button each, plus their average sleep. With `loadMore`,
+ * more load as the table is scrolled.
+ */
+export function PastWeekTable({
+  checkIns,
+  onEdit,
+  loadMore,
+}: PastWeekTableProps) {
   const usualSleepMinutes = checkIns.length
     ? checkIns.reduce((total, c) => total + c.sleepMinutes, 0) / checkIns.length
     : null;
@@ -36,6 +51,7 @@ export function PastWeekTable({ checkIns, onEdit }: PastWeekTableProps) {
         aria-label="Past week of check-ins"
         columns={columns}
         emptyMessage="No check-ins yet."
+        loadMore={loadMore}
       >
         {checkIns.map((checkIn) => (
           <Table.Row key={checkIn.id} id={checkIn.id}>

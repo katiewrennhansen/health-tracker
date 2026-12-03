@@ -12,8 +12,14 @@ const data = vi.hoisted(() => ({
     error: null as Error | null,
   },
 }));
-const useCheckIns = vi.hoisted(() => vi.fn());
-vi.mock("@/queries/useCheckIns", () => ({ useCheckIns }));
+// The page loads check-ins a page at a time; a stand-in hook returns what each test sets.
+const usePaginatedCheckIns = vi.hoisted(() => vi.fn());
+vi.mock("@/queries/usePaginatedCheckIns", () => ({ usePaginatedCheckIns }));
+const loadMore = vi.hoisted(() => ({
+  watchEnd: vi.fn(),
+  hasNextPage: false,
+  isFetchingNextPage: false,
+}));
 // The form and modal save through their own hooks and have their own tests; stand-ins here.
 vi.mock("@/features/CheckIns/CheckInForm", () => ({
   CheckInForm: () => <form aria-label="Check-in form" />,
@@ -48,9 +54,12 @@ const yesterday: CheckInEntry = {
 
 beforeEach(() => {
   data.checkIns = { data: [yesterday], isPending: false, error: null };
-  useCheckIns.mockImplementation(() => ({
-    ...data.checkIns,
-    todayCheckIn: data.checkIns.data.find((c) => c.date === today()),
+  loadMore.hasNextPage = false;
+  usePaginatedCheckIns.mockImplementation(() => ({
+    items: data.checkIns.data,
+    isPending: data.checkIns.isPending,
+    error: data.checkIns.error,
+    loadMore,
   }));
 });
 
@@ -118,9 +127,17 @@ describe("CheckIn", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("asks for every check-in, with no date range", () => {
+  it("asks for every check-in, a page at a time, with no date range", () => {
     render(<CheckIn />);
 
-    expect(useCheckIns).toHaveBeenCalledWith();
+    expect(usePaginatedCheckIns).toHaveBeenCalledWith();
+  });
+
+  it("gives the table the hook's loadMore, so scrolling to the end loads more", () => {
+    loadMore.hasNextPage = true;
+    render(<CheckIn />);
+
+    // The Table puts the hook's callback ref on its end-of-rows marker (tested with the Table).
+    expect(loadMore.watchEnd).toHaveBeenCalledWith(expect.any(HTMLDivElement));
   });
 });

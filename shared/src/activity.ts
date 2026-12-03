@@ -43,9 +43,8 @@ export const activitySchema = activityInputSchema.extend({
   createdAt: z.iso.datetime({ offset: true }),
 });
 
-/** GET /api/activities response. */
+/** GET /api/activities response: one page of activities, newest first. */
 export const activityListSchema = z.array(activitySchema);
-
 export type ActivityType = z.infer<typeof activityTypeSchema>;
 export type ActivityInput = z.infer<typeof activityInputSchema>;
 export type ActivityPatch = z.infer<typeof activityPatchSchema>;

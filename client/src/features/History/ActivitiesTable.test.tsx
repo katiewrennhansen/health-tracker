@@ -37,13 +37,41 @@ vi.mock("@/components/ActivityModal", () => ({
     </div>
   ),
 }));
-// The table loads its own list; a stand-in query hook returns what each test sets.
-const useActivities = vi.hoisted(() => vi.fn());
-vi.mock("@/queries/useActivities", () => ({ useActivities }));
+// The table loads its own pages; a stand-in hook returns what each test sets.
+const usePaginatedActivities = vi.hoisted(() => vi.fn());
+vi.mock("@/queries/usePaginatedActivities", () => ({ usePaginatedActivities }));
+
+type ListState = {
+  data: Activity[] | undefined;
+  isPending: boolean;
+  error: Error | null;
+  hasNextPage?: boolean;
+};
+
+/** Sets what the stand-in hook returns, from a plain query state. */
+const mockList = ({
+  data,
+  isPending,
+  error,
+  hasNextPage = false,
+}: ListState) => {
+  const loadMore = {
+    watchEnd: vi.fn(),
+    hasNextPage,
+    isFetchingNextPage: false,
+  };
+  usePaginatedActivities.mockReturnValue({
+    items: data ?? [],
+    isPending,
+    error,
+    loadMore,
+  });
+  return loadMore;
+};
 
 /** Renders the table with `data` as its loaded list. */
 const renderTable = (data: Activity[]) => {
-  useActivities.mockReturnValue({ data, isPending: false, error: null });
+  mockList({ data, isPending: false, error: null });
   return render(<ActivitiesTable dates={{}} />);
 };
 
@@ -118,15 +146,15 @@ describe("ActivitiesTable", () => {
   });
 
   it("asks for the entries in the given date range", () => {
-    useActivities.mockReturnValue({ data: [], isPending: false, error: null });
+    mockList({ data: [], isPending: false, error: null });
     const dates = { startDate: "2026-11-01", endDate: "2026-11-30" };
     render(<ActivitiesTable dates={dates} />);
 
-    expect(useActivities).toHaveBeenCalledWith(dates);
+    expect(usePaginatedActivities).toHaveBeenCalledWith(dates);
   });
 
   it("shows a spinner while the entries load", () => {
-    useActivities.mockReturnValue({
+    mockList({
       data: undefined,
       isPending: true,
       error: null,
@@ -138,7 +166,7 @@ describe("ActivitiesTable", () => {
   });
 
   it("says when the entries fail to load", () => {
-    useActivities.mockReturnValue({
+    mockList({
       data: undefined,
       isPending: false,
       error: new Error("500"),
@@ -148,5 +176,18 @@ describe("ActivitiesTable", () => {
     expect(
       screen.getByText("Unable to load your activities."),
     ).toBeInTheDocument();
+  });
+
+  it("gives the Table the hook's loadMore, so scrolling to the end loads more", () => {
+    const loadMore = mockList({
+      data: [ride],
+      isPending: false,
+      error: null,
+      hasNextPage: true,
+    });
+    render(<ActivitiesTable dates={{}} />);
+
+    // The Table puts the hook's callback ref on its end-of-rows marker (tested with the Table).
+    expect(loadMore.watchEnd).toHaveBeenCalledWith(expect.any(HTMLDivElement));
   });
 });
