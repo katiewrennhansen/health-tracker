@@ -29,7 +29,7 @@ describe("ReadinessCard", () => {
     );
     expect(
       screen.getByText(
-        "Do this morning's check-in to include sleep, soreness and stress.",
+        "Do this morning's check-in to include sleep and soreness.",
       ),
     ).toBeInTheDocument();
   });

@@ -21,7 +21,7 @@ export function ReadinessCard({ assessment }: ReadinessCardProps) {
             <p className="text-xs text-muted">
               {hasCheckedInToday
                 ? "Includes this morning's check-in."
-                : "Do this morning's check-in to include sleep, soreness and stress."}
+                : "Do this morning's check-in to include sleep and soreness."}
             </p>
           </div>
         </div>

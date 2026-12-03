@@ -73,7 +73,6 @@ const getRecentCheckIns = (userId: string, date: string) => {
       date: dailyCheckins.date,
       sleepMinutes: dailyCheckins.sleepMinutes,
       soreness: dailyCheckins.soreness,
-      stress: dailyCheckins.stress,
     })
     .from(dailyCheckins)
     .where(and(eq(dailyCheckins.userId, userId), lte(dailyCheckins.date, date)))

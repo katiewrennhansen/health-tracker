@@ -99,7 +99,6 @@ describe("getReadinessInputs", () => {
         date: today,
         sleepMinutes: 420,
         soreness: 2,
-        stress: 4,
       });
     });
   });

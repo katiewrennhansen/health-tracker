@@ -12,7 +12,6 @@ export const factorKeySchema = z.enum([
   "illness",
   "injury",
   "soreness",
-  "stress",
   "travel",
 ]);
 
