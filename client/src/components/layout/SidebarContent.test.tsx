@@ -27,12 +27,12 @@ const navLinks = () =>
 
 describe("SidebarContent", () => {
   it("links to every page (the Account page is reached from the account menu)", () => {
-    renderAt("/");
+    renderAt("/dashboard");
 
     expect(
       navLinks().map((link) => [link.textContent, link.getAttribute("href")]),
     ).toEqual([
-      ["Today", "/"],
+      ["Today", "/dashboard"],
       ["Check-in", "/check-in"],
       ["Log", "/log"],
       ["History", "/history"],
@@ -52,7 +52,7 @@ describe("SidebarContent", () => {
   });
 
   it("hides the labels when collapsed but keeps the links named", () => {
-    renderAt("/", { isExpanded: false });
+    renderAt("/dashboard", { isExpanded: false });
 
     expect(screen.queryByText("Kinevo")).not.toBeInTheDocument();
     expect(navLinks().map((link) => link.textContent)).toEqual([
@@ -66,7 +66,7 @@ describe("SidebarContent", () => {
 
   it("collapses or expands from the toggle button", async () => {
     const onToggle = vi.fn();
-    const { unmount } = renderAt("/", { onToggle });
+    const { unmount } = renderAt("/dashboard", { onToggle });
 
     const collapse = screen.getByRole("button", { name: "Collapse sidebar" });
     expect(collapse).toHaveAttribute("aria-expanded", "true");
@@ -74,7 +74,7 @@ describe("SidebarContent", () => {
     expect(onToggle).toHaveBeenCalledOnce();
     unmount();
 
-    renderAt("/", { isExpanded: false });
+    renderAt("/dashboard", { isExpanded: false });
     expect(
       screen.getByRole("button", { name: "Expand sidebar" }),
     ).toHaveAttribute("aria-expanded", "false");
