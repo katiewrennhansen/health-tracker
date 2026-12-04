@@ -16,4 +16,13 @@ describe("AuthNavbar", () => {
 
     expect(screen.getByText("Kinevo")).toBeInTheDocument();
   });
+
+  it("links the logo to the landing page", () => {
+    renderAt("/sign-in");
+
+    expect(screen.getByRole("link", { name: "Kinevo" })).toHaveAttribute(
+      "href",
+      "/",
+    );
+  });
 });

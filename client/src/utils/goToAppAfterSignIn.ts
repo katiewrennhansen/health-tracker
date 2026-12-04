@@ -3,7 +3,7 @@ import type { NavigateFunction } from "react-router";
 import { toast } from "@/ui";
 
 /**
- * The `navigate` callback for Clerk's `finalize()` once someone has signed in or up: goes to Today.
+ * The `navigate` callback for Clerk's `finalize()` once someone has signed in or up: goes to the dashboard (Today).
  * Follows Clerk's custom-flow guide: the URL is passed through `decorateUrl` (which keeps Safari's
  * cookies fresh, and may turn it into a full URL to load), and a session with a pending task (e.g.
  * an organization to pick) isn't sent on, since this app has no pages for those tasks.
@@ -17,7 +17,7 @@ export const goToAppAfterSignIn =
       );
       return;
     }
-    const url = decorateUrl("/");
+    const url = decorateUrl("/dashboard");
     if (url.startsWith("http")) {
       window.location.href = url;
       return;

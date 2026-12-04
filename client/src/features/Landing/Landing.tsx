@@ -5,7 +5,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { useNavigate } from "react-router";
 import { LandingFeature } from "@/features/Landing/LandingFeature";
-import { LandingNav } from "@/features/Landing/LandingNav";
+import { LandingNav } from "@/components/layout/LandingNav";
 import { LandingPreview } from "@/features/Landing/LandingPreview";
 import { Button } from "@/ui";
 

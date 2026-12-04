@@ -140,7 +140,7 @@ describe("SignUp", () => {
     expect(signUp.sso).toHaveBeenCalledWith({
       strategy: "oauth_google",
       redirectCallbackUrl: "/sso-callback",
-      redirectUrl: "/",
+      redirectUrl: "/dashboard",
     });
   });
 });
