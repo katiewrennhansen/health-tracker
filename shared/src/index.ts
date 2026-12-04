@@ -10,3 +10,4 @@ export * from "./advice.ts";
 export * from "./readiness/trainingLoad.ts";
 export * from "./readiness/factors.ts";
 export * from "./readiness/readiness.ts";
+export * from "./auth.ts";
