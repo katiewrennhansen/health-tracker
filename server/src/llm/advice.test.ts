@@ -121,22 +121,28 @@ describe("writeAdvice", () => {
     create.mockResolvedValueOnce(reply(JSON.stringify(validText)));
 
     await expect(writeAdvice(advice)).resolves.toEqual({
-      ...advice,
-      ...validText,
+      advice: { ...advice, ...validText },
+      source: "llm",
     });
   });
 
   it("falls back to the rules-only advice when the API call fails", async () => {
     create.mockRejectedValueOnce(new Error("Connection error"));
 
-    await expect(writeAdvice(advice)).resolves.toEqual(advice);
+    await expect(writeAdvice(advice)).resolves.toEqual({
+      advice,
+      source: "rules",
+    });
     expect(console.error).toHaveBeenCalled();
   });
 
   it("falls back to the rules-only advice when the reply is still invalid", async () => {
     create.mockResolvedValue(reply("not json"));
 
-    await expect(writeAdvice(advice)).resolves.toEqual(advice);
+    await expect(writeAdvice(advice)).resolves.toEqual({
+      advice,
+      source: "rules",
+    });
   });
 
   it.each([["fever"], ["cough"]] as const)(
@@ -144,9 +150,10 @@ describe("writeAdvice", () => {
     async (symptom) => {
       const ill = adviceWhenIll([symptom]);
 
-      const result = await writeAdvice(ill);
+      const { advice: result, source } = await writeAdvice(ill);
 
       expect(create).not.toHaveBeenCalled();
+      expect(source).toBe("rules");
       expect(result).toEqual(ill);
       expect(result.readiness).toBe("rest");
       expect(result.suggestedSession).toMatch(/no exercise/i);
@@ -157,7 +164,7 @@ describe("writeAdvice", () => {
     const ill = adviceWhenIll(["sore_throat"]);
     create.mockResolvedValueOnce(reply(JSON.stringify(validText)));
 
-    const result = await writeAdvice(ill);
+    const { advice: result } = await writeAdvice(ill);
 
     expect(result.readiness).not.toBe("rest");
     expect(result.headline).toBe(validText.headline);

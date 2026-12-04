@@ -22,6 +22,22 @@ export const apiRateLimit = rateLimit({
 });
 
 /**
+ * A stricter cap for today's advice, which can call the LLM: 60 per user per 15 minutes. Saved
+ * advice is reused, so the LLM is called only when something logged changes the advice; this
+ * bounds the cost if a client misbehaves.
+ */
+export const adviceRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 60,
+  keyGenerator: (req) => signedInUserId(req),
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    error: "Too many advice requests. Please wait a few minutes and try again.",
+  },
+});
+
+/**
  * A stricter cap for account routes that call Clerk's Backend API (deleting the account): 20 per
  * user per 15 minutes. Nobody needs more than a handful of these in a session.
  */

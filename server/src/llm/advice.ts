@@ -4,9 +4,14 @@ import {
   adviceTextSchema,
   isUnwell,
 } from "@health-tracker/shared";
+import { createHash } from "node:crypto";
 import { zodTextFormat } from "openai/helpers/zod";
 import { config } from "../config.ts";
+import type { adviceSource } from "../db/schema.ts";
 import { openai } from "./client.ts";
+
+/** Who wrote the advice wording: the LLM, or the rules. */
+export type AdviceSource = (typeof adviceSource.enumValues)[number];
 
 /** Calls to make before giving up on invalid output: the first try plus one retry. */
 const maxAttempts = 2;
@@ -50,6 +55,15 @@ const adviceSignals = (advice: Advice) => ({
   },
   hasCheckedInToday: advice.hasCheckedInToday,
 });
+
+/**
+ * A fingerprint of the facts the wording is written from. Saved wording is reused while it matches,
+ * and written again once anything logged changes it.
+ */
+export const signalsHash = (advice: Advice) =>
+  createHash("sha256")
+    .update(JSON.stringify(adviceSignals(advice)))
+    .digest("hex");
 
 /** The model's reply as AdviceText, or null if it was cut off, refused or doesn't fit the schema. */
 const requestAdviceText = async (signals: string) => {
@@ -97,23 +111,28 @@ export const generateAdviceText = async (
  *   nothing it writes can argue against resting.
  * - While an illness is active, the suggested session stays the rules' "no exercise".
  * If the LLM call fails or its reply is still invalid after the retry, the rules-only advice is
- * returned as it is, so advice is always available.
+ * returned as it is, so advice is always available. `source` says which one it is.
  */
-export const writeAdvice = async (advice: Advice): Promise<Advice> => {
-  if (advice.readiness === "rest") return advice;
+export const writeAdvice = async (
+  advice: Advice,
+): Promise<{ advice: Advice; source: AdviceSource }> => {
+  if (advice.readiness === "rest") return { advice, source: "rules" };
 
   try {
     const text = await generateAdviceText(advice);
     return {
-      ...advice,
-      headline: text.headline,
-      summary: text.summary,
-      suggestedSession: isUnwell(advice.factors)
-        ? advice.suggestedSession
-        : text.suggestedSession,
+      advice: {
+        ...advice,
+        headline: text.headline,
+        summary: text.summary,
+        suggestedSession: isUnwell(advice.factors)
+          ? advice.suggestedSession
+          : text.suggestedSession,
+      },
+      source: "llm",
     };
   } catch (err) {
     console.error("LLM advice failed; using the rules-only advice", err);
-    return advice;
+    return { advice, source: "rules" };
   }
 };

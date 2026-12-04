@@ -232,3 +232,35 @@ export const users = pgTable("users", {
     .defaultNow()
     .$onUpdate(() => new Date()),
 });
+
+/** Who wrote a day's advice wording: the LLM, or the rules (on rest days, or when the LLM failed). */
+export const adviceSource = pgEnum("advice_source", ["llm", "rules"]);
+
+/**
+ * The wording of each user's advice for each day, so the LLM is asked once per day for each set of
+ * inputs rather than on every request. Readiness, factors and training load aren't stored: the
+ * rules recompute them on every request. `signalsHash` fingerprints the signals the wording was
+ * written from; when they change (something was logged, edited or deleted), the wording is written
+ * again.
+ */
+export const dailyAdvice = pgTable(
+  "daily_advice",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id").notNull(),
+    date: date("date", { mode: "string" }).notNull(), // stays 'YYYY-MM-DD'
+    signalsHash: text("signals_hash").notNull(),
+    source: adviceSource("source").notNull(),
+    headline: text("headline").notNull(),
+    summary: text("summary").notNull(),
+    suggestedSession: text("suggested_session").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [unique("daily_advice_user_date_unique").on(t.userId, t.date)],
+);

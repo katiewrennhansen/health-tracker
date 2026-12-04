@@ -4,6 +4,7 @@ import { db } from "./client.ts";
 import {
   activities,
   alcohol,
+  dailyAdvice,
   dailyCheckins,
   illnesses,
   injuries,
@@ -54,14 +55,16 @@ export const saveUser = async (userId: string, profile: UserInput) => {
 };
 
 /**
- * Permanently deletes everything stored for the user (their profile and every log, including
- * soft-deleted rows), in one transaction so it's all or nothing. Used when they delete their
- * account, and when Clerk reports the user deleted. Safe to run again: a second run deletes nothing.
+ * Permanently deletes everything stored for the user (their profile, every log including
+ * soft-deleted rows, and their saved advice), in one transaction so it's all or nothing. Used when
+ * they delete their account, and when Clerk reports the user deleted. Safe to run again: a second
+ * run deletes nothing.
  */
 export const deleteAllUserData = (userId: string) =>
   db.transaction(async (tx) => {
     await tx.delete(activities).where(eq(activities.userId, userId));
     await tx.delete(alcohol).where(eq(alcohol.userId, userId));
+    await tx.delete(dailyAdvice).where(eq(dailyAdvice.userId, userId));
     await tx.delete(dailyCheckins).where(eq(dailyCheckins.userId, userId));
     await tx.delete(illnesses).where(eq(illnesses.userId, userId));
     await tx.delete(injuries).where(eq(injuries.userId, userId));
