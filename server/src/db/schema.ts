@@ -213,12 +213,10 @@ export const dailyCheckins = pgTable(
 /**
  * One row per account: `id` is the user's Clerk ID and the primary key, so a second row for the
  * same user is impossible. The API saves with an upsert (insert, or update if the row exists).
+ * Only app data lives here; the name and email live in Clerk and are read from there.
  */
 export const users = pgTable("users", {
   id: text("id").primaryKey(),
-  firstName: text("first_name").notNull(),
-  lastName: text("last_name").notNull(),
-  email: text("email"),
   age: integer("age"),
   // `real` so decimals like 172.5 cm and 68.2 kg can be stored.
   heightCm: real("height_cm"),

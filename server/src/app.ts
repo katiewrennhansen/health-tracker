@@ -9,6 +9,7 @@ import illnessesRouter from "./api/illnesses.ts";
 import injuriesRouter from "./api/injuries.ts";
 import travelRouter from "./api/travel.ts";
 import usersRouter from "./api/users.ts";
+import webhooksRouter from "./api/webhooks.ts";
 import { db } from "./db/client.ts";
 import { requireSignedIn } from "./middleware/auth.ts";
 import { apiRateLimit } from "./middleware/rate-limit.ts";
@@ -17,6 +18,10 @@ import { config } from "./config.ts";
 
 export const createApp = () => {
   const app = express();
+
+  // Clerk's webhooks: public (signature-checked instead of signed in) and read as the raw body, so
+  // they're mounted before the JSON parser and the /api auth middleware below.
+  app.use("/api/webhooks", webhooksRouter);
 
   app.use(express.json());
 

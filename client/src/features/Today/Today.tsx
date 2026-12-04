@@ -1,6 +1,6 @@
+import { useUser as useClerkUser } from "@clerk/react";
 import { Spinner } from "@heroui/react";
 import { useState } from "react";
-import { useUser } from "@/queries/useUser";
 import { CheckInModal } from "@/components/CheckInModal";
 import { CheckInBanner } from "@/features/Today/CheckInBanner";
 import { DaySummaryCard } from "@/features/Today/DaySummaryCard";
@@ -22,7 +22,8 @@ import { useCheckIns } from "@/queries/useCheckIns";
 const dateFilters = { startDate: today(), endDate: today() };
 
 export function Today() {
-  const { data: user } = useUser();
+  // The name lives in Clerk.
+  const { user } = useClerkUser();
   const { data: advice, isPending, error } = useAdvice();
   const { todayCheckIn } = useCheckIns(dateFilters);
   const { data: activeInjuries = [] } = useInjuries(dateFilters);

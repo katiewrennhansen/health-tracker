@@ -10,6 +10,7 @@ export * from "./ScaleField";
 export * from "./Table";
 export * from "./Modal";
 export * from "./WhenField";
+export * from "./form/FormCheckboxField";
 export * from "./form/FormChoiceField";
 export * from "./form/FormDatePickerField";
 export * from "./form/FormMultiSelectField";

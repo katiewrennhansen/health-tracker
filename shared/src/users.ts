@@ -1,22 +1,27 @@
 import { z } from "zod";
+
 /**
- * Body for PUT /api/users: the whole profile. Everything but the name is optional and stays `null`
- * until the user fills it in.
+ * The user's name. It lives in Clerk only (the browser reads and saves it with Clerk's `user`), so
+ * it's not part of the profile we store.
  */
-export const userInputSchema = z.strictObject({
+const nameFields = {
   firstName: z
     .string()
     .trim()
-    .min(1, "Enter your name")
-    .max(100, "Keep your name under 100 characters"),
-  /** The user's last name. */
+    .min(1, "Enter your first name")
+    .max(100, "Keep your first name under 100 characters"),
   lastName: z
     .string()
     .trim()
     .min(1, "Enter your last name")
     .max(100, "Keep your last name under 100 characters"),
-  /** The user's email address. */
-  email: z.string().email("Enter a valid email address").nullable(),
+};
+
+/**
+ * Body for PUT /api/users: the profile we store, all optional and `null` until the user fills it
+ * in. The name and email aren't part of it: they live in Clerk.
+ */
+export const userInputSchema = z.strictObject({
   /** Age in whole years. */
   age: z
     .int({ error: "Age must be a whole number" })
@@ -62,12 +67,52 @@ export const userInputSchema = z.strictObject({
  */
 export const userIdSchema = z.string().min(1);
 
-/** A stored user, as returned by the API. */
+/** A stored profile, as returned by the API. */
 export const userSchema = userInputSchema.extend({
   id: userIdSchema,
   createdAt: z.iso.datetime({ offset: true }),
   updatedAt: z.iso.datetime({ offset: true }),
 });
 
+/** The Account page's "Your details" form: the name (saved to Clerk) plus the profile (saved here). */
+export const accountDetailsSchema = userInputSchema.extend(nameFields);
+
 export type UserInput = z.infer<typeof userInputSchema>;
+export type AccountDetails = z.infer<typeof accountDetailsSchema>;
 export type User = z.infer<typeof userSchema>;
+
+/** The account page's "change email" form: the new address Clerk will send a code to. */
+export const emailChangeSchema = z.strictObject({
+  email: z.email("Enter a valid email address"),
+});
+
+/** The code Clerk emailed to the new address. */
+export const emailCodeSchema = z.strictObject({
+  code: z.string().trim().min(1, "Enter the code from the email"),
+});
+
+/**
+ * The account page's password form. Clerk checks the current password and its own password rules;
+ * this only catches what can be checked before asking it. `currentPassword` is empty for someone
+ * who signed up without a password (e.g. with Google) and is setting one for the first time.
+ */
+export const passwordChangeSchema = z
+  .strictObject({
+    currentPassword: z.string(),
+    newPassword: z.string().min(8, "Use at least 8 characters"),
+    confirmPassword: z.string(),
+    signOutOfOtherSessions: z.boolean(),
+  })
+  .refine((values) => values.newPassword === values.confirmPassword, {
+    message: "The passwords don't match",
+    path: ["confirmPassword"],
+  });
+
+export type EmailChange = z.infer<typeof emailChangeSchema>;
+export type EmailCode = z.infer<typeof emailCodeSchema>;
+export type PasswordChange = z.infer<typeof passwordChangeSchema>;
+
+/** DELETE /api/users response once the account and all its data are gone. */
+export const accountDeletedSchema = z.strictObject({
+  deleted: z.literal(true),
+});

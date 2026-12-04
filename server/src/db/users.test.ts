@@ -1,12 +1,11 @@
 import type { UserInput } from "@health-tracker/shared";
 import { describe, expect, it } from "vitest";
 import { newUserId } from "../test/new-user-id.ts";
-import { getUser, saveUser } from "./users.ts";
+import { createActivity, getActivities } from "./activities.ts";
+import { createAlcohol, getAlcohol } from "./alcohol.ts";
+import { deleteAllUserData, getUser, saveUser } from "./users.ts";
 
 const profile: UserInput = {
-  firstName: "Sam",
-  lastName: "Lee",
-  email: "sam@example.com",
   age: 34,
   heightCm: 172.5,
   weightKg: 68.2,
@@ -46,15 +45,10 @@ describe("saveUser", () => {
     const userId = newUserId();
     const first = await saveUser(userId, profile);
 
-    const second = await saveUser(userId, {
-      ...profile,
-      firstName: "Samantha",
-      age: null,
-    });
+    const second = await saveUser(userId, { ...profile, age: null });
 
     expect(second).toEqual({
       ...first,
-      firstName: "Samantha",
       age: null,
       updatedAt: expect.any(Date) as Date,
     });
@@ -68,20 +62,55 @@ describe("saveUser", () => {
     const userId = newUserId();
 
     await Promise.all([
-      saveUser(userId, { ...profile, firstName: "A" }),
-      saveUser(userId, { ...profile, firstName: "B" }),
+      saveUser(userId, { ...profile, age: 20 }),
+      saveUser(userId, { ...profile, age: 21 }),
     ]);
 
     const saved = await getUser(userId);
-    expect(["A", "B"]).toContain(saved?.firstName);
+    expect([20, 21]).toContain(saved?.age);
   });
 
   it("does not touch other users' profiles", async () => {
     const other = newUserId();
     await saveUser(other, profile);
 
-    await saveUser(newUserId(), { ...profile, firstName: "Someone else" });
+    await saveUser(newUserId(), { ...profile, age: 50 });
 
-    expect(await getUser(other)).toMatchObject({ firstName: "Sam" });
+    expect(await getUser(other)).toMatchObject({ age: 34 });
+  });
+});
+
+describe("deleteAllUserData", () => {
+  it("deletes the user's profile and logs, and only theirs", async () => {
+    const userId = newUserId();
+    const other = newUserId();
+    for (const id of [userId, other]) {
+      await saveUser(id, profile);
+      await createActivity(id, {
+        date: "2026-03-10",
+        type: "run",
+        durationMinutes: 30,
+        effort: 5,
+      });
+      await createAlcohol(id, { date: "2026-03-10", drinks: 2 });
+    }
+
+    await deleteAllUserData(userId);
+
+    expect(await getUser(userId)).toBeNull();
+    expect(await getActivities(userId)).toEqual([]);
+    expect(await getAlcohol(userId)).toEqual([]);
+    expect(await getUser(other)).not.toBeNull();
+    expect(await getActivities(other)).toHaveLength(1);
+  });
+
+  it("is safe to run again, e.g. for a repeated webhook", async () => {
+    const userId = newUserId();
+    await saveUser(userId, profile);
+
+    await deleteAllUserData(userId);
+    await deleteAllUserData(userId);
+
+    expect(await getUser(userId)).toBeNull();
   });
 });

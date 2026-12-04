@@ -1,4 +1,4 @@
-import type { Advice, Injury, User } from "@health-tracker/shared";
+import type { Advice, Injury } from "@health-tracker/shared";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,7 +7,7 @@ import { adviceFixture } from "@/test/fixtures";
 import { today } from "@/utils/utils";
 
 const data = vi.hoisted(() => ({
-  user: null as User | null,
+  user: null as { firstName: string } | null,
   advice: {
     data: undefined as Advice | undefined,
     isPending: false,
@@ -16,7 +16,8 @@ const data = vi.hoisted(() => ({
   checkedInToday: true,
   injuries: [] as Injury[],
 }));
-vi.mock("@/queries/useUser", () => ({ useUser: () => ({ data: data.user }) }));
+// The name comes from Clerk's user.
+vi.mock("@clerk/react", () => ({ useUser: () => ({ user: data.user }) }));
 vi.mock("@/queries/useAdvice", () => ({ useAdvice: () => data.advice }));
 vi.mock("@/queries/useCheckIns", () => ({
   useCheckIns: () => ({
@@ -59,19 +60,7 @@ beforeEach(() => {
 
 describe("Today", () => {
   it("greets the user by first name", () => {
-    data.user = {
-      id: "user_1",
-      firstName: "Sam",
-      lastName: "Lee",
-      email: null,
-      age: null,
-      heightCm: null,
-      weightKg: null,
-      city: null,
-      state: null,
-      country: null,
-      ...stamps,
-    };
+    data.user = { firstName: "Sam" };
     render(<Today />);
     expect(
       screen.getByRole("heading", { name: "Hi Sam!" }),

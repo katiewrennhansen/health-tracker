@@ -17,6 +17,10 @@ type FormTextFieldProps<T extends FieldValues> = {
   emptyAsNull?: boolean;
   /** A multi-line box (TextArea) instead of a single line, e.g. for notes. */
   multiline?: boolean;
+  /** The kind of single-line box, e.g. "password" to hide what's typed. */
+  type?: "text" | "email" | "password";
+  /** Hint for the browser's autofill and password manager, e.g. "new-password". */
+  autoComplete?: string;
   className?: string;
 };
 
@@ -31,6 +35,8 @@ export function FormTextField<T extends FieldValues>({
   placeholder,
   emptyAsNull = false,
   multiline = false,
+  type = "text",
+  autoComplete,
   className,
 }: FormTextFieldProps<T>) {
   return (
@@ -47,6 +53,8 @@ export function FormTextField<T extends FieldValues>({
           }
           onBlur={field.onBlur}
           isInvalid={!!fieldState.error}
+          type={type}
+          autoComplete={autoComplete}
           className={className}
         >
           <Label>{label}</Label>

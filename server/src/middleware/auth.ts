@@ -21,3 +21,29 @@ export const signedInUserId = (req: Request): string => {
   }
   return userId;
 };
+
+/**
+ * The response body Clerk's `useReverification` hook recognises (see Clerk's reverification guide):
+ * the client shows Clerk's "confirm it's you" prompt, then retries the request. "strict" means the
+ * user verified with a first factor (e.g. password or email code) within the last 10 minutes.
+ */
+const reverificationRequired = {
+  clerk_error: {
+    type: "forbidden",
+    reason: "reverification-error",
+    metadata: { reverification: "strict" },
+  },
+};
+
+/**
+ * For sensitive actions such as deleting the account: rejects the request with Clerk's
+ * reverification error (403) unless the user verified their credentials in the last 10 minutes.
+ * The check reads the verified session token, so the client can't fake it.
+ */
+export const requireRecentVerification: RequestHandler = (req, res, next) => {
+  if (!getAuth(req).has({ reverification: "strict" })) {
+    res.status(403).json(reverificationRequired);
+    return;
+  }
+  next();
+};

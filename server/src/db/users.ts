@@ -1,13 +1,18 @@
 import type { UserInput } from "@health-tracker/shared";
 import { eq } from "drizzle-orm";
 import { db } from "./client.ts";
-import { users } from "./schema.ts";
+import {
+  activities,
+  alcohol,
+  dailyCheckins,
+  illnesses,
+  injuries,
+  travel,
+  users,
+} from "./schema.ts";
 
 const generateUserSelect = (u: typeof users) => ({
   id: u.id,
-  firstName: u.firstName,
-  lastName: u.lastName,
-  email: u.email,
   age: u.age,
   heightCm: u.heightCm,
   weightKg: u.weightKg,
@@ -47,3 +52,19 @@ export const saveUser = async (userId: string, profile: UserInput) => {
   if (!row) throw new Error("INSERT ... RETURNING returned no row");
   return row;
 };
+
+/**
+ * Permanently deletes everything stored for the user (their profile and every log, including
+ * soft-deleted rows), in one transaction so it's all or nothing. Used when they delete their
+ * account, and when Clerk reports the user deleted. Safe to run again: a second run deletes nothing.
+ */
+export const deleteAllUserData = (userId: string) =>
+  db.transaction(async (tx) => {
+    await tx.delete(activities).where(eq(activities.userId, userId));
+    await tx.delete(alcohol).where(eq(alcohol.userId, userId));
+    await tx.delete(dailyCheckins).where(eq(dailyCheckins.userId, userId));
+    await tx.delete(illnesses).where(eq(illnesses.userId, userId));
+    await tx.delete(injuries).where(eq(injuries.userId, userId));
+    await tx.delete(travel).where(eq(travel.userId, userId));
+    await tx.delete(users).where(eq(users.id, userId));
+  });

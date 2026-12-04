@@ -9,6 +9,11 @@ const envSchema = z.object({
     .default("postgres://postgres@localhost:5433/health_tracker"),
   CLERK_PUBLISHABLE_KEY: z.string().startsWith("pk_"),
   CLERK_SECRET_KEY: z.string().startsWith("sk_"),
+  /**
+   * Clerk dashboard → Webhooks → your endpoint's signing secret. Clerk's `verifyWebhook` reads it to
+   * check webhook signatures; without it, every webhook is rejected.
+   */
+  CLERK_WEBHOOK_SIGNING_SECRET: z.string().startsWith("whsec_").optional(),
   /** Comma-separated frontend origins whose Clerk tokens the API accepts. */
   CLIENT_ORIGINS: z
     .string()
