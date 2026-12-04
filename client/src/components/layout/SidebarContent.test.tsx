@@ -26,7 +26,7 @@ const navLinks = () =>
   within(screen.getByRole("navigation", { name: "Main" })).getAllByRole("link");
 
 describe("SidebarContent", () => {
-  it("links to every page", () => {
+  it("links to every page (the Account page is reached from the account menu)", () => {
     renderAt("/");
 
     expect(
@@ -36,7 +36,6 @@ describe("SidebarContent", () => {
       ["Check-in", "/check-in"],
       ["Log", "/log"],
       ["History", "/history"],
-      ["Account", "/user"],
     ]);
   });
 
@@ -57,7 +56,6 @@ describe("SidebarContent", () => {
 
     expect(screen.queryByText("Kinevo")).not.toBeInTheDocument();
     expect(navLinks().map((link) => link.textContent)).toEqual([
-      "",
       "",
       "",
       "",
