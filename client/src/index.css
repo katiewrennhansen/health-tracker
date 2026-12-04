@@ -42,7 +42,7 @@
   --accent-foreground: var(--white);
   --background: oklch(97.02% 0.0015 149.58);
   --border: oklch(90% 0.0015 149.58);
-  --danger: oklch(65.32% 0.2335 13.23);
+  --danger: oklch(64.534% 0.23521 26.925);
   --danger-foreground: oklch(99.11% 0 0);
   --default: oklch(94% 0.0015 149.58);
   --default-foreground: oklch(21.03% 0.0059 149.58);

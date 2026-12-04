@@ -10,12 +10,23 @@ vi.mock("@/queries/useUser", () => ({ useUser: useUserMock }));
 vi.mock("@/queries/useUserMutations", () => ({
   useUserMutations: () => ({ saveUser: { mutateAsync: vi.fn() } }),
 }));
+// Clerk's user, where the name lives.
+vi.mock("@clerk/react", () => ({
+  useUser: () => ({ user: { firstName: "Clerk", lastName: "Name" } }),
+}));
+// The email, password and delete sections have their own tests; stand-ins show they're on the page.
+vi.mock("@/features/User/EmailSection", () => ({
+  EmailSection: () => <p>Email section</p>,
+}));
+vi.mock("@/features/User/PasswordSection", () => ({
+  PasswordSection: () => <p>Password section</p>,
+}));
+vi.mock("@/features/User/DeleteAccountSection", () => ({
+  DeleteAccountSection: () => <p>Delete account section</p>,
+}));
 
 const profile: UserProfile = {
   id: "user_123",
-  firstName: "Sam",
-  lastName: "Lee",
-  email: "sam@example.com",
   age: 34,
   heightCm: 172.5,
   weightKg: 68.2,
@@ -75,14 +86,17 @@ describe("User (Account page)", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("shows an empty form for someone who hasn't saved a profile yet", () => {
+  it("shows Clerk's name in the form, even before a profile is saved", () => {
     useUserMock.mockReturnValue(loaded(null));
     render(<User />);
 
-    expect(
-      screen.getByRole("heading", { name: "Your details" }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "First name" })).toHaveValue("");
+    expect(screen.getByText("Your details")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "First name" })).toHaveValue(
+      "Clerk",
+    );
+    expect(screen.getByRole("textbox", { name: "Last name" })).toHaveValue(
+      "Name",
+    );
   });
 
   it("shows the saved profile in the form", () => {
@@ -90,10 +104,27 @@ describe("User (Account page)", () => {
     render(<User />);
 
     expect(screen.getByRole("textbox", { name: "First name" })).toHaveValue(
-      "Sam",
+      "Clerk",
     );
     expect(screen.getByRole("textbox", { name: "Weight (kg)" })).toHaveValue(
       "68.2",
     );
+  });
+
+  it("has the email, password and delete-account sections, even while the profile loads", () => {
+    useUserMock.mockReturnValue({
+      data: undefined,
+      isPending: true,
+      error: null,
+    });
+    render(<User />);
+
+    // Each section has a small title above it.
+    for (const title of ["Email", "Password", "Delete account"]) {
+      expect(screen.getByText(title)).toBeInTheDocument();
+    }
+    expect(screen.getByText("Email section")).toBeInTheDocument();
+    expect(screen.getByText("Password section")).toBeInTheDocument();
+    expect(screen.getByText("Delete account section")).toBeInTheDocument();
   });
 });

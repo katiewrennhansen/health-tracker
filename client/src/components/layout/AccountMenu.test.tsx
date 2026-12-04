@@ -3,14 +3,15 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AccountMenu } from "@/components/layout/AccountMenu";
 
-const clerk = vi.hoisted(() => ({
-  openUserProfile: vi.fn(),
-  signOut: vi.fn(() => Promise.resolve()),
+const { clerk, navigate } = vi.hoisted(() => ({
+  clerk: { signOut: vi.fn(() => Promise.resolve()) },
+  navigate: vi.fn(),
 }));
 vi.mock("@clerk/react", () => ({
   useUser: () => ({ user: { hasImage: false, firstName: "Sam" } }),
   useClerk: () => clerk,
 }));
+vi.mock("react-router", () => ({ useNavigate: () => navigate }));
 
 const openMenu = () =>
   userEvent.click(screen.getByRole("button", { name: "Account" }));
@@ -30,14 +31,14 @@ describe("AccountMenu", () => {
     expect(screen.getByRole("button", { name: "Account" })).toBeInTheDocument();
   });
 
-  it("opens Clerk's account page from Manage account", async () => {
+  it("goes to the app's Account page from Manage account", async () => {
     render(<AccountMenu isExpanded />);
     await openMenu();
 
     await userEvent.click(
       await screen.findByRole("menuitem", { name: "Manage account" }),
     );
-    expect(clerk.openUserProfile).toHaveBeenCalledOnce();
+    expect(navigate).toHaveBeenCalledWith("/user");
     expect(clerk.signOut).not.toHaveBeenCalled();
   });
 

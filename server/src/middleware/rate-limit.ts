@@ -20,3 +20,18 @@ export const apiRateLimit = rateLimit({
     error: "Too many requests. Please wait a few minutes and try again.",
   },
 });
+
+/**
+ * A stricter cap for account routes that call Clerk's Backend API (deleting the account): 20 per
+ * user per 15 minutes. Nobody needs more than a handful of these in a session.
+ */
+export const accountRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  keyGenerator: (req) => signedInUserId(req),
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    error: "Too many account changes. Please wait a few minutes and try again.",
+  },
+});

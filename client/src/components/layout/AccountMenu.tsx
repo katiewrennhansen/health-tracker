@@ -1,14 +1,18 @@
 import clsx from "clsx";
 import { useClerk, useUser } from "@clerk/react";
 import { Avatar, Dropdown, type Key } from "@heroui/react";
+import { useNavigate } from "react-router";
+import { UserCircleIcon } from "@heroicons/react/24/outline";
 
-/** Avatar with the user's initials; opens a menu to manage the Clerk account or sign out. */
+/** Avatar with the user's initials; opens a menu to go to the Account page or sign out. */
 export function AccountMenu({ isExpanded }: { isExpanded: boolean }) {
   const { user } = useUser();
-  const { openUserProfile, signOut } = useClerk();
+  const { signOut } = useClerk();
+  const navigate = useNavigate();
 
   const handleSelect = (key: Key) => {
-    if (key === "profile") openUserProfile();
+    // The app's own Account page manages everything, including the Clerk sign-in details.
+    if (key === "profile") void navigate("/user");
     if (key === "sign-out") void signOut();
   };
 
@@ -40,6 +44,7 @@ export function AccountMenu({ isExpanded }: { isExpanded: boolean }) {
             textValue="Manage account"
             className="rounded-sm"
           >
+            <UserCircleIcon className="size-5 shrink-0" aria-hidden />
             Manage account
           </Dropdown.Item>
           <Dropdown.Item
