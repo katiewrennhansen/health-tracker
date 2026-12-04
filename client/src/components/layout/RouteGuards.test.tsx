@@ -15,9 +15,10 @@ const renderAt = (path: string) =>
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route element={<RequireSignedIn />}>
-          <Route path="/" element={<p>Today page</p>} />
+          <Route path="/dashboard" element={<p>Today page</p>} />
         </Route>
         <Route element={<RequireSignedOut />}>
+          <Route path="/" element={<p>Landing page</p>} />
           <Route path="/sign-up" element={<p>Sign-up page</p>} />
         </Route>
       </Routes>
@@ -32,19 +33,19 @@ beforeEach(() => {
 describe("RequireSignedIn", () => {
   it("shows the page to a signed-in user", () => {
     auth.isSignedIn = true;
-    renderAt("/");
+    renderAt("/dashboard");
     expect(screen.getByText("Today page")).toBeInTheDocument();
   });
 
-  it("sends a signed-out user to sign up", () => {
-    renderAt("/");
-    expect(screen.getByText("Sign-up page")).toBeInTheDocument();
+  it("sends a signed-out user to the landing page", () => {
+    renderAt("/dashboard");
+    expect(screen.getByText("Landing page")).toBeInTheDocument();
     expect(screen.queryByText("Today page")).not.toBeInTheDocument();
   });
 
   it("shows nothing until Clerk has loaded", () => {
     auth.isLoaded = false;
-    const { container } = renderAt("/");
+    const { container } = renderAt("/dashboard");
     expect(container).toBeEmptyDOMElement();
   });
 });
@@ -53,6 +54,12 @@ describe("RequireSignedOut", () => {
   it("shows sign up to a signed-out user", () => {
     renderAt("/sign-up");
     expect(screen.getByText("Sign-up page")).toBeInTheDocument();
+  });
+
+  it("sends a signed-in user from the landing page to Today", () => {
+    auth.isSignedIn = true;
+    renderAt("/");
+    expect(screen.getByText("Today page")).toBeInTheDocument();
   });
 
   it("sends a signed-in user to Today", () => {

@@ -102,7 +102,7 @@ export function SignIn() {
       strategy: "oauth_google",
       // Clerk sends the user back here to finish; the callback then goes on to the app.
       redirectCallbackUrl: "/sso-callback",
-      redirectUrl: "/",
+      redirectUrl: "/dashboard",
     });
     if (error) toast.danger("Couldn't continue with Google. Please try again.");
   };

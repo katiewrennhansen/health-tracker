@@ -6,6 +6,7 @@ import {
 } from "@/components/layout/RouteGuards";
 import { CheckIn } from "@/features/CheckIns/CheckIn";
 import { History } from "@/features/History/History";
+import { Landing } from "@/features/Landing/Landing";
 import { LogEvents } from "@/features/LogEvents/LogEvents";
 import { AuthLayout } from "@/features/Authentication/AuthLayout";
 import { ForgotPassword } from "@/features/Authentication/ForgotPassword";
@@ -23,7 +24,7 @@ export const router = createBrowserRouter([
       {
         element: <RequireSignedIn />,
         children: [
-          { index: true, element: <Today /> },
+          { path: "dashboard", element: <Today /> },
           { path: "check-in", element: <CheckIn /> },
           { path: "log", element: <LogEvents /> },
           { path: "history", element: <History /> },
@@ -33,6 +34,8 @@ export const router = createBrowserRouter([
       {
         element: <RequireSignedOut />,
         children: [
+          // The public landing page, with its own navbar.
+          { index: true, element: <Landing /> },
           {
             // The custom sign-in and sign-up pages, under the Kinevo navbar.
             element: <AuthLayout />,

@@ -94,7 +94,7 @@ export function SignUp() {
     const { error } = await signUp.sso({
       strategy: "oauth_google",
       redirectCallbackUrl: "/sso-callback",
-      redirectUrl: "/",
+      redirectUrl: "/dashboard",
     });
     if (error) toast.danger("Couldn't continue with Google. Please try again.");
   };
