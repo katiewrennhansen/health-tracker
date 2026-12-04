@@ -11,10 +11,10 @@ import { Button, Link, Separator } from "@heroui/react";
 import { useLocation } from "react-router";
 import { AccountMenu } from "@/components/layout/AccountMenu";
 import { CollapsedTooltip } from "@/components/CollapsedTooltip";
-import { PulseIcon } from "@/components/layout/PulseIcon";
+import { KinevoLogo } from "@/components/layout/KinevoLogo";
 
 const navItems = [
-  { to: "/", label: "Today", icon: SunIcon },
+  { to: "/dashboard", label: "Today", icon: SunIcon },
   { to: "/check-in", label: "Check-in", icon: MoonIcon },
   { to: "/log", label: "Log", icon: PlusCircleIcon },
   { to: "/history", label: "History", icon: ListBulletIcon },
@@ -43,14 +43,9 @@ export function SidebarContent({
       <div
         className={clsx("flex items-center gap-3", !isExpanded && "flex-col")}
       >
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-accent text-accent-foreground">
-          <PulseIcon />
-        </span>
-        {isExpanded && (
-          <span className="flex-1 text-lg leading-tight font-semibold">
-            Kinevo
-          </span>
-        )}
+        <KinevoLogo showName={isExpanded} />
+        {/* Pushes the toggle to the right edge when expanded. */}
+        {isExpanded && <span className="flex-1" />}
         <Button
           isIconOnly
           variant="ghost"
