@@ -9,7 +9,9 @@ import { useUserMutations } from "@/queries/useUserMutations";
 import { Button, FormNumberField, FormTextField, toast } from "@/ui";
 
 const emptyProfile: UserInput = {
-  name: "",
+  firstName: "",
+  lastName: "",
+  email: null,
   age: null,
   heightCm: null,
   weightKg: null,
@@ -35,7 +37,9 @@ export function UserForm({ user }: UserFormProps) {
     resolver: zodResolver(userInputSchema),
     defaultValues: user
       ? {
-          name: user.name,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          email: user.email,
           age: user.age,
           heightCm: user.heightCm,
           weightKg: user.weightKg,
@@ -51,7 +55,9 @@ export function UserForm({ user }: UserFormProps) {
       const saved = await saveUser.mutateAsync(values);
       // The saved values become the new baseline, so the form isn't "changed" any more.
       reset({
-        name: saved.name,
+        firstName: saved.firstName,
+        lastName: saved.lastName,
+        email: saved.email,
         age: saved.age,
         heightCm: saved.heightCm,
         weightKg: saved.weightKg,
@@ -71,63 +77,81 @@ export function UserForm({ user }: UserFormProps) {
       noValidate
       onSubmit={handleSubmit(onSubmit)}
     >
+      <div className="sm:flex gap-6">
+        <FormTextField
+          control={control}
+          name="firstName"
+          label="First name"
+          placeholder="Your first name"
+        />
+        <FormTextField
+          control={control}
+          name="lastName"
+          label="Last name"
+          placeholder="Your last name"
+        />
+      </div>
       <FormTextField
         control={control}
-        name="name"
+        name="email"
         className="max-w-100"
-        label="Name"
-        placeholder="Your name"
-      />
-      <FormNumberField
-        control={control}
-        name="age"
-        label="Age"
-        minValue={13}
-        maxValue={120}
-      />
-      <FormNumberField
-        control={control}
-        name="heightCm"
-        label="Height (cm)"
-        minValue={50}
-        maxValue={272}
-        step={0.5}
-        formatOptions={{ maximumFractionDigits: 1 }}
-      />
-      <FormNumberField
-        control={control}
-        name="weightKg"
-        label="Weight (kg)"
-        minValue={20}
-        maxValue={400}
-        step={0.5}
-        formatOptions={{ maximumFractionDigits: 1 }}
-      />
-      <FormTextField
-        control={control}
-        name="city"
-        className="max-w-100"
-        label="City"
-        placeholder="Your city"
+        label="Email"
+        placeholder="Your email"
         emptyAsNull
       />
-      <FormTextField
-        control={control}
-        name="state"
-        className="max-w-100"
-        label="State"
-        placeholder="Your state"
-        emptyAsNull
-      />
-      <FormTextField
-        control={control}
-        name="country"
-        className="max-w-100"
-        label="Country"
-        placeholder="Your country"
-        emptyAsNull
-      />
-
+      <div className="sm:flex gap-6">
+        <FormNumberField
+          control={control}
+          name="age"
+          label="Age"
+          minValue={13}
+          maxValue={120}
+        />
+        <FormNumberField
+          control={control}
+          name="heightCm"
+          label="Height (cm)"
+          minValue={50}
+          maxValue={272}
+          step={0.5}
+          formatOptions={{ maximumFractionDigits: 1 }}
+        />
+        <FormNumberField
+          control={control}
+          name="weightKg"
+          label="Weight (kg)"
+          minValue={20}
+          maxValue={400}
+          step={0.5}
+          formatOptions={{ maximumFractionDigits: 1 }}
+        />
+      </div>
+      <div className="sm:flex gap-6">
+        <FormTextField
+          control={control}
+          name="city"
+          className="max-w-100"
+          label="City"
+          placeholder="Your city"
+          emptyAsNull
+        />
+        <FormTextField
+          control={control}
+          name="state"
+          className="max-w-100"
+          label="State"
+          placeholder="Your state"
+          emptyAsNull
+        />
+        <FormTextField
+          control={control}
+          name="country"
+          className="max-w-100"
+          label="Country"
+          placeholder="Your country"
+          emptyAsNull
+        />
+      </div>
       <div className="flex justify-end">
         <Button
           type="submit"

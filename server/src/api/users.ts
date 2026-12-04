@@ -10,8 +10,9 @@ import { signedInUserId } from "../middleware/auth.ts";
 const usersRouter = Router();
 
 // GET /api/users: the profile, or null if they haven't saved one yet.
-usersRouter.get("/", async (req, res) => {
-  const user = await getUser(signedInUserId(req));
+usersRouter.get("/getLoggedInUser", async (req, res) => {
+  const userId = signedInUserId(req);
+  const user = await getUser(userId);
   res.json(user);
 });
 

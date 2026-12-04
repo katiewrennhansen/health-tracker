@@ -58,10 +58,12 @@ beforeEach(() => {
 });
 
 describe("Today", () => {
-  it("greets the user by name", () => {
+  it("greets the user by first name", () => {
     data.user = {
       id: "user_1",
-      name: "Sam",
+      firstName: "Sam",
+      lastName: "Lee",
+      email: null,
       age: null,
       heightCm: null,
       weightKg: null,

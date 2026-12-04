@@ -13,7 +13,9 @@ vi.mock("@/queries/useUserMutations", () => ({
 
 const profile: UserProfile = {
   id: "user_123",
-  name: "Sam",
+  firstName: "Sam",
+  lastName: "Lee",
+  email: "sam@example.com",
   age: 34,
   heightCm: 172.5,
   weightKg: 68.2,
@@ -39,7 +41,7 @@ describe("User (Account page)", () => {
     useUserMock.mockReturnValue(loaded(null));
     render(<User />);
     expect(
-      screen.getByRole("heading", { name: "Account" }),
+      screen.getByRole("heading", { name: "Account Details" }),
     ).toBeInTheDocument();
   });
 
@@ -53,7 +55,7 @@ describe("User (Account page)", () => {
 
     expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
     expect(
-      screen.queryByRole("textbox", { name: "Name" }),
+      screen.queryByRole("textbox", { name: "First name" }),
     ).not.toBeInTheDocument();
   });
 
@@ -69,7 +71,7 @@ describe("User (Account page)", () => {
       screen.getByText("Unable to load your details."),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("textbox", { name: "Name" }),
+      screen.queryByRole("textbox", { name: "First name" }),
     ).not.toBeInTheDocument();
   });
 
@@ -80,14 +82,16 @@ describe("User (Account page)", () => {
     expect(
       screen.getByRole("heading", { name: "Your details" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("");
+    expect(screen.getByRole("textbox", { name: "First name" })).toHaveValue("");
   });
 
   it("shows the saved profile in the form", () => {
     useUserMock.mockReturnValue(loaded(profile));
     render(<User />);
 
-    expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Sam");
+    expect(screen.getByRole("textbox", { name: "First name" })).toHaveValue(
+      "Sam",
+    );
     expect(screen.getByRole("textbox", { name: "Weight (kg)" })).toHaveValue(
       "68.2",
     );

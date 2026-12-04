@@ -5,7 +5,9 @@ import { users } from "./schema.ts";
 
 const generateUserSelect = (u: typeof users) => ({
   id: u.id,
-  name: u.name,
+  firstName: u.firstName,
+  lastName: u.lastName,
+  email: u.email,
   age: u.age,
   heightCm: u.heightCm,
   weightKg: u.weightKg,
