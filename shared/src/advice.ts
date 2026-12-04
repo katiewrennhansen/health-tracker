@@ -64,6 +64,19 @@ export const adviceSchema = z.strictObject({
 });
 
 /**
+ * The wording the LLM writes for advice whose readiness the rules have already decided. The model
+ * never picks the readiness level; it only explains it and suggests a session to match.
+ */
+export const adviceTextSchema = z.strictObject({
+  /** A few words, e.g. "Keep it light today". */
+  headline: z.string().trim().min(1).max(60),
+  /** One to three sentences on why, from the factors. */
+  summary: z.string().trim().min(1).max(400),
+  /** A concrete session for today, e.g. "30–40 min easy run or ride, effort 3–4 out of 10". */
+  suggestedSession: z.string().trim().min(1).max(200),
+});
+
+/**
  * GET /api/advice query. The client sends its own local date, since "today" depends on the user's
  * time zone. Only dates within a day of the server's date are accepted (time zones span about
  * ±14 hours), so advice can't be requested for arbitrary days.
@@ -82,3 +95,4 @@ export type FactorEffect = z.infer<typeof factorEffectSchema>;
 export type Factor = z.infer<typeof factorSchema>;
 export type DayLoad = z.infer<typeof dayLoadSchema>;
 export type Advice = z.infer<typeof adviceSchema>;
+export type AdviceText = z.infer<typeof adviceTextSchema>;

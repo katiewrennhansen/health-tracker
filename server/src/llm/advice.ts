@@ -1,0 +1,88 @@
+import {
+  type Advice,
+  type AdviceText,
+  adviceTextSchema,
+} from "@health-tracker/shared";
+import { zodTextFormat } from "openai/helpers/zod";
+import { config } from "../config.ts";
+import { openai } from "./client.ts";
+
+/** Calls to make before giving up on invalid output: the first try plus one retry. */
+const maxAttempts = 2;
+
+/** What the model is told every time. The signals arrive separately as JSON. */
+const instructions = `You write the daily training advice in a workout tracking app.
+
+You receive JSON with today's readiness level, already decided by fixed rules, and the factors that limit it or force rest (an empty list means nothing does).
+Write the advice for that readiness level:
+- "headline": at most 6 words, sentence case, no full stop.
+- "summary": 1 to 3 short sentences explaining today's level from the factors that limit it or force rest. Don't name the level itself. If nothing limits it, say so in one sentence.
+- "suggestedSession": one concrete session that fits the level, with a duration and an effort out of 10 (e.g. "30–40 min easy run or ride, effort 3–4 out of 10"). For "rest", suggest rest. When illness is one of the factors, suggest no exercise at all, not even a walk; otherwise you may offer a gentle walk.
+
+Rules:
+- Never change, question or argue against the readiness level. Your words must match it.
+- Use only the facts in the JSON. Don't invent numbers, symptoms or history.
+- Be conservative. This is training guidance, not medical advice: don't diagnose or suggest treatment. When illness is a factor, you may suggest seeing a doctor if symptoms get worse.
+- Write to the user as "you", in plain, friendly English.
+
+Readiness levels, lowest to highest: rest, easy, moderate, go.
+Training load is duration × effort per session; "ratio" is this week's total over the usual weekly average (null when there's no earlier load).`;
+
+/**
+ * The facts the model writes from: the rules' result, without the chart data. Only factors that
+ * limit readiness or force rest are sent, so the model doesn't pad the summary with the rest.
+ */
+const adviceSignals = (advice: Advice) => ({
+  readiness: advice.readiness,
+  factors: advice.factors
+    .filter((factor) => factor.effect !== "none")
+    .map(({ label, detail, effect, reason }) => ({
+      label,
+      detail,
+      effect,
+      reason,
+    })),
+  trainingLoad: {
+    sevenDayTotal: advice.trainingLoad.sevenDayTotal,
+    weeklyAverage: advice.trainingLoad.weeklyAverage,
+    ratio: advice.trainingLoad.ratio,
+  },
+  hasCheckedInToday: advice.hasCheckedInToday,
+});
+
+/** The model's reply as AdviceText, or null if it was cut off, refused or doesn't fit the schema. */
+const requestAdviceText = async (signals: string) => {
+  const response = await openai.responses.create({
+    model: config.OPENAI_MODEL,
+    instructions,
+    input: signals,
+    reasoning: { effort: "low" },
+    text: { format: zodTextFormat(adviceTextSchema, "advice_text") },
+  });
+  if (response.status !== "completed") return null;
+
+  try {
+    const parsed = adviceTextSchema.safeParse(JSON.parse(response.output_text));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    // Not JSON at all (e.g. a refusal).
+    return null;
+  }
+};
+
+/**
+ * The LLM-written headline, summary and suggested session for advice the rules have already worked
+ * out. Retries once when the reply is invalid; throws if it's still invalid, or if the API call
+ * fails (the SDK already retries network and server errors), so the caller can fall back to the
+ * rules-only wording.
+ */
+export const generateAdviceText = async (
+  advice: Advice,
+): Promise<AdviceText> => {
+  const signals = JSON.stringify(adviceSignals(advice));
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const text = await requestAdviceText(signals);
+    if (text) return text;
+  }
+  throw new Error(`LLM advice was invalid after ${maxAttempts} attempts`);
+};

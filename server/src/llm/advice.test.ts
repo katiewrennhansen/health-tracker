@@ -1,0 +1,98 @@
+import { assessReadiness } from "@health-tracker/shared";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { generateAdviceText } from "./advice.ts";
+
+const { create } = vi.hoisted(() => ({ create: vi.fn() }));
+vi.mock("./client.ts", () => ({ openai: { responses: { create } } }));
+
+const noInputs = {
+  activities: [],
+  checkIns: [],
+  alcohol: [],
+  illnesses: [],
+  injuries: [],
+  travel: [],
+};
+
+/** Rules-only advice for a user with nothing logged. */
+const advice = assessReadiness(noInputs, "2026-12-04");
+
+const validText = {
+  headline: "Good to go",
+  summary: "Nothing you've logged is holding you back.",
+  suggestedSession: "45 min tempo run, effort 7 out of 10",
+};
+
+/** A Responses API reply with the given text output. */
+const reply = (outputText: string, status = "completed") => ({
+  status,
+  output_text: outputText,
+});
+
+describe("generateAdviceText", () => {
+  beforeEach(() => {
+    create.mockReset();
+  });
+
+  it("returns the model's advice text when it fits the schema", async () => {
+    create.mockResolvedValueOnce(reply(JSON.stringify(validText)));
+
+    await expect(generateAdviceText(advice)).resolves.toEqual(validText);
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends the readiness and the factors that matter as JSON, without the chart data", async () => {
+    create.mockResolvedValueOnce(reply(JSON.stringify(validText)));
+    const withDrinks = assessReadiness(
+      { ...noInputs, alcohol: [{ date: "2026-12-03", drinks: 5 }] },
+      "2026-12-04",
+    );
+
+    await generateAdviceText(withDrinks);
+
+    const request = create.mock.calls[0]?.[0] as { input: string };
+    const signals = JSON.parse(request.input) as Record<string, unknown>;
+    expect(signals).toMatchObject({
+      readiness: withDrinks.readiness,
+      hasCheckedInToday: false,
+      factors: [{ label: "Alcohol", effect: "limits" }],
+    });
+    expect(signals).not.toHaveProperty("date");
+    expect(signals.trainingLoad).not.toHaveProperty("days");
+  });
+
+  it.each([
+    ["isn't JSON", reply("Sorry, I can't help with that.")],
+    ["is missing a field", reply(JSON.stringify({ headline: "Go" }))],
+    [
+      "has an empty field",
+      reply(JSON.stringify({ ...validText, headline: " " })),
+    ],
+    ["was cut off", reply("", "incomplete")],
+  ])("retries once when the reply %s", async (_case, invalid) => {
+    create
+      .mockResolvedValueOnce(invalid)
+      .mockResolvedValueOnce(reply(JSON.stringify(validText)));
+
+    await expect(generateAdviceText(advice)).resolves.toEqual(validText);
+    expect(create).toHaveBeenCalledTimes(2);
+  });
+
+  it("throws when the reply is still invalid after the retry", async () => {
+    create.mockResolvedValue(reply("not json"));
+
+    await expect(generateAdviceText(advice)).rejects.toThrow(
+      "LLM advice was invalid after 2 attempts",
+    );
+    expect(create).toHaveBeenCalledTimes(2);
+  });
+
+  it("passes API errors on without retrying", async () => {
+    create.mockRejectedValueOnce(new Error("Connection error"));
+
+    await expect(generateAdviceText(advice)).rejects.toThrow(
+      "Connection error",
+    );
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+});
