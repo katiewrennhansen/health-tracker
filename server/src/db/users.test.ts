@@ -2,6 +2,7 @@ import type { UserInput } from "@health-tracker/shared";
 import { describe, expect, it } from "vitest";
 import { newUserId } from "../test/new-user-id.ts";
 import { createActivity, getActivities } from "./activities.ts";
+import { getSavedAdvice, saveAdvice } from "./advice.ts";
 import { createAlcohol, getAlcohol } from "./alcohol.ts";
 import { deleteAllUserData, getUser, saveUser } from "./users.ts";
 
@@ -93,6 +94,13 @@ describe("deleteAllUserData", () => {
         effort: 5,
       });
       await createAlcohol(id, { date: "2026-03-10", drinks: 2 });
+      await saveAdvice(id, "2026-03-10", {
+        signalsHash: "abc",
+        source: "llm",
+        headline: "Good to go",
+        summary: "Nothing is holding you back.",
+        suggestedSession: "45 min run, effort 7 out of 10",
+      });
     }
 
     await deleteAllUserData(userId);
@@ -100,7 +108,9 @@ describe("deleteAllUserData", () => {
     expect(await getUser(userId)).toBeNull();
     expect(await getActivities(userId)).toEqual([]);
     expect(await getAlcohol(userId)).toEqual([]);
+    expect(await getSavedAdvice(userId, "2026-03-10")).toBeNull();
     expect(await getUser(other)).not.toBeNull();
+    expect(await getSavedAdvice(other, "2026-03-10")).not.toBeNull();
     expect(await getActivities(other)).toHaveLength(1);
   });
 
