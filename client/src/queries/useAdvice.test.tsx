@@ -1,6 +1,7 @@
-import { waitFor } from "@testing-library/react";
+import { act, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useAdvice } from "@/queries/useAdvice";
+import { useAlcoholMutations } from "@/queries/useAlcoholMutations";
 import { renderQueryHook } from "@/test/queryHooks";
 import { today } from "@/utils/utils";
 
@@ -27,6 +28,33 @@ describe("useAdvice", () => {
     });
     expect(api).toHaveBeenCalledWith(`/advice?date=${today()}`, {
       schema: expect.anything() as unknown,
+    });
+  });
+
+  it("refetches the new advice after something is logged", async () => {
+    let readiness = "go";
+    api.mockImplementation((path: string) =>
+      Promise.resolve(path.startsWith("/advice") ? { readiness } : {}),
+    );
+    const { result } = renderQueryHook(() => ({
+      advice: useAdvice(),
+      alcohol: useAlcoholMutations(),
+    }));
+    await waitFor(() => {
+      expect(result.current.advice.data).toEqual({ readiness: "go" });
+    });
+
+    // The server's advice changes once the drinks are logged.
+    readiness = "moderate";
+    await act(() =>
+      result.current.alcohol.createAlcohol.mutateAsync({
+        date: today(),
+        drinks: 5,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(result.current.advice.data).toEqual({ readiness: "moderate" });
     });
   });
 

@@ -14,6 +14,17 @@ describe("ReadinessCard", () => {
     expect(screen.getByText(adviceFixture.summary)).toBeInTheDocument();
   });
 
+  it("shows the suggested session", () => {
+    render(<ReadinessCard assessment={adviceFixture} />);
+
+    expect(
+      screen.getByRole("heading", { name: "Suggested session" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(adviceFixture.suggestedSession),
+    ).toBeInTheDocument();
+  });
+
   it("says when the advice includes this morning's check-in", () => {
     render(<ReadinessCard assessment={adviceFixture} />);
     expect(
