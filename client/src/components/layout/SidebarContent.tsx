@@ -14,7 +14,7 @@ import { CollapsedTooltip } from "@/components/CollapsedTooltip";
 import { PulseIcon } from "@/components/layout/PulseIcon";
 
 const navItems = [
-  { to: "/", label: "Today", icon: SunIcon },
+  { to: "/dashboard", label: "Today", icon: SunIcon },
   { to: "/check-in", label: "Check-in", icon: MoonIcon },
   { to: "/log", label: "Log", icon: PlusCircleIcon },
   { to: "/history", label: "History", icon: ListBulletIcon },
