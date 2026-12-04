@@ -4,11 +4,19 @@ import { z } from "zod";
  * until the user fills it in.
  */
 export const userInputSchema = z.strictObject({
-  name: z
+  firstName: z
     .string()
     .trim()
     .min(1, "Enter your name")
     .max(100, "Keep your name under 100 characters"),
+  /** The user's last name. */
+  lastName: z
+    .string()
+    .trim()
+    .min(1, "Enter your last name")
+    .max(100, "Keep your last name under 100 characters"),
+  /** The user's email address. */
+  email: z.string().email("Enter a valid email address").nullable(),
   /** Age in whole years. */
   age: z
     .int({ error: "Age must be a whole number" })

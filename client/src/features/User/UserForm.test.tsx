@@ -20,7 +20,9 @@ vi.mock("@/ui", async (importOriginal) => ({
 
 const savedUser: User = {
   id: "user_123",
-  name: "Sam",
+  firstName: "Sam",
+  lastName: "Lee",
+  email: "sam@example.com",
   age: 34,
   heightCm: 172.5,
   weightKg: 68.2,
@@ -47,7 +49,9 @@ describe("UserForm", () => {
   it("starts empty for someone without a profile, with Save disabled until something changes", () => {
     render(<UserForm user={null} />);
 
-    expect(field("Name")).toHaveValue("");
+    expect(field("First name")).toHaveValue("");
+    expect(field("Last name")).toHaveValue("");
+    expect(field("Email")).toHaveValue("");
     expect(field("Age")).toHaveValue("");
     expect(field("Height (cm)")).toHaveValue("");
     expect(field("Weight (kg)")).toHaveValue("");
@@ -57,7 +61,9 @@ describe("UserForm", () => {
   it("starts with the saved profile filled in", () => {
     render(<UserForm user={savedUser} />);
 
-    expect(field("Name")).toHaveValue("Sam");
+    expect(field("First name")).toHaveValue("Sam");
+    expect(field("Last name")).toHaveValue("Lee");
+    expect(field("Email")).toHaveValue("sam@example.com");
     expect(field("Age")).toHaveValue("34");
     expect(field("Height (cm)")).toHaveValue("172.5");
     expect(field("Weight (kg)")).toHaveValue("68.2");
@@ -69,13 +75,16 @@ describe("UserForm", () => {
   it("saves a new profile, sending untouched optional fields as null", async () => {
     render(<UserForm user={null} />);
 
-    await userEvent.type(field("Name"), "Alex");
+    await userEvent.type(field("First name"), "Alex");
+    await userEvent.type(field("Last name"), "Kim");
     await userEvent.type(field("Age"), "29");
     await userEvent.tab();
     await userEvent.click(saveButton());
 
     expect(mutateAsync).toHaveBeenCalledWith({
-      name: "Alex",
+      firstName: "Alex",
+      lastName: "Kim",
+      email: null,
       age: 29,
       heightCm: null,
       weightKg: null,
@@ -96,7 +105,9 @@ describe("UserForm", () => {
     await userEvent.click(saveButton());
 
     expect(mutateAsync).toHaveBeenCalledWith({
-      name: "Sam",
+      firstName: "Sam",
+      lastName: "Lee",
+      email: "sam@example.com",
       age: 34,
       heightCm: 172.5,
       weightKg: null,
@@ -123,10 +134,10 @@ describe("UserForm", () => {
     );
   });
 
-  it("shows an error and doesn't save without a name", async () => {
+  it("shows an error and doesn't save without a first name", async () => {
     render(<UserForm user={savedUser} />);
 
-    await userEvent.clear(field("Name"));
+    await userEvent.clear(field("First name"));
     await userEvent.click(saveButton());
 
     expect(await screen.findByText("Enter your name")).toBeInTheDocument();
@@ -137,14 +148,32 @@ describe("UserForm", () => {
     mutateAsync.mockRejectedValueOnce(new Error("Network error"));
     render(<UserForm user={savedUser} />);
 
-    await userEvent.clear(field("Name"));
-    await userEvent.type(field("Name"), "Sam Lee");
+    await userEvent.clear(field("First name"));
+    await userEvent.type(field("First name"), "Samantha");
     await userEvent.click(saveButton());
 
     expect(toast.danger).toHaveBeenCalledWith(
       "Couldn't save your details. Please try again.",
     );
     expect(toast.success).not.toHaveBeenCalled();
-    expect(field("Name")).toHaveValue("Sam Lee");
+    expect(field("First name")).toHaveValue("Samantha");
+  });
+
+  it("saves a cleared email as null, and rejects one that isn't valid", async () => {
+    render(<UserForm user={savedUser} />);
+
+    await userEvent.clear(field("Email"));
+    await userEvent.type(field("Email"), "not-an-email");
+    await userEvent.click(saveButton());
+    expect(
+      await screen.findByText("Enter a valid email address"),
+    ).toBeInTheDocument();
+    expect(mutateAsync).not.toHaveBeenCalled();
+
+    await userEvent.clear(field("Email"));
+    await userEvent.click(saveButton());
+    expect(mutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({ email: null }),
+    );
   });
 });

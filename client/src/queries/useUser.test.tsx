@@ -18,13 +18,13 @@ beforeEach(() => {
 
 describe("useUser", () => {
   it("returns the signed-in user's profile", async () => {
-    api.mockResolvedValue({ name: "Sam" });
+    api.mockResolvedValue({ firstName: "Sam" });
     const { result } = renderQueryHook(() => useUser());
 
     await waitFor(() => {
-      expect(result.current.data).toEqual({ name: "Sam" });
+      expect(result.current.data).toEqual({ firstName: "Sam" });
     });
-    expect(api).toHaveBeenCalledWith("/users", {
+    expect(api).toHaveBeenCalledWith("/users/getLoggedInUser", {
       schema: expect.anything() as unknown,
     });
   });

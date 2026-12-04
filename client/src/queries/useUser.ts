@@ -13,6 +13,7 @@ export const useUser = () => {
   return useQuery({
     queryKey: [...userQueryKey, userId],
     enabled: !!userId,
-    queryFn: () => api("/users", { schema: userSchema.nullable() }),
+    queryFn: () =>
+      api("/users/getLoggedInUser", { schema: userSchema.nullable() }),
   });
 };

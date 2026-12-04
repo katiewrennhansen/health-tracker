@@ -32,7 +32,10 @@ export function Today() {
 
   return (
     <section className="flex flex-col gap-4">
-      <PageHeader displayDate title={user?.name ? `Hi ${user.name}!` : "Hi!"} />
+      <PageHeader
+        displayDate
+        title={user?.firstName ? `Hi ${user.firstName}!` : "Hi!"}
+      />
       {!todayCheckIn ? (
         <CheckInBanner onStartCheckIn={() => setCheckInModalOpen(true)} />
       ) : (

@@ -4,7 +4,9 @@ import { newUserId } from "../test/new-user-id.ts";
 import { getUser, saveUser } from "./users.ts";
 
 const profile: UserInput = {
-  name: "Sam",
+  firstName: "Sam",
+  lastName: "Lee",
+  email: "sam@example.com",
   age: 34,
   heightCm: 172.5,
   weightKg: 68.2,
@@ -46,13 +48,13 @@ describe("saveUser", () => {
 
     const second = await saveUser(userId, {
       ...profile,
-      name: "Sam Lee",
+      firstName: "Samantha",
       age: null,
     });
 
     expect(second).toEqual({
       ...first,
-      name: "Sam Lee",
+      firstName: "Samantha",
       age: null,
       updatedAt: expect.any(Date) as Date,
     });
@@ -66,20 +68,20 @@ describe("saveUser", () => {
     const userId = newUserId();
 
     await Promise.all([
-      saveUser(userId, { ...profile, name: "A" }),
-      saveUser(userId, { ...profile, name: "B" }),
+      saveUser(userId, { ...profile, firstName: "A" }),
+      saveUser(userId, { ...profile, firstName: "B" }),
     ]);
 
     const saved = await getUser(userId);
-    expect(["A", "B"]).toContain(saved?.name);
+    expect(["A", "B"]).toContain(saved?.firstName);
   });
 
   it("does not touch other users' profiles", async () => {
     const other = newUserId();
     await saveUser(other, profile);
 
-    await saveUser(newUserId(), { ...profile, name: "Someone else" });
+    await saveUser(newUserId(), { ...profile, firstName: "Someone else" });
 
-    expect(await getUser(other)).toMatchObject({ name: "Sam" });
+    expect(await getUser(other)).toMatchObject({ firstName: "Sam" });
   });
 });

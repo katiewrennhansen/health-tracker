@@ -11,7 +11,7 @@ export function User() {
   return (
     <section className="flex flex-col gap-6">
       <PageHeader
-        title="Account"
+        title="Account Details"
         description="Your details. Age, height and weight are optional."
       />
 

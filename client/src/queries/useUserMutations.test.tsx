@@ -8,7 +8,9 @@ const api = vi.hoisted(() => vi.fn());
 vi.mock("@/queries/useApi", () => ({ useApi: () => api }));
 
 const profile = {
-  name: "Sam",
+  firstName: "Sam",
+  lastName: "Lee",
+  email: "sam@example.com",
   age: 34,
   heightCm: 172.5,
   weightKg: 68.2,

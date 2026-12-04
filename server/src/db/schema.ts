@@ -216,7 +216,9 @@ export const dailyCheckins = pgTable(
  */
 export const users = pgTable("users", {
   id: text("id").primaryKey(),
-  name: text("name").notNull(),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  email: text("email"),
   age: integer("age"),
   // `real` so decimals like 172.5 cm and 68.2 kg can be stored.
   heightCm: real("height_cm"),
