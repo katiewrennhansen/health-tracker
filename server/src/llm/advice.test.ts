@@ -1,6 +1,6 @@
 import { assessReadiness } from "@health-tracker/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { generateAdviceText } from "./advice.ts";
+import { generateAdviceText, writeAdvice } from "./advice.ts";
 
 const { create } = vi.hoisted(() => ({ create: vi.fn() }));
 vi.mock("./client.ts", () => ({ openai: { responses: { create } } }));
@@ -94,5 +94,74 @@ describe("generateAdviceText", () => {
       "Connection error",
     );
     expect(create).toHaveBeenCalledTimes(1);
+  });
+});
+
+/** Rules-only advice for a user with an illness that started today. */
+const adviceWhenIll = (
+  symptoms: ("fever" | "cough" | "headache" | "sore_throat")[],
+) =>
+  assessReadiness(
+    {
+      ...noInputs,
+      illnesses: [
+        { startDate: "2026-12-04", endDate: null, severity: "mild", symptoms },
+      ],
+    },
+    "2026-12-04",
+  );
+
+describe("writeAdvice", () => {
+  beforeEach(() => {
+    create.mockReset();
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+  });
+
+  it("uses the model's wording and keeps the rules' readiness and factors", async () => {
+    create.mockResolvedValueOnce(reply(JSON.stringify(validText)));
+
+    await expect(writeAdvice(advice)).resolves.toEqual({
+      ...advice,
+      ...validText,
+    });
+  });
+
+  it("falls back to the rules-only advice when the API call fails", async () => {
+    create.mockRejectedValueOnce(new Error("Connection error"));
+
+    await expect(writeAdvice(advice)).resolves.toEqual(advice);
+    expect(console.error).toHaveBeenCalled();
+  });
+
+  it("falls back to the rules-only advice when the reply is still invalid", async () => {
+    create.mockResolvedValue(reply("not json"));
+
+    await expect(writeAdvice(advice)).resolves.toEqual(advice);
+  });
+
+  it.each([["fever"], ["cough"]] as const)(
+    "says rest without asking the model when the user has a %s",
+    async (symptom) => {
+      const ill = adviceWhenIll([symptom]);
+
+      const result = await writeAdvice(ill);
+
+      expect(create).not.toHaveBeenCalled();
+      expect(result).toEqual(ill);
+      expect(result.readiness).toBe("rest");
+      expect(result.suggestedSession).toMatch(/no exercise/i);
+    },
+  );
+
+  it("keeps the rules' no-exercise session while an illness is active", async () => {
+    const ill = adviceWhenIll(["sore_throat"]);
+    create.mockResolvedValueOnce(reply(JSON.stringify(validText)));
+
+    const result = await writeAdvice(ill);
+
+    expect(result.readiness).not.toBe("rest");
+    expect(result.headline).toBe(validText.headline);
+    expect(result.suggestedSession).toBe(ill.suggestedSession);
+    expect(result.suggestedSession).toMatch(/no exercise/i);
   });
 });

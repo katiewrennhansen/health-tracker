@@ -49,6 +49,8 @@ export const adviceSchema = z.strictObject({
   levelNumber: z.int().min(1).max(4),
   headline: z.string(),
   summary: z.string(),
+  /** A concrete session for today that fits the readiness level. */
+  suggestedSession: z.string(),
   factors: z.array(factorSchema),
   /** Whether today's check-in has been done (the advice is less complete without it). */
   hasCheckedInToday: z.boolean(),

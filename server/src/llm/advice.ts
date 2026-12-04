@@ -2,6 +2,7 @@ import {
   type Advice,
   type AdviceText,
   adviceTextSchema,
+  isUnwell,
 } from "@health-tracker/shared";
 import { zodTextFormat } from "openai/helpers/zod";
 import { config } from "../config.ts";
@@ -17,7 +18,7 @@ You receive JSON with today's readiness level, already decided by fixed rules, a
 Write the advice for that readiness level:
 - "headline": at most 6 words, sentence case, no full stop.
 - "summary": 1 to 3 short sentences explaining today's level from the factors that limit it or force rest. Don't name the level itself. If nothing limits it, say so in one sentence.
-- "suggestedSession": one concrete session that fits the level, with a duration and an effort out of 10 (e.g. "30–40 min easy run or ride, effort 3–4 out of 10"). For "rest", suggest rest. When illness is one of the factors, suggest no exercise at all, not even a walk; otherwise you may offer a gentle walk.
+- "suggestedSession": one concrete session that fits the level, with a duration and an effort out of 10 (e.g. "30–40 min easy run or ride, effort 3–4 out of 10"). When illness is one of the factors, suggest no exercise at all, not even a walk.
 
 Rules:
 - Never change, question or argue against the readiness level. Your words must match it.
@@ -85,4 +86,34 @@ export const generateAdviceText = async (
     if (text) return text;
   }
   throw new Error(`LLM advice was invalid after ${maxAttempts} attempts`);
+};
+
+/**
+ * Today's advice with LLM-written wording on top of the rules-only advice. The hard rules always
+ * win:
+ * - Readiness, the factors and the training load always come from the rules; the model only writes
+ *   the headline, summary and suggested session.
+ * - On a rest day (fever, chest symptoms or a severe illness) the model isn't asked at all, so
+ *   nothing it writes can argue against resting.
+ * - While an illness is active, the suggested session stays the rules' "no exercise".
+ * If the LLM call fails or its reply is still invalid after the retry, the rules-only advice is
+ * returned as it is, so advice is always available.
+ */
+export const writeAdvice = async (advice: Advice): Promise<Advice> => {
+  if (advice.readiness === "rest") return advice;
+
+  try {
+    const text = await generateAdviceText(advice);
+    return {
+      ...advice,
+      headline: text.headline,
+      summary: text.summary,
+      suggestedSession: isUnwell(advice.factors)
+        ? advice.suggestedSession
+        : text.suggestedSession,
+    };
+  } catch (err) {
+    console.error("LLM advice failed; using the rules-only advice", err);
+    return advice;
+  }
 };
