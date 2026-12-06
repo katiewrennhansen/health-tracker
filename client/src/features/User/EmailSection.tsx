@@ -9,7 +9,8 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Button, FormTextField, toast } from "@/ui";
+import { AccountCardHeader } from "@/features/User/AccountCardHeader";
+import { Button, Card, FormTextField, toast } from "@/ui";
 import { clerkErrorMessage } from "@/utils/clerkErrors";
 
 /** Shows Clerk's explanation of a failed step as a toast (nothing if the user cancelled). */
@@ -19,7 +20,7 @@ const showError = (error: unknown, fallback: string) => {
 };
 
 /**
- * The sign-in email, changed with Clerk's verified flow: Clerk emails a code to the new address,
+ * The "Email" card: the sign-in email, with Edit opening Clerk's verified flow to change it: Clerk emails a code to the new address,
  * and only once it's entered does the new address replace the old one. Adding and removing an
  * address are sensitive, so Clerk may first ask the user to confirm it's them. The email lives only
  * in Clerk, so there's nothing else to update.
@@ -91,78 +92,78 @@ export function EmailSection() {
   if (!user) return null;
 
   return (
-    <div className="flex flex-col gap-4">
-      {!isChanging && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm font-medium">
+    <Card>
+      <div className="flex flex-col gap-2">
+        <AccountCardHeader
+          title="Email"
+          onEdit={isChanging ? undefined : () => setIsChanging(true)}
+        />
+        {!isChanging && (
+          <p className="font-medium">
             {user.primaryEmailAddress?.emailAddress ?? "No email yet"}
           </p>
+        )}
 
-          <Button variant="outline" onPress={() => setIsChanging(true)}>
-            Change email
-          </Button>
-        </div>
-      )}
+        {isChanging && !pending && (
+          <form
+            className="flex flex-col gap-4"
+            noValidate
+            onSubmit={emailForm.handleSubmit(sendCode)}
+          >
+            <FormTextField
+              control={emailForm.control}
+              name="email"
+              label="New email"
+              type="email"
+              autoComplete="email"
+              className="max-w-100"
+            />
+            <p className="text-sm text-muted">
+              We'll email a code to the new address to check it's yours.
+            </p>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onPress={close}>
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                isDisabled={emailForm.formState.isSubmitting}
+                isLoading={emailForm.formState.isSubmitting}
+              >
+                Send code
+              </Button>
+            </div>
+          </form>
+        )}
 
-      {isChanging && !pending && (
-        <form
-          className="flex flex-col gap-4"
-          noValidate
-          onSubmit={emailForm.handleSubmit(sendCode)}
-        >
-          <FormTextField
-            control={emailForm.control}
-            name="email"
-            label="New email"
-            type="email"
-            autoComplete="email"
-            className="max-w-100"
-          />
-          <p className="text-sm text-muted">
-            We'll email a code to the new address to check it's yours.
-          </p>
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" onPress={close}>
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              isDisabled={emailForm.formState.isSubmitting}
-              isLoading={emailForm.formState.isSubmitting}
-            >
-              Send code
-            </Button>
-          </div>
-        </form>
-      )}
-
-      {pending && (
-        <form
-          className="flex flex-col gap-4"
-          noValidate
-          onSubmit={codeForm.handleSubmit(verify)}
-        >
-          <FormTextField
-            control={codeForm.control}
-            name="code"
-            label={`Code sent to ${pending.emailAddress}`}
-            autoComplete="one-time-code"
-            className="max-w-100"
-          />
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" onPress={close}>
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              isDisabled={codeForm.formState.isSubmitting}
-              isLoading={codeForm.formState.isSubmitting}
-            >
-              Verify and update
-            </Button>
-          </div>
-        </form>
-      )}
-    </div>
+        {pending && (
+          <form
+            className="flex flex-col gap-4"
+            noValidate
+            onSubmit={codeForm.handleSubmit(verify)}
+          >
+            <FormTextField
+              control={codeForm.control}
+              name="code"
+              label={`Code sent to ${pending.emailAddress}`}
+              autoComplete="one-time-code"
+              className="max-w-100"
+            />
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onPress={close}>
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                isDisabled={codeForm.formState.isSubmitting}
+                isLoading={codeForm.formState.isSubmitting}
+              >
+                Verify and update
+              </Button>
+            </div>
+          </form>
+        )}
+      </div>
+    </Card>
   );
 }

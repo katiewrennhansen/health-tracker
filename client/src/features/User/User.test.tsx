@@ -86,29 +86,21 @@ describe("User (Account page)", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("shows Clerk's name in the form, even before a profile is saved", () => {
+  it("shows Clerk's name in Your details, even before a profile is saved", () => {
     useUserMock.mockReturnValue(loaded(null));
     render(<User />);
 
     expect(screen.getByText("Your details")).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "First name" })).toHaveValue(
-      "Clerk",
-    );
-    expect(screen.getByRole("textbox", { name: "Last name" })).toHaveValue(
-      "Name",
-    );
+    expect(screen.getByText("Clerk")).toBeInTheDocument();
+    expect(screen.getByText("Name")).toBeInTheDocument();
   });
 
-  it("shows the saved profile in the form", () => {
+  it("shows the saved profile in Your details", () => {
     useUserMock.mockReturnValue(loaded(profile));
     render(<User />);
 
-    expect(screen.getByRole("textbox", { name: "First name" })).toHaveValue(
-      "Clerk",
-    );
-    expect(screen.getByRole("textbox", { name: "Weight (kg)" })).toHaveValue(
-      "68.2",
-    );
+    expect(screen.getByText("Clerk")).toBeInTheDocument();
+    expect(screen.getByText("68.2 kg")).toBeInTheDocument();
   });
 
   it("has the email, password and delete-account sections, even while the profile loads", () => {
@@ -119,10 +111,8 @@ describe("User (Account page)", () => {
     });
     render(<User />);
 
-    // Each section has a small title above it.
-    for (const title of ["Email", "Password", "Delete account"]) {
-      expect(screen.getByText(title)).toBeInTheDocument();
-    }
+    // The delete card's title is on the page; the email and password cards have their own.
+    expect(screen.getByText("Delete account")).toBeInTheDocument();
     expect(screen.getByText("Email section")).toBeInTheDocument();
     expect(screen.getByText("Password section")).toBeInTheDocument();
     expect(screen.getByText("Delete account section")).toBeInTheDocument();

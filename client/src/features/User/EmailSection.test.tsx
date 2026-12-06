@@ -37,7 +37,7 @@ vi.mock("@/ui", async (importOriginal) => ({
 
 /** Opens the form and asks Clerk to send a code to the new address. */
 const sendCode = async () => {
-  await userEvent.click(screen.getByRole("button", { name: "Change email" }));
+  await userEvent.click(screen.getByRole("button", { name: "Edit email" }));
   await userEvent.type(
     screen.getByRole("textbox", { name: "New email" }),
     "new@example.com",
@@ -97,7 +97,7 @@ describe("EmailSection", () => {
     expect(clerk.oldAddress.destroy).toHaveBeenCalledOnce();
     expect(toast.success).toHaveBeenCalledWith("Email updated.");
     expect(
-      screen.getByRole("button", { name: "Change email" }),
+      screen.getByRole("button", { name: "Edit email" }),
     ).toBeInTheDocument();
   });
 
@@ -133,7 +133,7 @@ describe("EmailSection", () => {
   it("checks the new address looks like an email before asking Clerk", async () => {
     render(<EmailSection />);
 
-    await userEvent.click(screen.getByRole("button", { name: "Change email" }));
+    await userEvent.click(screen.getByRole("button", { name: "Edit email" }));
     await userEvent.type(
       screen.getByRole("textbox", { name: "New email" }),
       "not-an-email",
@@ -144,5 +144,35 @@ describe("EmailSection", () => {
       await screen.findByText("Enter a valid email address"),
     ).toBeInTheDocument();
     expect(clerk.user.createEmailAddress).not.toHaveBeenCalled();
+  });
+
+  it("opens the form from Edit, hiding the Edit button and the current email", async () => {
+    render(<EmailSection />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Edit email" }));
+
+    expect(
+      screen.getByRole("textbox", { name: "New email" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Edit email" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText("old@example.com")).not.toBeInTheDocument();
+  });
+
+  it("clears what was typed and closes on Cancel, changing nothing", async () => {
+    render(<EmailSection />);
+    await userEvent.click(screen.getByRole("button", { name: "Edit email" }));
+    await userEvent.type(
+      screen.getByRole("textbox", { name: "New email" }),
+      "new@example.com",
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(screen.getByText("old@example.com")).toBeInTheDocument();
+    expect(clerk.user.createEmailAddress).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Edit email" }));
+    expect(screen.getByRole("textbox", { name: "New email" })).toHaveValue("");
   });
 });

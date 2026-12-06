@@ -2,9 +2,9 @@ import { useUser as useClerkUser } from "@clerk/react";
 import { Spinner } from "@heroui/react";
 import { PageHeader } from "@/components/PageHeader";
 import { DeleteAccountSection } from "@/features/User/DeleteAccountSection";
+import { DetailsSection } from "@/features/User/DetailsSection";
 import { EmailSection } from "@/features/User/EmailSection";
 import { PasswordSection } from "@/features/User/PasswordSection";
-import { UserForm } from "@/features/User/UserForm";
 import { useUser } from "@/queries/useUser";
 import { Card } from "@/ui";
 
@@ -27,33 +27,17 @@ export function User() {
       {isPending && <Spinner />}
       {error && <p className="text-danger">Unable to load your details.</p>}
       {!isPending && !error && (
-        <Card>
-          <p className="text-xs font-medium tracking-wide text-muted uppercase">
-            Your details
-          </p>
-
-          <UserForm
-            user={user ?? null}
-            name={{
-              firstName: clerkUser?.firstName ?? "",
-              lastName: clerkUser?.lastName ?? "",
-            }}
-          />
-        </Card>
+        <DetailsSection
+          user={user ?? null}
+          name={{
+            firstName: clerkUser?.firstName ?? "",
+            lastName: clerkUser?.lastName ?? "",
+          }}
+        />
       )}
 
-      <Card>
-        <p className="text-xs font-medium tracking-wide text-muted uppercase">
-          Email
-        </p>
-        <EmailSection />
-      </Card>
-      <Card>
-        <p className="text-xs font-medium tracking-wide text-muted uppercase">
-          Password
-        </p>
-        <PasswordSection />
-      </Card>
+      <EmailSection />
+      <PasswordSection />
       <Card>
         <p className="text-xs font-medium tracking-wide text-muted uppercase">
           Delete account

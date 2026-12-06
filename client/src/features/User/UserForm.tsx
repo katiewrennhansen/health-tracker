@@ -6,7 +6,6 @@ import {
   accountDetailsSchema,
 } from "@health-tracker/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useUserMutations } from "@/queries/useUserMutations";
 import { Button, FormNumberField, FormTextField, toast } from "@/ui";
@@ -36,18 +35,18 @@ type UserFormProps = {
   user: User | null;
   /** The user's name, from Clerk. */
   name: { firstName: string; lastName: string };
+  /** Closes the form: after a successful save, or on Cancel. */
+  onClose: () => void;
 };
 
 /**
  * Name, age, height, weight and location. The name is saved to Clerk (where it lives) and the rest
- * to our database, which creates the profile the first time. If either fails, the form keeps what
- * was typed and says which part didn't save.
+ * to our database, which creates the profile the first time. If either fails, the form stays open
+ * with what was typed and says which part didn't save. Cancel throws away the changes and closes it.
  */
-export function UserForm({ user, name }: UserFormProps) {
+export function UserForm({ user, name, onClose }: UserFormProps) {
   const { user: clerkUser } = useClerkUser();
   const { saveUser } = useUserMutations();
-  // A profile exists once it's been loaded or saved; until then Save works without any changes.
-  const [hasSaved, setHasSaved] = useState(false);
   const {
     control,
     handleSubmit,
@@ -83,10 +82,13 @@ export function UserForm({ user, name }: UserFormProps) {
     }
 
     if (failed) return;
-    // The saved values become the new baseline, so the form isn't "changed" any more.
-    reset(values);
-    setHasSaved(true);
     toast.success("Account details saved.");
+    onClose();
+  };
+
+  const cancel = () => {
+    reset();
+    onClose();
   };
 
   return (
@@ -162,11 +164,14 @@ export function UserForm({ user, name }: UserFormProps) {
           emptyAsNull
         />
       </div>
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-2">
+        <Button variant="outline" onPress={cancel} isDisabled={isSubmitting}>
+          Cancel
+        </Button>
         {/* A new profile can be saved straight away, e.g. with just the name from sign-up. */}
         <Button
           type="submit"
-          isDisabled={isSubmitting || ((user !== null || hasSaved) && !isDirty)}
+          isDisabled={isSubmitting || (user !== null && !isDirty)}
           isLoading={isSubmitting}
         >
           Save details
