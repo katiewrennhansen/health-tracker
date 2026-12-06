@@ -99,6 +99,13 @@
       "when": 1796403264497,
       "tag": "0013_names_and_email_in_clerk",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796407747977,
+      "tag": "0014_create_daily_advice",
+      "breakpoints": true
     }
   ]
 }

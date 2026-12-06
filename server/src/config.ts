@@ -19,6 +19,10 @@ const envSchema = z.object({
     .string()
     .default("http://localhost:5173")
     .transform((value) => value.split(",").map((origin) => origin.trim())),
+  /** OpenAI API key for writing the advice. Server only: it must never reach the client. */
+  OPENAI_API_KEY: z.string().startsWith("sk-"),
+  /** The model that writes the advice. */
+  OPENAI_MODEL: z.string().min(1).default("gpt-5.4-mini"),
 });
 
 const parsed = envSchema.safeParse(process.env);

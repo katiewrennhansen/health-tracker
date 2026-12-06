@@ -49,6 +49,8 @@ export const adviceSchema = z.strictObject({
   levelNumber: z.int().min(1).max(4),
   headline: z.string(),
   summary: z.string(),
+  /** A concrete session for today that fits the readiness level. */
+  suggestedSession: z.string(),
   factors: z.array(factorSchema),
   /** Whether today's check-in has been done (the advice is less complete without it). */
   hasCheckedInToday: z.boolean(),
@@ -61,6 +63,19 @@ export const adviceSchema = z.strictObject({
     /** `sevenDayTotal / weeklyAverage`, or null with no earlier load to compare. */
     ratio: z.number().min(0).nullable(),
   }),
+});
+
+/**
+ * The wording the LLM writes for advice whose readiness the rules have already decided. The model
+ * never picks the readiness level; it only explains it and suggests a session to match.
+ */
+export const adviceTextSchema = z.strictObject({
+  /** A few words, e.g. "Keep it light today". */
+  headline: z.string().trim().min(1).max(60),
+  /** One to three sentences on why, from the factors. */
+  summary: z.string().trim().min(1).max(400),
+  /** A concrete session for today, e.g. "30–40 min easy run or ride, effort 3–4 out of 10". */
+  suggestedSession: z.string().trim().min(1).max(200),
 });
 
 /**
@@ -82,3 +97,4 @@ export type FactorEffect = z.infer<typeof factorEffectSchema>;
 export type Factor = z.infer<typeof factorSchema>;
 export type DayLoad = z.infer<typeof dayLoadSchema>;
 export type Advice = z.infer<typeof adviceSchema>;
+export type AdviceText = z.infer<typeof adviceTextSchema>;

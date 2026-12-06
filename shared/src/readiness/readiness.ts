@@ -1,7 +1,7 @@
 /**
- * Today's readiness (rest, easy, moderate or go) and the headline and summary explaining it, worked
- * out from the factors. This is the rules-only version of the advice: it always works, so an
- * LLM-written version can be checked against it later.
+ * Today's readiness (rest, easy, moderate or go), the headline and summary explaining it, and a
+ * suggested session, worked out from the factors. This is the rules-only version of the advice: it
+ * always works, so the server falls back to it when the LLM can't write the wording.
  */
 import { parseISO } from "date-fns";
 import {
@@ -41,6 +41,27 @@ const closingLines: Record<Readiness, string> = {
   go: "A good day for a quality session.",
 };
 
+const sessions: Record<Readiness, string> = {
+  rest: "No training today. Rest and recover.",
+  easy: "20–30 min easy walk, ride or swim, effort 2–3 out of 10",
+  moderate: "40–60 min steady session, effort 5–6 out of 10",
+  go: "Your planned session; hard efforts are fine, effort 7–8 out of 10",
+};
+
+/** Whether an illness is active today (it limits readiness or forces rest). */
+export const isUnwell = (factors: readonly Factor[]) =>
+  factors.some((f) => f.key === "illness" && f.effect !== "none");
+
+/** The session for the level, except that any active illness means no exercise at all. */
+const suggestedSessionFor = (
+  readiness: Readiness,
+  factors: readonly Factor[],
+) => {
+  return isUnwell(factors)
+    ? "No exercise today, not even a walk. Rest until you feel better."
+    : sessions[readiness];
+};
+
 /** "a", "a and b", "a, b and c". */
 const joinReasons = (reasons: readonly string[]) => {
   if (reasons.length <= 1) return reasons.join("");
@@ -75,6 +96,7 @@ export const assessReadiness = (
     levelNumber: readinessLevels.indexOf(readiness) + 1,
     headline: headlines[readiness],
     summary: summaryFor(readiness, factors),
+    suggestedSession: suggestedSessionFor(readiness, factors),
     factors,
     hasCheckedInToday: inputs.checkIns.some((c) => c.date === toIsoDay(today)),
     trainingLoad: {

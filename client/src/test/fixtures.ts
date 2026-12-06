@@ -9,6 +9,7 @@ export const adviceFixture: Advice = {
   headline: "Keep it light today",
   summary:
     "You slept under 8 hours and you had 3 drinks last night. An easy day now sets up a better week.",
+  suggestedSession: "20–30 min easy walk, ride or swim, effort 2–3 out of 10",
   hasCheckedInToday: true,
   factors: [
     {
