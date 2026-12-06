@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Table, type TableColumn, type TableLoadMore } from "./Table";
 
@@ -51,6 +52,48 @@ describe("Table", () => {
     expect(screen.getByText("No check-ins yet.")).toBeInTheDocument();
   });
 
+  it("shows the error message in place of the empty message when there's an error", () => {
+    render(
+      <Table
+        aria-label="Check-ins"
+        columns={columns}
+        emptyMessage="No check-ins yet."
+        error={new Error("500")}
+        errorMessage="Unable to load your check-ins."
+      >
+        {/* A failed load has no rows. */}
+        {[]}
+      </Table>,
+    );
+
+    expect(screen.getByText("Unable to load your check-ins.")).toHaveClass(
+      "text-danger",
+    );
+    expect(screen.queryByText("No check-ins yet.")).not.toBeInTheDocument();
+  });
+
+  it("shows the rows, not the error message, when there's no error", () => {
+    render(
+      <Table
+        aria-label="Check-ins"
+        columns={columns}
+        emptyMessage="No check-ins yet."
+        error={null}
+        errorMessage="Unable to load your check-ins."
+      >
+        <Table.Row id="r1">
+          <Table.Cell>Mon</Table.Cell>
+          <Table.Cell>7.5 h</Table.Cell>
+        </Table.Row>
+      </Table>,
+    );
+
+    expect(screen.getByRole("rowheader", { name: "Mon" })).toBeInTheDocument();
+    expect(
+      screen.queryByText("Unable to load your check-ins."),
+    ).not.toBeInTheDocument();
+  });
+
   it("scrolls the rows inside itself, with the header row kept in view", () => {
     renderTable([{ id: "1", day: "Mon", sleep: "7.5 h" }]);
     const table = screen.getByRole("grid", { name: "Check-ins" });
@@ -62,6 +105,7 @@ describe("Table", () => {
   });
 
   describe("with loadMore", () => {
+    const retry = vi.fn();
     const renderLoading = (loadMore: Partial<TableLoadMore>) => {
       const watchEnd = vi.fn();
       render(
@@ -73,6 +117,8 @@ describe("Table", () => {
             watchEnd,
             hasNextPage: false,
             isFetchingNextPage: false,
+            isFetchNextPageError: false,
+            retry,
             ...loadMore,
           }}
         >
@@ -109,6 +155,23 @@ describe("Table", () => {
       const watchEnd = renderLoading({ hasNextPage: false });
 
       expect(watchEnd).not.toHaveBeenCalled();
+    });
+
+    it("keeps the loaded rows when the next page fails, and offers to try again", async () => {
+      const watchEnd = renderLoading({
+        hasNextPage: true,
+        isFetchNextPageError: true,
+      });
+
+      expect(
+        screen.getByRole("rowheader", { name: "Nov 20" }),
+      ).toBeInTheDocument();
+      expect(screen.getByText("Couldn't load more.")).toBeInTheDocument();
+      // No marker, so a failing page isn't requested again and again.
+      expect(watchEnd).not.toHaveBeenCalled();
+
+      await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+      expect(retry).toHaveBeenCalledOnce();
     });
   });
 });

@@ -14,6 +14,7 @@ const data = vi.hoisted(() => ({
     error: null as Error | null,
   },
   checkedInToday: true,
+  checkInsError: null as Error | null,
   injuries: [] as Injury[],
 }));
 // The name comes from Clerk's user.
@@ -22,6 +23,7 @@ vi.mock("@/queries/useAdvice", () => ({ useAdvice: () => data.advice }));
 vi.mock("@/queries/useCheckIns", () => ({
   useCheckIns: () => ({
     todayCheckIn: data.checkedInToday ? { id: "c1" } : undefined,
+    error: data.checkInsError,
   }),
 }));
 const useInjuries = vi.hoisted(() => vi.fn());
@@ -54,11 +56,37 @@ beforeEach(() => {
   data.user = null;
   data.advice = { data: adviceFixture, isPending: false, error: null };
   data.checkedInToday = true;
+  data.checkInsError = null;
   data.injuries = [];
   useInjuries.mockImplementation(() => ({ data: data.injuries }));
 });
 
 describe("Today", () => {
+  it("warns when today's check-in, illnesses or injuries couldn't load, instead of hiding them", () => {
+    useInjuries.mockImplementation(() => ({
+      data: undefined,
+      error: new Error("500"),
+    }));
+    render(<Today />);
+
+    expect(
+      screen.getByText("Some of today's information couldn't load"),
+    ).toBeInTheDocument();
+  });
+
+  it("doesn't offer the check-in when whether it's done couldn't be loaded", () => {
+    data.checkedInToday = false;
+    data.checkInsError = new Error("500");
+    render(<Today />);
+
+    expect(
+      screen.getByText("Some of today's information couldn't load"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /start check-in/i }),
+    ).not.toBeInTheDocument();
+  });
+
   it("greets the user by first name", () => {
     data.user = { firstName: "Sam" };
     render(<Today />);

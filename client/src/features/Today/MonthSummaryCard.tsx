@@ -15,11 +15,25 @@ const dateFilters = {
 
 /** Totals for the month so far: workouts, time training, and days travelling, injured and ill. */
 export function MonthSummaryCard() {
-  const { data: activities = [] } = useActivities(dateFilters);
-  const { data: alcohol = [] } = useAlcohol(dateFilters);
-  const { data: illnesses = [] } = useIllnesses(dateFilters);
-  const { data: injuries = [] } = useInjuries(dateFilters);
-  const { data: travel = [] } = useTravel(dateFilters);
+  const activitiesQuery = useActivities(dateFilters);
+  const alcoholQuery = useAlcohol(dateFilters);
+  const illnessesQuery = useIllnesses(dateFilters);
+  const injuriesQuery = useInjuries(dateFilters);
+  const travelQuery = useTravel(dateFilters);
+  const { data: activities = [] } = activitiesQuery;
+  const { data: alcohol = [] } = alcoholQuery;
+  const { data: illnesses = [] } = illnessesQuery;
+  const { data: injuries = [] } = injuriesQuery;
+  const { data: travel = [] } = travelQuery;
+  // A list that couldn't load at all (not just a failed refresh of one that has): without this
+  // the totals would show as zero.
+  const failed = [
+    activitiesQuery,
+    alcoholQuery,
+    illnessesQuery,
+    injuriesQuery,
+    travelQuery,
+  ].some((query) => query.error && query.data === undefined);
 
   const trainingMinutes = activities.reduce(
     (sum, activity) => sum + activity.durationMinutes,
@@ -48,6 +62,21 @@ export function MonthSummaryCard() {
     { label: "Days injured", value: String(injuryDays) },
     { label: "Days ill", value: String(illnessDays) },
   ];
+
+  if (failed) {
+    return (
+      <Card className="h-full">
+        <div className="flex flex-col gap-4">
+          <h2 className="text-xs font-medium tracking-wide text-muted uppercase">
+            {format(new Date(), "MMMM")} so far
+          </h2>
+          <p className="text-sm text-danger">
+            Unable to load this month's totals. Refresh the page to try again.
+          </p>
+        </div>
+      </Card>
+    );
+  }
 
   return (
     <Card className="h-full">

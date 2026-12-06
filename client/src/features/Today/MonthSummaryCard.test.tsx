@@ -40,6 +40,21 @@ beforeEach(() => {
 });
 
 describe("MonthSummaryCard", () => {
+  it("says when the month's entries couldn't load, instead of showing zeros", () => {
+    useActivities.mockImplementation(() => ({
+      data: undefined,
+      error: new Error("500"),
+    }));
+    render(<MonthSummaryCard />);
+
+    expect(
+      screen.getByText(
+        "Unable to load this month's totals. Refresh the page to try again.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Workouts")).not.toBeInTheDocument();
+  });
+
   it("is titled with the current month", () => {
     render(<MonthSummaryCard />);
     expect(

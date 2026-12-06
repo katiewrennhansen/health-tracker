@@ -56,13 +56,26 @@ export const usePaginatedList = <T>({
       lastPage.length < pageSize ? undefined : allPages.length * pageSize,
   });
 
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
+  const {
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = query;
 
   // A callback ref, so it starts watching when the element mounts and stops when it unmounts. It's
   // rebuilt after each page loads, which checks again whether the end is still in view.
   const watchEnd = useCallback(
     (element: HTMLElement | null) => {
-      if (!element || !hasNextPage || isFetchingNextPage) return;
+      // Not after a failed page either: "Try again" retries it, so a failing request doesn't loop.
+      if (
+        !element ||
+        !hasNextPage ||
+        isFetchingNextPage ||
+        isFetchNextPageError
+      ) {
+        return;
+      }
       const observer = new IntersectionObserver(
         ([entry]) => {
           if (entry?.isIntersecting) void fetchNextPage();
@@ -73,19 +86,23 @@ export const usePaginatedList = <T>({
       observer.observe(element);
       return () => observer.disconnect();
     },
-    [hasNextPage, isFetchingNextPage, fetchNextPage],
+    [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage],
   );
 
   const loadMore: TableLoadMore = {
     watchEnd,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
+    retry: () => void fetchNextPage(),
   };
 
   return {
     items: query.data?.pages.flat() ?? [],
     isPending: query.isPending,
-    error: query.error,
+    // Only when nothing could be loaded. A failed next page (`loadMore.isFetchNextPageError`) or
+    // background refresh keeps showing the rows already loaded.
+    error: query.isLoadingError ? query.error : null,
     loadMore,
   };
 };

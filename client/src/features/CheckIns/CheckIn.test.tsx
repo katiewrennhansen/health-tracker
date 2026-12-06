@@ -103,12 +103,14 @@ describe("CheckIn", () => {
     expect(screen.queryByText("Past week")).not.toBeInTheDocument();
   });
 
-  it("says when check-ins fail to load, without the table", () => {
+  it("says when check-ins fail to load, inside the past-week table", () => {
     data.checkIns = { data: [], isPending: false, error: new Error("Boom") };
     render(<CheckIn />);
 
-    expect(screen.getByText("Unable to load check-ins.")).toBeInTheDocument();
-    expect(screen.queryByText("Past week")).not.toBeInTheDocument();
+    expect(screen.getByText("Past week")).toBeInTheDocument();
+    expect(
+      screen.getByText("Unable to load your check-ins."),
+    ).toBeInTheDocument();
   });
 
   it("opens the edit modal for a past check-in and closes it", async () => {

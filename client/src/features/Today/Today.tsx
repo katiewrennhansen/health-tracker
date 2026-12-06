@@ -17,6 +17,7 @@ import { today } from "@/utils/utils";
 import { PageHeader } from "@/components/PageHeader";
 import { CheckInSuccessBanner } from "@/components/CheckInSucessBanner";
 import { useCheckIns } from "@/queries/useCheckIns";
+import { Alert } from "@/ui";
 
 /** Just today: the server returns only injuries and illnesses still going on it. */
 const dateFilters = { startDate: today(), endDate: today() };
@@ -25,9 +26,21 @@ export function Today() {
   // The name lives in Clerk.
   const { user } = useClerkUser();
   const { data: advice, isPending, error } = useAdvice();
-  const { todayCheckIn } = useCheckIns(dateFilters);
-  const { data: activeInjuries = [] } = useInjuries(dateFilters);
-  const { data: activeIllnesses = [] } = useIllnesses(dateFilters);
+  const checkInsQuery = useCheckIns(dateFilters);
+  const injuriesQuery = useInjuries(dateFilters);
+  const illnessesQuery = useIllnesses(dateFilters);
+  const { todayCheckIn } = checkInsQuery;
+  const { data: activeInjuries = [] } = injuriesQuery;
+  const { data: activeIllnesses = [] } = illnessesQuery;
+  // Lists that couldn't load at all. Their banners would otherwise just be missing: no illness or
+  // injury warning, or "Start check-in" when it's already done.
+  const checkInsFailed =
+    Boolean(checkInsQuery.error) && checkInsQuery.data === undefined;
+  const bannersFailed =
+    checkInsFailed ||
+    [injuriesQuery, illnessesQuery].some(
+      (query) => query.error && query.data === undefined,
+    );
 
   const [checkInModalOpen, setCheckInModalOpen] = useState(false);
 
@@ -37,11 +50,19 @@ export function Today() {
         displayDate
         title={user?.firstName ? `Hi ${user.firstName}!` : "Hi!"}
       />
-      {!todayCheckIn ? (
-        <CheckInBanner onStartCheckIn={() => setCheckInModalOpen(true)} />
-      ) : (
-        <CheckInSuccessBanner />
+      {bannersFailed && (
+        <Alert
+          status="danger"
+          title="Some of today's information couldn't load"
+          description="Your check-in, illness or injury status may be missing. Refresh the page to try again."
+        />
       )}
+      {!checkInsFailed &&
+        (!todayCheckIn ? (
+          <CheckInBanner onStartCheckIn={() => setCheckInModalOpen(true)} />
+        ) : (
+          <CheckInSuccessBanner />
+        ))}
 
       {activeIllnesses.map((illness) => (
         <IllnessBanner key={illness.id} illness={illness} />

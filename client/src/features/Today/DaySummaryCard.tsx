@@ -25,12 +25,28 @@ const dateFilters = {
 
 export function DaySummaryCard() {
   const navigate = useNavigate();
-  const { data: activities = [] } = useActivities(dateFilters);
-  const { data: alcohol = [] } = useAlcohol(dateFilters);
-  const { todayCheckIn } = useCheckIns(dateFilters);
-  const { data: illnesses = [] } = useIllnesses(dateFilters);
-  const { data: injuries = [] } = useInjuries(dateFilters);
-  const { data: travel = [] } = useTravel(dateFilters);
+  const activitiesQuery = useActivities(dateFilters);
+  const alcoholQuery = useAlcohol(dateFilters);
+  const checkInsQuery = useCheckIns(dateFilters);
+  const illnessesQuery = useIllnesses(dateFilters);
+  const injuriesQuery = useInjuries(dateFilters);
+  const travelQuery = useTravel(dateFilters);
+  const { data: activities = [] } = activitiesQuery;
+  const { data: alcohol = [] } = alcoholQuery;
+  const { todayCheckIn } = checkInsQuery;
+  const { data: illnesses = [] } = illnessesQuery;
+  const { data: injuries = [] } = injuriesQuery;
+  const { data: travel = [] } = travelQuery;
+  // A list that couldn't load at all (not just a failed refresh of one that has): without this
+  // the card would look like nothing was logged.
+  const failed = [
+    activitiesQuery,
+    alcoholQuery,
+    checkInsQuery,
+    illnessesQuery,
+    injuriesQuery,
+    travelQuery,
+  ].some((query) => query.error && query.data === undefined);
 
   const [editing, setEditing] = useState<DayEntry>();
 
@@ -39,6 +55,21 @@ export function DaySummaryCard() {
     today(),
   );
   const close = () => setEditing(undefined);
+
+  if (failed) {
+    return (
+      <Card className="h-full">
+        <div className="flex flex-col gap-4">
+          <h2 className="text-xs font-medium tracking-wide text-muted uppercase">
+            {format(new Date(), "EEEE, MMM d")}
+          </h2>
+          <p className="text-sm text-danger">
+            Unable to load today's entries. Refresh the page to try again.
+          </p>
+        </div>
+      </Card>
+    );
+  }
 
   return (
     <Card className="h-full">

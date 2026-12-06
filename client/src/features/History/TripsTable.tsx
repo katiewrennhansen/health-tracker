@@ -50,9 +50,6 @@ export function TripsTable({ dates }: TripsTableProps) {
   };
 
   if (isPending) return <Spinner />;
-  if (error) {
-    return <p className="text-danger">Unable to load your trips.</p>;
-  }
 
   return (
     <>
@@ -65,6 +62,8 @@ export function TripsTable({ dates }: TripsTableProps) {
           aria-label="Trips"
           columns={columns}
           emptyMessage="No trips logged."
+          error={error}
+          errorMessage="Unable to load your trips."
           contentClassName="min-w-[760px]"
           loadMore={loadMore}
         >

@@ -41,9 +41,6 @@ export function AlcoholTable({ dates }: AlcoholTableProps) {
   };
 
   if (isPending) return <Spinner />;
-  if (error) {
-    return <p className="text-danger">Unable to load your alcohol entries.</p>;
-  }
 
   return (
     <>
@@ -56,6 +53,8 @@ export function AlcoholTable({ dates }: AlcoholTableProps) {
           aria-label="Alcohol"
           columns={columns}
           emptyMessage="No drinks logged."
+          error={error}
+          errorMessage="Unable to load your alcohol entries."
           contentClassName="min-w-[400px]"
           loadMore={loadMore}
         >
