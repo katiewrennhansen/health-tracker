@@ -14,7 +14,7 @@ import { useIllnesses } from "@/queries/useIllnesses";
 import { useInjuries } from "@/queries/useInjuries";
 import { useTravel } from "@/queries/useTravel";
 import { useCheckIns } from "@/queries/useCheckIns";
-import { Button, Card } from "@/ui";
+import { Button, Card, DaySummarySkeleton } from "@/ui";
 import { type DayEntry, entriesForDay } from "@/utils/daySummaryUtils";
 import { hours, today } from "@/utils/utils";
 
@@ -25,12 +25,27 @@ const dateFilters = {
 
 export function DaySummaryCard() {
   const navigate = useNavigate();
-  const { data: activities = [] } = useActivities(dateFilters);
-  const { data: alcohol = [] } = useAlcohol(dateFilters);
-  const { todayCheckIn } = useCheckIns(dateFilters);
-  const { data: illnesses = [] } = useIllnesses(dateFilters);
-  const { data: injuries = [] } = useInjuries(dateFilters);
-  const { data: travel = [] } = useTravel(dateFilters);
+  const activitiesQuery = useActivities(dateFilters);
+  const alcoholQuery = useAlcohol(dateFilters);
+  const checkInsQuery = useCheckIns(dateFilters);
+  const illnessesQuery = useIllnesses(dateFilters);
+  const injuriesQuery = useInjuries(dateFilters);
+  const travelQuery = useTravel(dateFilters);
+  const { data: activities = [] } = activitiesQuery;
+  const { data: alcohol = [] } = alcoholQuery;
+  const { todayCheckIn } = checkInsQuery;
+  const { data: illnesses = [] } = illnessesQuery;
+  const { data: injuries = [] } = injuriesQuery;
+  const { data: travel = [] } = travelQuery;
+  // Show the skeleton until every list has loaded, so the card doesn't fill in piece by piece.
+  const isPending = [
+    activitiesQuery,
+    alcoholQuery,
+    checkInsQuery,
+    illnessesQuery,
+    injuriesQuery,
+    travelQuery,
+  ].some((query) => query.isPending);
 
   const [editing, setEditing] = useState<DayEntry>();
 
@@ -39,6 +54,8 @@ export function DaySummaryCard() {
     today(),
   );
   const close = () => setEditing(undefined);
+
+  if (isPending) return <DaySummarySkeleton />;
 
   return (
     <Card className="h-full">

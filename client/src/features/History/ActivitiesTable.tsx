@@ -1,10 +1,10 @@
 import type { Activity } from "@health-tracker/shared";
 import { PencilIcon, TrashIcon } from "@heroicons/react/24/solid";
-import { Button, Spinner, toast } from "@heroui/react";
+import { Button, toast } from "@heroui/react";
 import { useState } from "react";
 import { usePaginatedActivities } from "@/queries/usePaginatedActivities";
 import { ActivityModal } from "@/components/ActivityModal";
-import { Card, type TableColumn, Table } from "@/ui";
+import { Card, SkeletonTable, Table, type TableColumn } from "@/ui";
 import { useActivitiesMutation } from "@/queries/useActivitiesMutations";
 import { type DateRange, formatDate } from "@/utils/utils";
 
@@ -45,7 +45,11 @@ export function ActivitiesTable({ dates }: ActivitiesTableProps) {
     }
   };
 
-  if (isPending) return <Spinner />;
+  if (isPending) {
+    return (
+      <SkeletonTable columns={columns.length} className="min-h-72 flex-1" />
+    );
+  }
   if (error) {
     return <p className="text-danger">Unable to load your activities.</p>;
   }

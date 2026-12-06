@@ -1,5 +1,4 @@
 import type { CheckIn as CheckInEntry } from "@health-tracker/shared";
-import { Spinner } from "@heroui/react";
 import { useState } from "react";
 import { CheckInSuccessBanner } from "@/components/CheckInSucessBanner";
 import { CheckInForm } from "@/features/CheckIns/CheckInForm";
@@ -7,7 +6,7 @@ import { PastWeekTable } from "@/features/CheckIns/PastWeekTable";
 import { usePaginatedCheckIns } from "@/queries/usePaginatedCheckIns";
 import { CheckInModal } from "@/components/CheckInModal";
 import { PageHeader } from "@/components/PageHeader";
-import { Card } from "@/ui";
+import { Card, CheckInSkeleton } from "@/ui";
 import { today } from "@/utils/utils";
 
 /**
@@ -44,7 +43,7 @@ export function CheckIn() {
               <CheckInForm displayGrid />
             </Card>
           ))}
-        {isPending && <Spinner />}
+        {isPending && <CheckInSkeleton />}
         {error && <p className="text-danger">Unable to load check-ins.</p>}
         {!isPending && !error && (
           <PastWeekTable

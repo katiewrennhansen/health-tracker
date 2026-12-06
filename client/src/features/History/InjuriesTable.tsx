@@ -1,11 +1,11 @@
 import type { Injury } from "@health-tracker/shared";
 import { PencilIcon, TrashIcon } from "@heroicons/react/24/solid";
-import { Button, Chip, Spinner, toast } from "@heroui/react";
+import { Button, Chip, toast } from "@heroui/react";
 import { useState } from "react";
 import { usePaginatedInjuries } from "@/queries/usePaginatedInjuries";
 import { InjuryModal } from "@/components/InjuryModal";
 import { useInjuriesMutations } from "@/queries/useInjuriesMutations";
-import { Card, type TableColumn, Table } from "@/ui";
+import { Card, SkeletonTable, Table, type TableColumn } from "@/ui";
 import { type DateRange, formatDate } from "@/utils/utils";
 
 type InjuriesTableProps = {
@@ -45,7 +45,11 @@ export function InjuriesTable({ dates }: InjuriesTableProps) {
     }
   };
 
-  if (isPending) return <Spinner />;
+  if (isPending) {
+    return (
+      <SkeletonTable columns={columns.length} className="min-h-72 flex-1" />
+    );
+  }
   if (error) {
     return <p className="text-danger">Unable to load your injuries.</p>;
   }

@@ -17,10 +17,14 @@ const data = vi.hoisted(() => ({
   activities: [] as Activity[],
   alcohol: [] as Alcohol[],
   injuries: [] as Injury[],
+  checkInsPending: false,
   navigate: vi.fn(),
 }));
 vi.mock("@/queries/useCheckIns", () => ({
-  useCheckIns: () => ({ todayCheckIn: data.checkIn }),
+  useCheckIns: () => ({
+    todayCheckIn: data.checkIn,
+    isPending: data.checkInsPending,
+  }),
 }));
 vi.mock("@/queries/useActivities", () => ({
   useActivities: () => ({ data: data.activities }),
@@ -57,6 +61,7 @@ const stamps = {
 };
 
 beforeEach(() => {
+  data.checkInsPending = false;
   data.checkIn = undefined;
   data.activities = [];
   data.alcohol = [];
@@ -65,6 +70,17 @@ beforeEach(() => {
 });
 
 describe("DaySummaryCard", () => {
+  it("shows a loading skeleton until all of today's entries have loaded", () => {
+    data.checkInsPending = true;
+    render(<DaySummaryCard />);
+
+    expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
+    expect(screen.queryByText("Not done yet today")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Add to this day" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("summarises this morning's check-in, or says it isn't done", () => {
     const { unmount } = render(<DaySummaryCard />);
     expect(screen.getByText("Not done yet today")).toBeInTheDocument();

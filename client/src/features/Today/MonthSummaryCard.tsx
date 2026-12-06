@@ -4,7 +4,7 @@ import { useAlcohol } from "@/queries/useAlcohol";
 import { useIllnesses } from "@/queries/useIllnesses";
 import { useInjuries } from "@/queries/useInjuries";
 import { useTravel } from "@/queries/useTravel";
-import { Card } from "@/ui";
+import { Card, MonthSummarySkeleton } from "@/ui";
 import { formatDuration } from "@/utils/daySummaryUtils";
 import { countDays, firstDayOfMonth, today } from "@/utils/utils";
 
@@ -15,11 +15,24 @@ const dateFilters = {
 
 /** Totals for the month so far: workouts, time training, and days travelling, injured and ill. */
 export function MonthSummaryCard() {
-  const { data: activities = [] } = useActivities(dateFilters);
-  const { data: alcohol = [] } = useAlcohol(dateFilters);
-  const { data: illnesses = [] } = useIllnesses(dateFilters);
-  const { data: injuries = [] } = useInjuries(dateFilters);
-  const { data: travel = [] } = useTravel(dateFilters);
+  const activitiesQuery = useActivities(dateFilters);
+  const alcoholQuery = useAlcohol(dateFilters);
+  const illnessesQuery = useIllnesses(dateFilters);
+  const injuriesQuery = useInjuries(dateFilters);
+  const travelQuery = useTravel(dateFilters);
+  const { data: activities = [] } = activitiesQuery;
+  const { data: alcohol = [] } = alcoholQuery;
+  const { data: illnesses = [] } = illnessesQuery;
+  const { data: injuries = [] } = injuriesQuery;
+  const { data: travel = [] } = travelQuery;
+  // Show the skeleton until every list has loaded, so the totals don't change as they arrive.
+  const isPending = [
+    activitiesQuery,
+    alcoholQuery,
+    illnessesQuery,
+    injuriesQuery,
+    travelQuery,
+  ].some((query) => query.isPending);
 
   const trainingMinutes = activities.reduce(
     (sum, activity) => sum + activity.durationMinutes,
@@ -48,6 +61,8 @@ export function MonthSummaryCard() {
     { label: "Days injured", value: String(injuryDays) },
     { label: "Days ill", value: String(illnessDays) },
   ];
+
+  if (isPending) return <MonthSummarySkeleton />;
 
   return (
     <Card className="h-full">

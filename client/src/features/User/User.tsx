@@ -1,12 +1,11 @@
 import { useUser as useClerkUser } from "@clerk/react";
-import { Spinner } from "@heroui/react";
 import { PageHeader } from "@/components/PageHeader";
 import { DeleteAccountSection } from "@/features/User/DeleteAccountSection";
 import { DetailsSection } from "@/features/User/DetailsSection";
 import { EmailSection } from "@/features/User/EmailSection";
 import { PasswordSection } from "@/features/User/PasswordSection";
 import { useUser } from "@/queries/useUser";
-import { Card } from "@/ui";
+import { AccountDetailsSkeleton, Card } from "@/ui";
 
 /**
  * The one place to manage the account: the name and profile (age, height, weight, location), the
@@ -24,7 +23,7 @@ export function User() {
         description="Your details, sign-in email and password. Age, height, weight and location are optional."
       />
 
-      {isPending && <Spinner />}
+      {isPending && <AccountDetailsSkeleton />}
       {error && <p className="text-danger">Unable to load your details.</p>}
       {!isPending && !error && (
         <DetailsSection
