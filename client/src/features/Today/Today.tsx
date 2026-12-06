@@ -1,5 +1,4 @@
 import { useUser as useClerkUser } from "@clerk/react";
-import { Spinner } from "@heroui/react";
 import { useState } from "react";
 import { CheckInModal } from "@/components/CheckInModal";
 import { CheckInBanner } from "@/features/Today/CheckInBanner";
@@ -17,7 +16,7 @@ import { today } from "@/utils/utils";
 import { PageHeader } from "@/components/PageHeader";
 import { CheckInSuccessBanner } from "@/components/CheckInSucessBanner";
 import { useCheckIns } from "@/queries/useCheckIns";
-import { Alert } from "@/ui";
+import { Alert, TodaySkeleton } from "@/ui";
 
 /** Just today: the server returns only injuries and illnesses still going on it. */
 const dateFilters = { startDate: today(), endDate: today() };
@@ -71,7 +70,7 @@ export function Today() {
         <InjuryBanner key={injury.id} injury={injury} />
       ))}
 
-      {isPending && <Spinner />}
+      {isPending && <TodaySkeleton />}
       {error && <p className="text-danger">Unable to load today's advice.</p>}
       {advice && (
         <>

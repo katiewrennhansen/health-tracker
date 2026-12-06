@@ -122,10 +122,14 @@ export default tseslint.config(
     },
   },
 
-  // ui/form wraps the ui inputs one folder up (e.g. FormNumberField uses ../NumberField). It can't
-  // import them from '@/ui', which would be circular, so `../` is allowed here only.
+  // ui/form and ui/skeletons build on the ui components one folder up (e.g. FormNumberField uses
+  // ../NumberField, SkeletonTable uses ../Card). They can't import them from '@/ui', which would be
+  // circular, so `../` is allowed here only.
   {
-    files: ["client/src/ui/form/**/*.{ts,tsx}"],
+    files: [
+      "client/src/ui/form/**/*.{ts,tsx}",
+      "client/src/ui/skeletons/**/*.{ts,tsx}",
+    ],
     rules: {
       "no-restricted-imports": [
         "error",

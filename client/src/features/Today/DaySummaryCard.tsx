@@ -14,7 +14,7 @@ import { useIllnesses } from "@/queries/useIllnesses";
 import { useInjuries } from "@/queries/useInjuries";
 import { useTravel } from "@/queries/useTravel";
 import { useCheckIns } from "@/queries/useCheckIns";
-import { Button, Card } from "@/ui";
+import { Button, Card, DaySummarySkeleton } from "@/ui";
 import { type DayEntry, entriesForDay } from "@/utils/daySummaryUtils";
 import { hours, today } from "@/utils/utils";
 
@@ -37,16 +37,16 @@ export function DaySummaryCard() {
   const { data: illnesses = [] } = illnessesQuery;
   const { data: injuries = [] } = injuriesQuery;
   const { data: travel = [] } = travelQuery;
-  // A list that couldn't load at all (not just a failed refresh of one that has): without this
-  // the card would look like nothing was logged.
-  const failed = [
+  const queries = [
     activitiesQuery,
     alcoholQuery,
     checkInsQuery,
     illnessesQuery,
     injuriesQuery,
     travelQuery,
-  ].some((query) => query.error && query.data === undefined);
+  ];
+  const failed = queries.some((query) => query.error && query.data === undefined);
+  const isPending = queries.some((query) => query.isPending);
 
   const [editing, setEditing] = useState<DayEntry>();
 
@@ -70,6 +70,7 @@ export function DaySummaryCard() {
       </Card>
     );
   }
+  if (isPending) return <DaySummarySkeleton />;
 
   return (
     <Card className="h-full">

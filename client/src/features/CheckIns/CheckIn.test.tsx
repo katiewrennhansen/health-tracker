@@ -92,7 +92,7 @@ describe("CheckIn", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("shows only a spinner while check-ins load", () => {
+  it("shows only a loading skeleton while check-ins load", () => {
     data.checkIns = { data: [], isPending: true, error: null };
     render(<CheckIn />);
     expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();

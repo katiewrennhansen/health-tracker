@@ -1,11 +1,11 @@
 import type { Travel } from "@health-tracker/shared";
 import { PencilIcon, TrashIcon } from "@heroicons/react/24/solid";
-import { Button, Chip, Spinner, toast } from "@heroui/react";
+import { Button, Chip, toast } from "@heroui/react";
 import { useState } from "react";
 import { usePaginatedTravel } from "@/queries/usePaginatedTravel";
 import { TravelModal } from "@/components/TravelModal";
 import { useTravelMutations } from "@/queries/useTravelMutations";
-import { Card, type TableColumn, Table } from "@/ui";
+import { Card, SkeletonTable, Table, type TableColumn } from "@/ui";
 import { type DateRange, formatDate } from "@/utils/utils";
 
 type TripsTableProps = {
@@ -49,7 +49,11 @@ export function TripsTable({ dates }: TripsTableProps) {
     }
   };
 
-  if (isPending) return <Spinner />;
+  if (isPending) {
+    return (
+      <SkeletonTable columns={columns.length} className="min-h-72 flex-1" />
+    );
+  }
 
   return (
     <>

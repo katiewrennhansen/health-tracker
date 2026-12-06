@@ -4,7 +4,7 @@ import { useAlcohol } from "@/queries/useAlcohol";
 import { useIllnesses } from "@/queries/useIllnesses";
 import { useInjuries } from "@/queries/useInjuries";
 import { useTravel } from "@/queries/useTravel";
-import { Card } from "@/ui";
+import { Card, MonthSummarySkeleton } from "@/ui";
 import { formatDuration } from "@/utils/daySummaryUtils";
 import { countDays, firstDayOfMonth, today } from "@/utils/utils";
 
@@ -25,15 +25,15 @@ export function MonthSummaryCard() {
   const { data: illnesses = [] } = illnessesQuery;
   const { data: injuries = [] } = injuriesQuery;
   const { data: travel = [] } = travelQuery;
-  // A list that couldn't load at all (not just a failed refresh of one that has): without this
-  // the totals would show as zero.
-  const failed = [
+  const queries = [
     activitiesQuery,
     alcoholQuery,
     illnessesQuery,
     injuriesQuery,
     travelQuery,
-  ].some((query) => query.error && query.data === undefined);
+  ];
+  const failed = queries.some((query) => query.error && query.data === undefined);
+  const isPending = queries.some((query) => query.isPending);
 
   const trainingMinutes = activities.reduce(
     (sum, activity) => sum + activity.durationMinutes,
@@ -77,6 +77,7 @@ export function MonthSummaryCard() {
       </Card>
     );
   }
+  if (isPending) return <MonthSummarySkeleton />;
 
   return (
     <Card className="h-full">

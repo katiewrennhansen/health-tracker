@@ -55,6 +55,14 @@ describe("MonthSummaryCard", () => {
     expect(screen.queryByText("Workouts")).not.toBeInTheDocument();
   });
 
+  it("shows a loading skeleton until the month's entries have loaded", () => {
+    useActivities.mockImplementation(() => ({ data: [], isPending: true }));
+    render(<MonthSummaryCard />);
+
+    expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
+    expect(screen.queryByText("Workouts")).not.toBeInTheDocument();
+  });
+
   it("is titled with the current month", () => {
     render(<MonthSummaryCard />);
     expect(
