@@ -1,11 +1,11 @@
 import type { Alcohol } from "@health-tracker/shared";
 import { PencilIcon, TrashIcon } from "@heroicons/react/24/solid";
-import { Button, Spinner, toast } from "@heroui/react";
+import { Button, toast } from "@heroui/react";
 import { useState } from "react";
 import { usePaginatedAlcohol } from "@/queries/usePaginatedAlcohol";
 import { AlcoholModal } from "@/components/AlcoholModal";
 import { useAlcoholMutations } from "@/queries/useAlcoholMutations";
-import { Card, type TableColumn, Table } from "@/ui";
+import { Card, SkeletonTable, Table, type TableColumn } from "@/ui";
 import { type DateRange, formatDate } from "@/utils/utils";
 
 type AlcoholTableProps = {
@@ -40,7 +40,11 @@ export function AlcoholTable({ dates }: AlcoholTableProps) {
     }
   };
 
-  if (isPending) return <Spinner />;
+  if (isPending) {
+    return (
+      <SkeletonTable columns={columns.length} className="min-h-72 flex-1" />
+    );
+  }
   if (error) {
     return <p className="text-danger">Unable to load your alcohol entries.</p>;
   }

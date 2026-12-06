@@ -56,7 +56,7 @@ describe("User (Account page)", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows a spinner while the profile loads, and no form yet", () => {
+  it("shows a loading skeleton while the profile loads, and no details yet", () => {
     useUserMock.mockReturnValue({
       data: undefined,
       isPending: true,

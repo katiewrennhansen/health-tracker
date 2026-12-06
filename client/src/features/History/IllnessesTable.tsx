@@ -1,11 +1,11 @@
 import type { Illness, IllnessSymptom } from "@health-tracker/shared";
 import { PencilIcon, TrashIcon } from "@heroicons/react/24/solid";
-import { Button, Chip, Spinner, toast } from "@heroui/react";
+import { Button, Chip, toast } from "@heroui/react";
 import { useState } from "react";
 import { usePaginatedIllnesses } from "@/queries/usePaginatedIllnesses";
 import { IllnessModal } from "@/components/IllnessModal";
 import { useIllnessesMutations } from "@/queries/useIllnessesMutations";
-import { Card, type TableColumn, Table } from "@/ui";
+import { Card, SkeletonTable, Table, type TableColumn } from "@/ui";
 import { capitalize, type DateRange, formatDate } from "@/utils/utils";
 
 const symptomLabels: Record<IllnessSymptom, string> = {
@@ -55,7 +55,11 @@ export function IllnessesTable({ dates }: IllnessesTableProps) {
     }
   };
 
-  if (isPending) return <Spinner />;
+  if (isPending) {
+    return (
+      <SkeletonTable columns={columns.length} className="min-h-72 flex-1" />
+    );
+  }
   if (error) {
     return <p className="text-danger">Unable to load your illnesses.</p>;
   }

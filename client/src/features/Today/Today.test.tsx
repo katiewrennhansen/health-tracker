@@ -79,7 +79,7 @@ describe("Today", () => {
     expect(screen.getByText("7 Day training load")).toBeInTheDocument();
   });
 
-  it("shows a spinner while the advice loads", () => {
+  it("shows a loading skeleton while the advice loads", () => {
     data.advice = { data: undefined, isPending: true, error: null };
     render(<Today />);
     expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();

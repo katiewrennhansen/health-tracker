@@ -175,7 +175,7 @@ describe("TripsTable", () => {
     expect(usePaginatedTravel).toHaveBeenCalledWith(dates);
   });
 
-  it("shows a spinner while the entries load", () => {
+  it("shows a loading skeleton while the entries load", () => {
     mockList({
       data: undefined,
       isPending: true,
