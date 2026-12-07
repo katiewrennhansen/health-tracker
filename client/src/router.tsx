@@ -5,6 +5,8 @@ import {
   RequireSignedOut,
 } from "@/components/layout/RouteGuards";
 import { CheckIn } from "@/features/CheckIns/CheckIn";
+import { NotFound } from "@/features/Errors/NotFound";
+import { RouteError } from "@/features/Errors/RouteError";
 import { History } from "@/features/History/History";
 import { Landing } from "@/features/Landing/Landing";
 import { LogEvents } from "@/features/LogEvents/LogEvents";
@@ -20,9 +22,13 @@ import { User } from "@/features/User/User";
 export const router = createBrowserRouter([
   {
     element: <App />,
+    // Last resort, if the app shell itself fails: the error page without the shell.
+    errorElement: <RouteError />,
     children: [
       {
         element: <RequireSignedIn />,
+        // A page that crashes shows the error page inside the shell (with the sidebar).
+        errorElement: <RouteError />,
         children: [
           { path: "dashboard", element: <Today /> },
           { path: "check-in", element: <CheckIn /> },
@@ -33,6 +39,7 @@ export const router = createBrowserRouter([
       },
       {
         element: <RequireSignedOut />,
+        errorElement: <RouteError />,
         children: [
           // The public landing page, with its own navbar.
           { index: true, element: <Landing /> },
@@ -50,6 +57,8 @@ export const router = createBrowserRouter([
           },
         ],
       },
+      // Any other address, signed in or out.
+      { path: "*", element: <NotFound /> },
     ],
   },
 ]);

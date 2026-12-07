@@ -7,6 +7,7 @@ import alcoholRouter from "./api/alcohol.ts";
 import checkInsRouter from "./api/check-ins.ts";
 import illnessesRouter from "./api/illnesses.ts";
 import injuriesRouter from "./api/injuries.ts";
+import summaryRouter from "./api/summary.ts";
 import travelRouter from "./api/travel.ts";
 import usersRouter from "./api/users.ts";
 import webhooksRouter from "./api/webhooks.ts";
@@ -50,6 +51,7 @@ export const createApp = () => {
   app.use("/api/check-ins", checkInsRouter);
   app.use("/api/illnesses", illnessesRouter);
   app.use("/api/injuries", injuriesRouter);
+  app.use("/api/summary", summaryRouter);
   app.use("/api/travel", travelRouter);
   app.use(notFoundHandler);
   app.use(errorHandler);

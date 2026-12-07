@@ -60,9 +60,6 @@ export function IllnessesTable({ dates }: IllnessesTableProps) {
       <SkeletonTable columns={columns.length} className="min-h-72 flex-1" />
     );
   }
-  if (error) {
-    return <p className="text-danger">Unable to load your illnesses.</p>;
-  }
 
   return (
     <>
@@ -75,6 +72,8 @@ export function IllnessesTable({ dates }: IllnessesTableProps) {
           aria-label="Illnesses"
           columns={columns}
           emptyMessage="No illnesses logged."
+          error={error}
+          errorMessage="Unable to load your illnesses."
           contentClassName="min-w-[720px]"
           loadMore={loadMore}
         >

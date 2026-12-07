@@ -50,9 +50,6 @@ export function InjuriesTable({ dates }: InjuriesTableProps) {
       <SkeletonTable columns={columns.length} className="min-h-72 flex-1" />
     );
   }
-  if (error) {
-    return <p className="text-danger">Unable to load your injuries.</p>;
-  }
 
   return (
     <>
@@ -65,6 +62,8 @@ export function InjuriesTable({ dates }: InjuriesTableProps) {
           aria-label="Injuries"
           columns={columns}
           emptyMessage="No injuries logged."
+          error={error}
+          errorMessage="Unable to load your injuries."
           contentClassName="min-w-[680px]"
           loadMore={loadMore}
         >

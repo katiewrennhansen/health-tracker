@@ -22,14 +22,19 @@ import { TodaySkeleton } from "@/ui";
 const dateFilters = { startDate: today(), endDate: today() };
 
 export function Today() {
-  // The name lives in Clerk.
   const { user } = useClerkUser();
   const { data: advice, isPending, error } = useAdvice();
-  const { todayCheckIn } = useCheckIns(dateFilters);
+  const {
+    data: checkIns,
+    todayCheckIn,
+    error: checkInsError,
+  } = useCheckIns(dateFilters);
   const { data: activeInjuries = [] } = useInjuries(dateFilters);
   const { data: activeIllnesses = [] } = useIllnesses(dateFilters);
 
   const [checkInModalOpen, setCheckInModalOpen] = useState(false);
+
+  const checkInsFailed = !!checkInsError && checkIns === undefined;
 
   return (
     <section className="flex flex-col gap-4">
@@ -37,19 +42,18 @@ export function Today() {
         displayDate
         title={user?.firstName ? `Hi ${user.firstName}!` : "Hi!"}
       />
-      {!todayCheckIn ? (
-        <CheckInBanner onStartCheckIn={() => setCheckInModalOpen(true)} />
-      ) : (
-        <CheckInSuccessBanner />
-      )}
-
+      {!checkInsFailed &&
+        (!todayCheckIn ? (
+          <CheckInBanner onStartCheckIn={() => setCheckInModalOpen(true)} />
+        ) : (
+          <CheckInSuccessBanner />
+        ))}
       {activeIllnesses.map((illness) => (
         <IllnessBanner key={illness.id} illness={illness} />
       ))}
       {activeInjuries.map((injury) => (
         <InjuryBanner key={injury.id} injury={injury} />
       ))}
-
       {isPending && <TodaySkeleton />}
       {error && <p className="text-danger">Unable to load today's advice.</p>}
       {advice && (
@@ -65,7 +69,6 @@ export function Today() {
           <TrainingLoadChart trainingLoad={advice.trainingLoad} />
         </>
       )}
-
       {checkInModalOpen && (
         <CheckInModal onClose={() => setCheckInModalOpen(false)} />
       )}

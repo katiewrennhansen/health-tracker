@@ -50,9 +50,6 @@ export function ActivitiesTable({ dates }: ActivitiesTableProps) {
       <SkeletonTable columns={columns.length} className="min-h-72 flex-1" />
     );
   }
-  if (error) {
-    return <p className="text-danger">Unable to load your activities.</p>;
-  }
 
   return (
     <>
@@ -65,6 +62,8 @@ export function ActivitiesTable({ dates }: ActivitiesTableProps) {
           aria-label="Activities"
           columns={columns}
           emptyMessage="No activities yet."
+          error={error}
+          errorMessage="Unable to load your activities."
           contentClassName="min-w-[600px]"
           loadMore={loadMore}
         >

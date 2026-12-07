@@ -45,9 +45,6 @@ export function AlcoholTable({ dates }: AlcoholTableProps) {
       <SkeletonTable columns={columns.length} className="min-h-72 flex-1" />
     );
   }
-  if (error) {
-    return <p className="text-danger">Unable to load your alcohol entries.</p>;
-  }
 
   return (
     <>
@@ -60,6 +57,8 @@ export function AlcoholTable({ dates }: AlcoholTableProps) {
           aria-label="Alcohol"
           columns={columns}
           emptyMessage="No drinks logged."
+          error={error}
+          errorMessage="Unable to load your alcohol entries."
           contentClassName="min-w-[400px]"
           loadMore={loadMore}
         >

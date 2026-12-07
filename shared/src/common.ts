@@ -1,7 +1,18 @@
+import { differenceInCalendarDays, parseISO } from "date-fns";
 import { z } from "zod";
 
 /** Calendar date as `YYYY-MM-DD`, with no time or timezone. */
 export const isoDateSchema = z.iso.date();
+
+/**
+ * The user's own "today", sent by the client for endpoints that depend on it (advice, the month
+ * summary), since only the browser knows the user's time zone. Only dates within a day of the
+ * server's date are accepted (time zones span about ±14 hours), so arbitrary days can't be asked for.
+ */
+export const userTodaySchema = isoDateSchema.refine(
+  (date) => Math.abs(differenceInCalendarDays(parseISO(date), new Date())) <= 1,
+  { message: "Date must be today in your time zone" },
+);
 
 /** `YYYY-MM-DD` strings sort like dates, so a plain comparison works. A missing end date passes. */
 export const endsOnOrAfterStart = (dates: {

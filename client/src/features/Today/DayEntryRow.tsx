@@ -8,11 +8,14 @@ import {
 import clsx from "clsx";
 import type { ComponentType, SVGProps } from "react";
 import { Button } from "@/ui";
-import type { DayEntry } from "@/utils/daySummaryUtils";
+
+/** The kinds of thing that can be logged for a day. */
+export type DayEntryKind =
+  "workout" | "alcohol" | "travel" | "illness" | "injury";
 
 /** Icon and tile colour for each kind of entry. */
 const kinds: Record<
-  DayEntry["kind"],
+  DayEntryKind,
   { icon: ComponentType<SVGProps<SVGSVGElement>>; tile: string }
 > = {
   workout: { icon: BoltIcon, tile: "bg-accent-soft text-accent" },
@@ -23,13 +26,18 @@ const kinds: Record<
 };
 
 type DayEntryRowProps = {
-  entry: DayEntry;
+  /** Picks the icon and its colour. */
+  kind: DayEntryKind;
+  /** What was logged, e.g. "Ride · 90 min". Also names the Edit button. */
+  title: string;
+  /** A line of detail under the title, e.g. "Effort 6 · load 540". */
+  detail: string;
   onEdit: () => void;
 };
 
 /** One thing logged for the day: an icon, what it was, a detail line and an Edit button. */
-export function DayEntryRow({ entry, onEdit }: DayEntryRowProps) {
-  const { icon: Icon, tile } = kinds[entry.kind];
+export function DayEntryRow({ kind, title, detail, onEdit }: DayEntryRowProps) {
+  const { icon: Icon, tile } = kinds[kind];
 
   return (
     <li className="flex items-center gap-3 py-3">
@@ -43,14 +51,14 @@ export function DayEntryRow({ entry, onEdit }: DayEntryRowProps) {
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="text-xs font-medium tracking-wide text-muted uppercase">
-          {entry.title}
+          {title}
         </span>
-        <span className="text-sm text-muted">{entry.detail}</span>
+        <span className="text-sm text-muted">{detail}</span>
       </div>
       <Button
         size="sm"
         variant="ghost"
-        aria-label={`Edit ${entry.title}`}
+        aria-label={`Edit ${title}`}
         onPress={onEdit}
       >
         Edit

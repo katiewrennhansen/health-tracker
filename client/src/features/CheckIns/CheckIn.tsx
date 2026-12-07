@@ -44,12 +44,12 @@ export function CheckIn() {
             </Card>
           ))}
         {isPending && <CheckInSkeleton />}
-        {error && <p className="text-danger">Unable to load check-ins.</p>}
-        {!isPending && !error && (
+        {!isPending && (
           <PastWeekTable
             checkIns={checkIns}
             onEdit={setEditing}
             loadMore={loadMore}
+            error={error}
           />
         )}
       </div>

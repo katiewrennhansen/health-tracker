@@ -6,17 +6,19 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { travelQueryKey } from "@/queries/useTravel";
 import { adviceQueryKey } from "@/queries/useAdvice";
+import { summaryQueryKey } from "@/queries/useMonthSummary";
 import { useApi } from "@/queries/useApi";
 
 export const useTravelMutations = () => {
   const api = useApi();
   const queryClient = useQueryClient();
 
-  // Refetch this list and today's advice, which is worked out from everything logged.
+  // Refetch this list, today's advice and the summaries, which are worked out from everything logged.
   const refetchTravel = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: travelQueryKey }),
       queryClient.invalidateQueries({ queryKey: adviceQueryKey }),
+      queryClient.invalidateQueries({ queryKey: summaryQueryKey }),
     ]);
 
   const createTravel = useMutation({

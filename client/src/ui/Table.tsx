@@ -1,6 +1,7 @@
 import { Table as HeroTable, Spinner } from "@heroui/react";
 import clsx from "clsx";
 import type { ReactNode } from "react";
+import { Button } from "./Button";
 
 /** One column of the table's header row. */
 export type TableColumn = {
@@ -11,13 +12,11 @@ export type TableColumn = {
 
 /** What a table needs to load more rows as it's scrolled, e.g. from `usePaginatedActivities`. */
 export type TableLoadMore = {
-  /**
-   * A callback ref the Table puts on a marker under the rows; it watches the marker and loads the
-   * next page when it scrolls into view. (Not called `ref`, which the React lint takes for a useRef.)
-   */
   watchEnd: (element: HTMLElement | null) => void;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
+  isFetchNextPageError: boolean;
+  retry: () => void;
 };
 
 type TableProps = {
@@ -25,10 +24,8 @@ type TableProps = {
   columns: readonly TableColumn[];
   children: ReactNode;
   emptyMessage: string;
-  /**
-   * For an infinitely scrolling table: while there are more pages, a marker under the rows loads
-   * the next one when scrolled into view, with a small spinner while it loads.
-   */
+  error?: Error | null;
+  errorMessage?: string;
   loadMore?: TableLoadMore;
   contentClassName?: string;
   className?: string;
@@ -46,13 +43,20 @@ export function Table({
   columns,
   children,
   emptyMessage,
+  error,
+  errorMessage = "Unable to load this list.",
   loadMore,
   contentClassName,
   className,
 }: TableProps) {
   // Separate values, so only `watchEnd` is treated as a ref by React's lint rules.
-  const { watchEnd, hasNextPage, isFetchingNextPage }: Partial<TableLoadMore> =
-    loadMore ?? {};
+  const {
+    watchEnd,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    retry,
+  }: Partial<TableLoadMore> = loadMore ?? {};
 
   return (
     <HeroTable
@@ -75,19 +79,33 @@ export function Table({
           </HeroTable.Header>
           <HeroTable.Body
             className="rounded-sm"
-            renderEmptyState={() => (
-              <p className="py-6 text-center text-sm text-muted">
-                {emptyMessage}
-              </p>
-            )}
+            renderEmptyState={() =>
+              error ? (
+                <p className="py-6 text-center text-sm text-danger">
+                  {errorMessage}
+                </p>
+              ) : (
+                <p className="py-6 text-center text-sm text-muted">
+                  {emptyMessage}
+                </p>
+              )
+            }
           >
             {children}
           </HeroTable.Body>
         </HeroTable.Content>
         {/* Inside the scrolling area, so it comes into view at the end of the rows. */}
-        {hasNextPage && (
+        {hasNextPage && !isFetchNextPageError && (
           <div ref={watchEnd} className="flex justify-center py-3">
             {isFetchingNextPage && <Spinner size="sm" />}
+          </div>
+        )}
+        {isFetchNextPageError && (
+          <div className="flex items-center justify-center gap-3 py-3 text-sm">
+            <span className="text-danger">Couldn't load more.</span>
+            <Button size="sm" variant="outline" onPress={retry}>
+              Try again
+            </Button>
           </div>
         )}
       </HeroTable.ScrollContainer>

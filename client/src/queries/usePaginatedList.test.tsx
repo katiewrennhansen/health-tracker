@@ -58,7 +58,8 @@ type ListProps = { range?: DateRange };
 function List({ range }: ListProps) {
   const {
     items: rows,
-    loadMore: { watchEnd, hasNextPage },
+    error,
+    loadMore: { watchEnd, hasNextPage, isFetchNextPageError, retry },
   } = usePaginatedList({
     queryKey: ["activities"],
     path: "/activities",
@@ -69,7 +70,9 @@ function List({ range }: ListProps) {
   return (
     <div>
       <p>{rows.length} loaded</p>
+      {error && <p>Load failed</p>}
       {hasNextPage && <div ref={watchEnd}>More</div>}
+      {isFetchNextPageError && <button onClick={retry}>Try again</button>}
     </div>
   );
 }
@@ -139,5 +142,34 @@ describe("usePaginatedList", () => {
     });
     scrollIntoView();
     expect(requested()).toHaveLength(2);
+  });
+
+  it("reports an error when the first page can't be loaded", async () => {
+    api.mockRejectedValueOnce(new Error("500"));
+    renderList();
+
+    expect(await screen.findByText("Load failed")).toBeInTheDocument();
+  });
+
+  it("keeps the loaded rows when the next page fails, stops loading, and retries on request", async () => {
+    api
+      .mockResolvedValueOnce(activities(2))
+      .mockRejectedValueOnce(new Error("500"))
+      .mockResolvedValueOnce(activities(1, 2));
+    renderList();
+    await screen.findByText("2 loaded");
+
+    scrollIntoView();
+    const tryAgain = await screen.findByRole("button", { name: "Try again" });
+
+    // The rows stay, with no whole-list error.
+    expect(screen.getByText("2 loaded")).toBeInTheDocument();
+    expect(screen.queryByText("Load failed")).not.toBeInTheDocument();
+    // Nothing is watched, so the failing page isn't requested again on its own.
+    scrollIntoView();
+    expect(requested()).toHaveLength(2);
+
+    act(() => tryAgain.click());
+    expect(await screen.findByText("3 loaded")).toBeInTheDocument();
   });
 });

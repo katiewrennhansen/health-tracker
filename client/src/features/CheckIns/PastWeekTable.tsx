@@ -16,6 +16,8 @@ type PastWeekTableProps = {
   onEdit: (checkIn: CheckIn) => void;
   /** Loads more check-ins as the table is scrolled, from `usePaginatedCheckIns`. */
   loadMore?: TableLoadMore;
+  /** The error from loading the check-ins, if any; the table then says they couldn't be loaded. */
+  error?: Error | null;
 };
 
 const columns: readonly TableColumn[] = [
@@ -36,6 +38,7 @@ export function PastWeekTable({
   checkIns,
   onEdit,
   loadMore,
+  error,
 }: PastWeekTableProps) {
   const usualSleepMinutes = checkIns.length
     ? checkIns.reduce((total, c) => total + c.sleepMinutes, 0) / checkIns.length
@@ -51,6 +54,8 @@ export function PastWeekTable({
         aria-label="Past week of check-ins"
         columns={columns}
         emptyMessage="No check-ins yet."
+        error={error}
+        errorMessage="Unable to load your check-ins."
         loadMore={loadMore}
       >
         {checkIns.map((checkIn) => (
