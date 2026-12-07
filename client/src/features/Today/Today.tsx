@@ -31,8 +31,7 @@ export function Today() {
   const { todayCheckIn } = checkInsQuery;
   const { data: activeInjuries = [] } = injuriesQuery;
   const { data: activeIllnesses = [] } = illnessesQuery;
-  // Lists that couldn't load at all. Their banners would otherwise just be missing: no illness or
-  // injury warning, or "Start check-in" when it's already done.
+
   const checkInsFailed =
     Boolean(checkInsQuery.error) && checkInsQuery.data === undefined;
   const bannersFailed =
