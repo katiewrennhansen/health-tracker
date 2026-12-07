@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, type Mock, vi } from "vitest";
 import { adviceQueryKey } from "@/queries/useAdvice";
+import { summaryQueryKey } from "@/queries/useMonthSummary";
 import type { DateRange } from "@/utils/utils";
 
 /**
@@ -78,7 +79,7 @@ type AnyMutation = { mutateAsync: (variables: never) => Promise<unknown> };
 
 /**
  * Tests for a create/update/delete mutations hook (useAlcoholMutations, ...): the request each one
- * sends, and that a save refreshes the list and today's advice (and a failed one doesn't).
+ * sends, and that a save refreshes the list, today's advice and the summaries (and a failed one doesn't).
  */
 export const describeCrudMutations = (
   name: string,
@@ -103,7 +104,7 @@ export const describeCrudMutations = (
       return { ...rendered, error };
     };
 
-    it(`${names.create} POSTs the new entry, then refreshes the list and today's advice`, async () => {
+    it(`${names.create} POSTs the new entry, then refreshes the list, today's advice and the summaries`, async () => {
       api.mockResolvedValue({ id: "e1" });
       const { invalidate } = await run(names.create, { note: "new" });
 
@@ -114,6 +115,7 @@ export const describeCrudMutations = (
       });
       expect(invalidate).toHaveBeenCalledWith({ queryKey });
       expect(invalidate).toHaveBeenCalledWith({ queryKey: adviceQueryKey });
+      expect(invalidate).toHaveBeenCalledWith({ queryKey: summaryQueryKey });
     });
 
     it(`${names.update} PATCHes only the changed fields, then refreshes`, async () => {
@@ -140,6 +142,7 @@ export const describeCrudMutations = (
         expect(api).toHaveBeenCalledWith(`${path}/e1`, { method: "DELETE" });
         expect(invalidate).toHaveBeenCalledWith({ queryKey });
         expect(invalidate).toHaveBeenCalledWith({ queryKey: adviceQueryKey });
+        expect(invalidate).toHaveBeenCalledWith({ queryKey: summaryQueryKey });
       });
     }
 

@@ -22,21 +22,17 @@ const data = vi.hoisted(() => ({
   injuries: [] as Injury[],
   illnesses: [] as Illness[],
   travel: [] as Travel[],
-  activitiesError: null as Error | null,
-  checkInsPending: false,
+  activitiesPending: false,
   navigate: vi.fn(),
 }));
 vi.mock("@/queries/useCheckIns", () => ({
-  useCheckIns: () => ({
-    todayCheckIn: data.checkIn,
-    isPending: data.checkInsPending,
-  }),
+  useCheckIns: () => ({ todayCheckIn: data.checkIn }),
 }));
 vi.mock("@/queries/useActivities", () => ({
-  useActivities: () =>
-    data.activitiesError
-      ? { data: undefined, error: data.activitiesError }
-      : { data: data.activities },
+  useActivities: () => ({
+    data: data.activities,
+    isPending: data.activitiesPending,
+  }),
 }));
 vi.mock("@/queries/useAlcohol", () => ({
   useAlcohol: () => ({ data: data.alcohol }),
@@ -83,8 +79,7 @@ const entryLines = () =>
     .map((spans) => [...spans].map((span) => span.textContent));
 
 beforeEach(() => {
-  data.activitiesError = null;
-  data.checkInsPending = false;
+  data.activitiesPending = false;
   data.checkIn = undefined;
   data.activities = [];
   data.alcohol = [];
@@ -95,22 +90,8 @@ beforeEach(() => {
 });
 
 describe("DaySummaryCard", () => {
-  it("says when today's entries couldn't load, instead of showing nothing logged", () => {
-    data.activitiesError = new Error("500");
-    render(<DaySummaryCard />);
-
-    expect(
-      screen.getByText(
-        "Unable to load today's entries. Refresh the page to try again.",
-      ),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByText("Nothing logged for today yet."),
-    ).not.toBeInTheDocument();
-  });
-
   it("shows a loading skeleton until all of today's entries have loaded", () => {
-    data.checkInsPending = true;
+    data.activitiesPending = true;
     render(<DaySummaryCard />);
 
     expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();

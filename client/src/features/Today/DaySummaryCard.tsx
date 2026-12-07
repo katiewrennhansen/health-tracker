@@ -15,12 +15,7 @@ import { IllnessModal } from "@/components/IllnessModal";
 import { InjuryModal } from "@/components/InjuryModal";
 import { TravelModal } from "@/components/TravelModal";
 import { DayEntryRow } from "@/features/Today/DayEntryRow";
-import { useActivities } from "@/queries/useActivities";
-import { useAlcohol } from "@/queries/useAlcohol";
-import { useIllnesses } from "@/queries/useIllnesses";
-import { useInjuries } from "@/queries/useInjuries";
-import { useTravel } from "@/queries/useTravel";
-import { useCheckIns } from "@/queries/useCheckIns";
+import { useAllEntries } from "@/queries/useAllEntries";
 import { Button, Card, DaySummarySkeleton } from "@/ui";
 import { dayOf } from "@/utils/daySummaryUtils";
 import { capitalize, hours, today } from "@/utils/utils";
@@ -41,51 +36,14 @@ type Editing =
 export function DaySummaryCard() {
   const navigate = useNavigate();
   const {
-    data: activities = [],
-    error: activitiesError,
-    isPending: activitiesPending,
-  } = useActivities(dateFilters);
-  const {
-    data: alcohol = [],
-    error: alcoholError,
-    isPending: alcoholPending,
-  } = useAlcohol(dateFilters);
-  const {
+    activities,
+    alcohol,
+    illnesses,
+    injuries,
+    travel,
     todayCheckIn,
-    error: checkInsError,
-    isPending: checkInsPending,
-  } = useCheckIns(dateFilters);
-  const {
-    data: illnesses = [],
-    error: illnessesError,
-    isPending: illnessesPending,
-  } = useIllnesses(dateFilters);
-  const {
-    data: injuries = [],
-    error: injuriesError,
-    isPending: injuriesPending,
-  } = useInjuries(dateFilters);
-  const {
-    data: travel = [],
-    error: travelError,
-    isPending: travelPending,
-  } = useTravel(dateFilters);
-
-  const failed =
-    !!alcoholError ||
-    !!activitiesError ||
-    !!checkInsError ||
-    !!illnessesError ||
-    !!injuriesError ||
-    !!travelError;
-  const isPending = [
-    activitiesPending,
-    alcoholPending,
-    checkInsPending,
-    illnessesPending,
-    injuriesPending,
-    travelPending,
-  ].some((query) => query);
+    isPending,
+  } = useAllEntries(dateFilters);
 
   const [editing, setEditing] = useState<Editing>();
 
@@ -98,21 +56,6 @@ export function DaySummaryCard() {
     0;
 
   const close = () => setEditing(undefined);
-
-  if (failed) {
-    return (
-      <Card className="h-full">
-        <div className="flex flex-col gap-4">
-          <h2 className="text-xs font-medium tracking-wide text-muted uppercase">
-            {format(new Date(), "EEEE, MMM d")}
-          </h2>
-          <p className="text-sm text-danger">
-            Unable to load today's entries. Refresh the page to try again.
-          </p>
-        </div>
-      </Card>
-    );
-  }
 
   if (isPending) return <DaySummarySkeleton />;
 

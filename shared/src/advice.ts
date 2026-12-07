@@ -1,6 +1,5 @@
-import { differenceInCalendarDays, parseISO } from "date-fns";
 import { z } from "zod";
-import { isoDateSchema } from "./common.ts";
+import { isoDateSchema, userTodaySchema } from "./common.ts";
 
 /** Readiness levels, lowest to highest. */
 export const readinessSchema = z.enum(["rest", "easy", "moderate", "go"]);
@@ -78,18 +77,8 @@ export const adviceTextSchema = z.strictObject({
   suggestedSession: z.string().trim().min(1).max(200),
 });
 
-/**
- * GET /api/advice query. The client sends its own local date, since "today" depends on the user's
- * time zone. Only dates within a day of the server's date are accepted (time zones span about
- * ±14 hours), so advice can't be requested for arbitrary days.
- */
-export const adviceQuerySchema = z.object({
-  date: isoDateSchema.refine(
-    (date) =>
-      Math.abs(differenceInCalendarDays(parseISO(date), new Date())) <= 1,
-    { message: "Date must be today in your time zone" },
-  ),
-});
+/** GET /api/advice query: the user's own today (see `userTodaySchema`). */
+export const adviceQuerySchema = z.object({ date: userTodaySchema });
 
 export type Readiness = z.infer<typeof readinessSchema>;
 export type FactorKey = z.infer<typeof factorKeySchema>;
