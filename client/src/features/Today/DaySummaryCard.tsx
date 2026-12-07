@@ -1,3 +1,10 @@
+import type {
+  Activity,
+  Alcohol,
+  Illness,
+  Injury,
+  Travel,
+} from "@health-tracker/shared";
 import { PlusIcon } from "@heroicons/react/24/outline";
 import { format } from "date-fns";
 import { useState } from "react";
@@ -15,45 +22,81 @@ import { useInjuries } from "@/queries/useInjuries";
 import { useTravel } from "@/queries/useTravel";
 import { useCheckIns } from "@/queries/useCheckIns";
 import { Button, Card, DaySummarySkeleton } from "@/ui";
-import { type DayEntry, entriesForDay } from "@/utils/daySummaryUtils";
-import { hours, today } from "@/utils/utils";
+import { dayOf } from "@/utils/daySummaryUtils";
+import { capitalize, hours, today } from "@/utils/utils";
 
 const dateFilters = {
   startDate: today(),
   endDate: today(),
 };
 
+/** The entry whose edit modal is open: its kind and the record to edit. */
+type Editing =
+  | { kind: "workout"; record: Activity }
+  | { kind: "alcohol"; record: Alcohol }
+  | { kind: "travel"; record: Travel }
+  | { kind: "illness"; record: Illness }
+  | { kind: "injury"; record: Injury };
+
 export function DaySummaryCard() {
   const navigate = useNavigate();
-  const activitiesQuery = useActivities(dateFilters);
-  const alcoholQuery = useAlcohol(dateFilters);
-  const checkInsQuery = useCheckIns(dateFilters);
-  const illnessesQuery = useIllnesses(dateFilters);
-  const injuriesQuery = useInjuries(dateFilters);
-  const travelQuery = useTravel(dateFilters);
-  const { data: activities = [] } = activitiesQuery;
-  const { data: alcohol = [] } = alcoholQuery;
-  const { todayCheckIn } = checkInsQuery;
-  const { data: illnesses = [] } = illnessesQuery;
-  const { data: injuries = [] } = injuriesQuery;
-  const { data: travel = [] } = travelQuery;
-  const queries = [
-    activitiesQuery,
-    alcoholQuery,
-    checkInsQuery,
-    illnessesQuery,
-    injuriesQuery,
-    travelQuery,
-  ];
-  const failed = queries.some((query) => query.error && query.data === undefined);
-  const isPending = queries.some((query) => query.isPending);
+  const {
+    data: activities = [],
+    error: activitiesError,
+    isPending: activitiesPending,
+  } = useActivities(dateFilters);
+  const {
+    data: alcohol = [],
+    error: alcoholError,
+    isPending: alcoholPending,
+  } = useAlcohol(dateFilters);
+  const {
+    todayCheckIn,
+    error: checkInsError,
+    isPending: checkInsPending,
+  } = useCheckIns(dateFilters);
+  const {
+    data: illnesses = [],
+    error: illnessesError,
+    isPending: illnessesPending,
+  } = useIllnesses(dateFilters);
+  const {
+    data: injuries = [],
+    error: injuriesError,
+    isPending: injuriesPending,
+  } = useInjuries(dateFilters);
+  const {
+    data: travel = [],
+    error: travelError,
+    isPending: travelPending,
+  } = useTravel(dateFilters);
 
-  const [editing, setEditing] = useState<DayEntry>();
+  const failed =
+    !!alcoholError ||
+    !!activitiesError ||
+    !!checkInsError ||
+    !!illnessesError ||
+    !!injuriesError ||
+    !!travelError;
+  const isPending = [
+    activitiesPending,
+    alcoholPending,
+    checkInsPending,
+    illnessesPending,
+    injuriesPending,
+    travelPending,
+  ].some((query) => query);
 
-  const entries = entriesForDay(
-    { activities, alcohol, illnesses, injuries, travel },
-    today(),
-  );
+  const [editing, setEditing] = useState<Editing>();
+
+  const hasEntries =
+    activities.length +
+      alcohol.length +
+      travel.length +
+      illnesses.length +
+      injuries.length >
+    0;
+
   const close = () => setEditing(undefined);
 
   if (failed) {
@@ -70,6 +113,7 @@ export function DaySummaryCard() {
       </Card>
     );
   }
+
   if (isPending) return <DaySummarySkeleton />;
 
   return (
@@ -90,13 +134,55 @@ export function DaySummaryCard() {
           </p>
         </div>
 
-        {entries.length > 0 ? (
+        {hasEntries ? (
           <ul className="flex flex-col divide-y divide-separator border-t border-separator">
-            {entries.map((entry) => (
+            {activities.map((activity) => (
               <DayEntryRow
-                key={`${entry.kind}-${entry.record.id}`}
-                entry={entry}
-                onEdit={() => setEditing(entry)}
+                key={`workout-${activity.id}`}
+                kind="workout"
+                title={`${capitalize(activity.type)} · ${activity.durationMinutes} min`}
+                detail={`Effort ${activity.effort} · load ${activity.durationMinutes * activity.effort}`}
+                onEdit={() => setEditing({ kind: "workout", record: activity })}
+              />
+            ))}
+            {alcohol.map((entry) => (
+              <DayEntryRow
+                key={`alcohol-${entry.id}`}
+                kind="alcohol"
+                title={`${entry.drinks} ${entry.drinks === 1 ? "drink" : "drinks"}`}
+                detail="Logged for this day"
+                onEdit={() => setEditing({ kind: "alcohol", record: entry })}
+              />
+            ))}
+            {travel.map((trip) => (
+              <DayEntryRow
+                key={`travel-${trip.id}`}
+                kind="travel"
+                title={trip.destination}
+                detail={
+                  trip.altitudeM === null
+                    ? `Day ${dayOf(trip.startDate, today())} of trip`
+                    : `Day ${dayOf(trip.startDate, today())} of trip · ${trip.altitudeM.toLocaleString()} m`
+                }
+                onEdit={() => setEditing({ kind: "travel", record: trip })}
+              />
+            ))}
+            {illnesses.map((illness) => (
+              <DayEntryRow
+                key={`illness-${illness.id}`}
+                kind="illness"
+                title={`Illness · ${capitalize(illness.severity)}`}
+                detail={`Day ${dayOf(illness.startDate, today())} · ongoing`}
+                onEdit={() => setEditing({ kind: "illness", record: illness })}
+              />
+            ))}
+            {injuries.map((injury) => (
+              <DayEntryRow
+                key={`injury-${injury.id}`}
+                kind="injury"
+                title={`${capitalize(injury.bodyArea)} injury · severity ${injury.severity}/10`}
+                detail={`Day ${dayOf(injury.startDate, today())} · ongoing`}
+                onEdit={() => setEditing({ kind: "injury", record: injury })}
               />
             ))}
           </ul>

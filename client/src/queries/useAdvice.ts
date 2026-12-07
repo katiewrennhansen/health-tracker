@@ -19,7 +19,7 @@ export const useAdvice = () => {
   return useQuery({
     // Keyed by user and date, so a new day (or a different user) never shows stale advice.
     queryKey: [...adviceQueryKey, userId, date],
-    enabled: Boolean(userId),
+    enabled: !!userId,
     queryFn: () =>
       api(`/advice?date=${encodeURIComponent(date)}`, {
         schema: adviceSchema,

@@ -2,8 +2,11 @@ import type {
   Activity,
   Alcohol,
   CheckIn,
+  Illness,
   Injury,
+  Travel,
 } from "@health-tracker/shared";
+import { format, subDays } from "date-fns";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,6 +20,8 @@ const data = vi.hoisted(() => ({
   activities: [] as Activity[],
   alcohol: [] as Alcohol[],
   injuries: [] as Injury[],
+  illnesses: [] as Illness[],
+  travel: [] as Travel[],
   activitiesError: null as Error | null,
   checkInsPending: false,
   navigate: vi.fn(),
@@ -40,9 +45,11 @@ vi.mock("@/queries/useInjuries", () => ({
   useInjuries: () => ({ data: data.injuries }),
 }));
 vi.mock("@/queries/useIllnesses", () => ({
-  useIllnesses: () => ({ data: [] }),
+  useIllnesses: () => ({ data: data.illnesses }),
 }));
-vi.mock("@/queries/useTravel", () => ({ useTravel: () => ({ data: [] }) }));
+vi.mock("@/queries/useTravel", () => ({
+  useTravel: () => ({ data: data.travel }),
+}));
 vi.mock("react-router", async (importOriginal) => ({
   ...(await importOriginal<typeof ReactRouter>()),
   useNavigate: () => data.navigate,
@@ -64,6 +71,17 @@ const stamps = {
   updatedAt: "2026-11-01T00:00:00Z",
 };
 
+/** The date `days` days before today, so "Day N" lines come out the same whenever tests run. */
+const daysAgo = (days: number) =>
+  format(subDays(new Date(), days), "yyyy-MM-dd");
+
+/** The title and detail lines shown for each of today's entries, top to bottom. */
+const entryLines = () =>
+  screen
+    .getAllByRole("listitem")
+    .map((item) => item.querySelectorAll("span:not([class*='size-'])"))
+    .map((spans) => [...spans].map((span) => span.textContent));
+
 beforeEach(() => {
   data.activitiesError = null;
   data.checkInsPending = false;
@@ -71,6 +89,8 @@ beforeEach(() => {
   data.activities = [];
   data.alcohol = [];
   data.injuries = [];
+  data.illnesses = [];
+  data.travel = [];
   data.navigate.mockReset();
 });
 
@@ -143,6 +163,81 @@ describe("DaySummaryCard", () => {
 
     expect(screen.getByText("Ride · 90 min")).toBeInTheDocument();
     expect(screen.getByText("2 drinks")).toBeInTheDocument();
+  });
+
+  it("words each kind of entry, in order: workouts, drinks, travel, illness, injury", () => {
+    data.activities = [
+      {
+        id: "w1",
+        date: today(),
+        type: "ride",
+        durationMinutes: 90,
+        effort: 6,
+        ...stamps,
+      },
+    ];
+    data.alcohol = [{ id: "d1", date: today(), drinks: 2, ...stamps }];
+    data.travel = [
+      {
+        id: "t1",
+        startDate: daysAgo(2),
+        endDate: null,
+        destination: "Denver",
+        altitudeM: 1600,
+        timeZoneShift: null,
+        notes: null,
+        ...stamps,
+      },
+    ];
+    data.illnesses = [
+      {
+        id: "s1",
+        startDate: daysAgo(1),
+        endDate: null,
+        severity: "mild",
+        symptoms: ["cough"],
+        ...stamps,
+      },
+    ];
+    data.injuries = [
+      {
+        id: "i1",
+        startDate: daysAgo(5),
+        endDate: null,
+        bodyArea: "knee",
+        severity: 3,
+        ...stamps,
+      },
+    ];
+    render(<DaySummaryCard />);
+
+    expect(entryLines()).toEqual([
+      ["Ride · 90 min", "Effort 6 · load 540"],
+      ["2 drinks", "Logged for this day"],
+      ["Denver", "Day 3 of trip · 1,600 m"],
+      ["Illness · Mild", "Day 2 · ongoing"],
+      ["Knee injury · severity 3/10", "Day 6 · ongoing"],
+    ]);
+  });
+
+  it("says 1 drink, not 1 drinks, and leaves out a trip's unknown altitude", () => {
+    data.alcohol = [{ id: "d1", date: today(), drinks: 1, ...stamps }];
+    data.travel = [
+      {
+        id: "t1",
+        startDate: today(),
+        endDate: null,
+        destination: "Lisbon",
+        altitudeM: null,
+        timeZoneShift: null,
+        notes: null,
+        ...stamps,
+      },
+    ];
+    render(<DaySummaryCard />);
+
+    expect(screen.getByText("1 drink")).toBeInTheDocument();
+    expect(screen.getByText("Day 1 of trip")).toBeInTheDocument();
   });
 
   it("opens the matching edit modal from an entry's Edit button", async () => {

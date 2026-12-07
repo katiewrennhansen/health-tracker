@@ -32,7 +32,9 @@ export function MonthSummaryCard() {
     injuriesQuery,
     travelQuery,
   ];
-  const failed = queries.some((query) => query.error && query.data === undefined);
+  const failed = queries.some(
+    (query) => query.error && query.data === undefined,
+  );
   const isPending = queries.some((query) => query.isPending);
 
   const trainingMinutes = activities.reduce(
