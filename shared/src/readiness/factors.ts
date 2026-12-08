@@ -23,17 +23,6 @@ import { highLoadRatio, loadSummary } from "./trainingLoad.ts";
 const enoughSleepMinutes = 8 * 60;
 
 /**
- * A soreness rating this many points above the user's usual limits readiness. Wellness
- * monitoring (e.g. the Hooper Index) flags changes from each athlete's own baseline rather than a
- * fixed score; 1 point on a 1–5 scale is a simple stand-in for a z-score of about 1.
- */
-const ratingAboveUsual = 1;
-/** Earlier check-ins needed before the usual is trusted as a baseline. */
-const minBaselineCheckIns = 7;
-/** Until there's a baseline, a 1–5 rating at or above this limits readiness. */
-const highRating = 4;
-
-/**
  * This many drinks the night before limits readiness. Barnes (2014, Sports Medicine) found about
  * 0.5 g alcohol per kg of body weight is unlikely to affect most of recovery: roughly 2–3 standard
  * drinks for a 70 kg person. Without body weight, 3 is a middle value.
@@ -68,10 +57,6 @@ export const restSymptoms: readonly Illness["symptoms"][number][] = [
   "shortness_of_breath",
 ];
 
-const average = (values: readonly number[]) =>
-  values.length > 0
-    ? values.reduce((sum, value) => sum + value, 0) / values.length
-    : null;
 const formatLoad = (load: number) => Math.round(load).toLocaleString();
 
 /** Today's check-in, plus up to 14 earlier ones to compare it with. */
