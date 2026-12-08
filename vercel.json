@@ -11,8 +11,7 @@
     "server": {
       "root": "server",
       "framework": "express",
-      "buildCommand": "npm run build",
-      "entrypoint": "src/vercel.ts"
+      "buildCommand": "npm run build"
     }
   },
   "rewrites": [
