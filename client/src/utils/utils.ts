@@ -12,6 +12,13 @@ export const daysAgo = (days: number): string => daysBefore(today(), days);
 
 export const hours = (minutes: number) => `${(minutes / 60).toFixed(1)} h`;
 
+/** Minutes as "15 h 30 m" (or "45 m" under an hour). */
+export const formatDuration = (minutes: number) => {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h > 0 ? `${h} h ${m} m` : `${m} m`;
+};
+
 /** A stored `YYYY-MM-DD` date as shown in tables, e.g. "Nov 18 2026". */
 export const formatDate = (isoDate: string) =>
   format(parseISO(isoDate), "MMM dd yyyy");

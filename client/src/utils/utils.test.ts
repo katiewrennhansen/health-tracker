@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dateRangeQuery, parseAsIsoDate } from "@/utils/utils";
+import { dateRangeQuery, formatDuration, parseAsIsoDate } from "@/utils/utils";
 
 describe("parseAsIsoDate", () => {
   it("reads a YYYY-MM-DD date as the same string", () => {
@@ -30,5 +30,16 @@ describe("dateRangeQuery", () => {
     [{}, ""],
   ])("turns %o into %j", (range, query) => {
     expect(dateRangeQuery(range)).toBe(query);
+  });
+});
+
+describe("formatDuration", () => {
+  it.each([
+    [930, "15 h 30 m"],
+    [60, "1 h 0 m"],
+    [45, "45 m"],
+    [0, "0 m"],
+  ])("formats %i minutes as %s", (minutes, text) => {
+    expect(formatDuration(minutes)).toBe(text);
   });
 });
