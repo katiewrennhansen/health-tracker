@@ -49,7 +49,7 @@ export function FormMultiSelectField<T extends FieldValues, V extends string>({
           placeholder={placeholder}
         >
           <Label>{label}</Label>
-          <Select.Trigger>
+          <Select.Trigger className="border-1 border-gray-300 rounded-sm">
             <Select.Value />
             <Select.Indicator />
           </Select.Trigger>

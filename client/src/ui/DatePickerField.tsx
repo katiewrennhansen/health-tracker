@@ -42,7 +42,10 @@ export function DatePickerField({
       isInvalid={!!errorMessage}
     >
       <Label>{label}</Label>
-      <DateField.Group fullWidth>
+      <DateField.Group
+        fullWidth
+        className="border-1 border-gray-300 rounded-sm"
+      >
         <DateField.Input>
           {(segment) => <DateField.Segment segment={segment} />}
         </DateField.Input>

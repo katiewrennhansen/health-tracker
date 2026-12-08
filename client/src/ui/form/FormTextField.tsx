@@ -59,9 +59,15 @@ export function FormTextField<T extends FieldValues>({
         >
           <Label>{label}</Label>
           {multiline ? (
-            <TextArea placeholder={placeholder} />
+            <TextArea
+              placeholder={placeholder}
+              className="border-1 border-gray-300 rounded-sm"
+            />
           ) : (
-            <Input placeholder={placeholder} />
+            <Input
+              placeholder={placeholder}
+              className="border-1 border-gray-300 rounded-sm"
+            />
           )}
           <FieldError>{fieldState.error?.message}</FieldError>
         </TextField>

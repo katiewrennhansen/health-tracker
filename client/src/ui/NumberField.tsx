@@ -4,6 +4,7 @@ import {
   NumberField as HeroNumberField,
 } from "@heroui/react";
 import type { ComponentProps, ReactNode } from "react";
+import clsx from "clsx";
 
 type NumberFieldProps = Omit<
   ComponentProps<typeof HeroNumberField>,
@@ -39,7 +40,9 @@ export function NumberField({
       isInvalid={!!errorMessage}
     >
       <Label className={labelClassName}>{label}</Label>
-      <HeroNumberField.Group className={groupClassName}>
+      <HeroNumberField.Group
+        className={clsx(groupClassName, "border-1 border-gray-300 rounded-sm")}
+      >
         <HeroNumberField.DecrementButton />
         <HeroNumberField.Input className={inputClassName} />
         <HeroNumberField.IncrementButton />
