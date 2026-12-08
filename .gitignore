@@ -9,3 +9,6 @@ dist/
 # heroui-agents-md
 .heroui-docs/
 .vscode/
+
+# Vercel CLI project link
+.vercel

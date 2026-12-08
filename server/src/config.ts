@@ -34,5 +34,22 @@ if (!parsed.success) {
   process.exit(1);
 }
 
+/**
+ * On Vercel, this deployment's own addresses (its unique URL, its branch URL and the production
+ * domain), which Vercel sets as system environment variables. The client is served from the same
+ * deployment, so its Clerk tokens come from one of these; every preview has its own URL, so they
+ * can't be listed in CLIENT_ORIGINS ahead of time.
+ */
+const vercelOrigins = [
+  process.env.VERCEL_URL,
+  process.env.VERCEL_BRANCH_URL,
+  process.env.VERCEL_PROJECT_PRODUCTION_URL,
+]
+  .filter((host) => host !== undefined && host !== "")
+  .map((host) => `https://${host}`);
+
 /** Validated environment. Read settings from here, not from process.env. */
-export const config = parsed.data;
+export const config = {
+  ...parsed.data,
+  CLIENT_ORIGINS: [...parsed.data.CLIENT_ORIGINS, ...vercelOrigins],
+};
