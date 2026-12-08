@@ -1,4 +1,4 @@
-/** Small formatting helpers for the day and month summaries, unit tested without React. */
+/** Small formatting helpers for the day and week summaries, unit tested without React. */
 import { differenceInCalendarDays, parseISO } from "date-fns";
 
 /** Which day of something `day` is, counting the day it started as day 1 (e.g. "Day 3 of trip"). */
