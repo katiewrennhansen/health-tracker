@@ -19,7 +19,7 @@ vi.mock("@heroui/react", async (importOriginal) => ({
   toast,
 }));
 
-// Started two days ago, so today is day 3.
+// Started two days ago and still going.
 const flu: Illness = {
   id: "s1",
   startDate: format(subDays(new Date(), 2), "yyyy-MM-dd"),
@@ -39,10 +39,10 @@ beforeEach(() => {
 });
 
 describe("IllnessBanner", () => {
-  it("shows the severity and which day of the illness it is", () => {
+  it("shows the illness and its severity", () => {
     render(<IllnessBanner illness={flu} />);
 
-    expect(screen.getByText("Illness · Moderate · day 3")).toBeInTheDocument();
+    expect(screen.getByText("Illness · moderate")).toBeInTheDocument();
     expect(
       screen.getByText("Today's advice is lighter until you're better."),
     ).toBeInTheDocument();
