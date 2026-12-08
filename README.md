@@ -148,15 +148,15 @@ CI (`.github/workflows/ci.yml`) runs the format check, build, lint and tests on 
 
 ## Roadmap
 
-| Week | Epic                          | Status                                                         |
-| ---- | ----------------------------- | -------------------------------------------------------------- |
-| 1    | Foundation and authentication | Completed                                                      |
-| 2    | User logging                  | Completed                                                      |
-| 2    | Activity logging              | Completed                                                      |
-| 3    | Event logging                 | Completed                                                      |
-| 4    | Rules engine                  | Completed (unit tests for `shared/src/readiness` still to add) |
-| 5    | AI advice and Today screen    | In progress: Today screen built, LLM advice not started        |
-| 6    | Polish and deploy             | Not started                                                    |
+| Week | Epic                          | Status    |
+| ---- | ----------------------------- | --------- |
+| 1    | Foundation and authentication | Completed |
+| 2    | User logging                  | Completed |
+| 2    | Activity logging              | Completed |
+| 3    | Event logging                 | Completed |
+| 4    | Rules engine                  | Completed |
+| 5    | AI advice and Today screen    | Completed |
+| 6    | Polish and deploy             | Completed |
 
 ## Contributing
 
