@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- The Kinevo mark: the pulse line from PulseIcon, white on the app's primary green. -->
+  <!-- rx 4.5 of 24: a 12px corner radius when shown at 64px, scaling with the icon. -->
+  <rect width="24" height="24" rx="4.5" fill="#004e1d" />
+  <path
+    d="M3 12h4l3-7 4 14 3-7h4"
+    transform="translate(4.2 4.2) scale(0.65)"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>
