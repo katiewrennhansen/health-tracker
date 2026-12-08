@@ -3,6 +3,7 @@ import { Card } from "@heroui/react";
 import clsx from "clsx";
 import { format, parseISO } from "date-fns";
 import { formatNumber } from "@/utils/utils";
+import { SectionLabel } from "@/ui";
 
 /** Height of the tallest bar, in rem. The bar area is a little taller so the value fits above it. */
 const maxBarRem = 8;
@@ -23,15 +24,13 @@ export function TrainingLoadChart({ trainingLoad }: TrainingLoadChartProps) {
   return (
     <Card className="rounded-sm">
       <div className="flex flex-row flex-wrap items-baseline justify-between gap-2">
-        <p className="text-xs font-medium tracking-wide text-muted uppercase">
-          7 Day training load
-        </p>
-        <p className="text-xs font-medium tracking-wide text-muted uppercase">
+        <SectionLabel>7 Day training load</SectionLabel>
+        <SectionLabel>
           Total:{" "}
           <span className="font-semibold text-foreground">
             {formatNumber(sevenDayTotal)}
           </span>{" "}
-        </p>
+        </SectionLabel>
       </div>
 
       <ol className="grid grid-cols-7 gap-2 sm:gap-6">

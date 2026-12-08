@@ -18,6 +18,11 @@ type PastWeekTableProps = {
   loadMore?: TableLoadMore;
   /** The error from loading the check-ins, if any; the table then says they couldn't be loaded. */
   error?: Error | null;
+  /**
+   * The user's average sleep in minutes across all their check-ins, from the summary
+   * (`useSummary`), or null with none (or before it has loaded).
+   */
+  averageSleep: number | null;
 };
 
 const columns: readonly TableColumn[] = [
@@ -31,7 +36,7 @@ const columns: readonly TableColumn[] = [
 ];
 
 /**
- * The check-ins loaded so far with an edit button each, plus their average sleep. With `loadMore`,
+ * The check-ins loaded so far with an edit button each, plus the user's average sleep. With `loadMore`,
  * more load as the table is scrolled.
  */
 export function PastWeekTable({
@@ -39,11 +44,8 @@ export function PastWeekTable({
   onEdit,
   loadMore,
   error,
+  averageSleep,
 }: PastWeekTableProps) {
-  const usualSleepMinutes = checkIns.length
-    ? checkIns.reduce((total, c) => total + c.sleepMinutes, 0) / checkIns.length
-    : null;
-
   return (
     <Card
       title="Past week"
@@ -90,9 +92,9 @@ export function PastWeekTable({
           </Table.Row>
         ))}
       </Table>
-      {usualSleepMinutes !== null && (
+      {averageSleep !== null && (
         <div className="text-sm text-muted">
-          {`Sleep: ${hours(usualSleepMinutes)} (7-day average)`}
+          {`Sleep: ${hours(averageSleep)} (average)`}
         </div>
       )}
     </Card>

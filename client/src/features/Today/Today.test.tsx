@@ -35,8 +35,8 @@ vi.mock("@/queries/useIllnesses", () => ({
 vi.mock("@/features/Today/DaySummaryCard", () => ({
   DaySummaryCard: () => <div>Day summary</div>,
 }));
-vi.mock("@/features/Today/MonthSummaryCard", () => ({
-  MonthSummaryCard: () => <div>Month summary</div>,
+vi.mock("@/features/Today/WeekSummaryCard", () => ({
+  WeekSummaryCard: () => <div>Week summary</div>,
 }));
 vi.mock("@/components/InjuryBanner", () => ({
   InjuryBanner: ({ injury }: { injury: Injury }) => (
@@ -70,7 +70,7 @@ describe("Today", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows the readiness, factors, day and month cards, and the chart once advice loads", () => {
+  it("shows the readiness, factors, day and week cards, and the chart once advice loads", () => {
     render(<Today />);
 
     expect(
@@ -78,7 +78,7 @@ describe("Today", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("What's behind it")).toBeInTheDocument();
     expect(screen.getByText("Day summary")).toBeInTheDocument();
-    expect(screen.getByText("Month summary")).toBeInTheDocument();
+    expect(screen.getByText("Week summary")).toBeInTheDocument();
     expect(screen.getByText("7 Day training load")).toBeInTheDocument();
   });
 

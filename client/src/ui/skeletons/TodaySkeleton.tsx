@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { Card } from "../Card";
 import { Skeleton } from "../Skeleton";
 import { DaySummarySkeleton } from "./DaySummarySkeleton";
-import { MonthSummarySkeleton } from "./MonthSummarySkeleton";
+import { WeekSummarySkeleton } from "./WeekSummarySkeleton";
 
 /**
  * Today's loading state, in the page's layout: the readiness card (gauge, headline, summary and
@@ -43,7 +43,7 @@ export function TodaySkeleton() {
 
       <div className="grid items-stretch gap-4 lg:grid-cols-2">
         <DaySummarySkeleton announce={false} />
-        <MonthSummarySkeleton announce={false} />
+        <WeekSummarySkeleton announce={false} />
       </div>
 
       <Card>

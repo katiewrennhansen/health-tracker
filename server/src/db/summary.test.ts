@@ -2,12 +2,16 @@ import { describe, expect, it } from "vitest";
 import { newUserId } from "../test/new-user-id.ts";
 import { createActivity, deleteActivity } from "./activities.ts";
 import { createAlcohol } from "./alcohol.ts";
+import { createCheckIn } from "./check-ins.ts";
 import { createIllness } from "./illnesses.ts";
 import { createInjury } from "./injuries.ts";
-import { getMonthSummary } from "./summary.ts";
+import { getSummary, getWeekSummary } from "./summary.ts";
 import { createTravel } from "./travel.ts";
 
-/** "Today" for every test: the summary covers 2026-03-01 to here. */
+/**
+ * "Today" for every test. With today's check-in done the week is Mar 4 to Mar 10; without it, Mar 3
+ * to Mar 9.
+ */
 const today = "2026-03-10";
 
 const nothing = {
@@ -49,53 +53,84 @@ const injury = (startDate: string, endDate: string | null) => ({
   severity: 3,
 });
 
-describe("getMonthSummary", () => {
+/** A check-in for `date` with `hours` of sleep. */
+const night = (date: string, hours = 8) => ({
+  date,
+  sleepMinutes: hours * 60,
+  mood: 3,
+  energy: 3,
+  soreness: 2,
+  stress: 2,
+});
+
+describe("getWeekSummary", () => {
   it("is all zeros with nothing logged", async () => {
-    expect(await getMonthSummary(newUserId(), today)).toEqual(nothing);
+    expect(await getWeekSummary(newUserId(), today)).toEqual(nothing);
   });
 
-  it("counts this month's workouts, minutes and drinks up to today, leaving out deleted ones", async () => {
+  it("covers the 7 days ending today once today's check-in is done", async () => {
     const userId = newUserId();
-    await createActivity(userId, run("2026-03-01", 30));
-    await createActivity(userId, run(today, 45));
-    const deleted = await createActivity(userId, run("2026-03-05", 60));
-    if (!deleted) throw new Error("workout was not created");
-    await deleteActivity(userId, deleted.id);
-    // Last month and after today don't count.
-    await createActivity(userId, run("2026-02-28", 90));
-    await createActivity(userId, run("2026-03-11", 90));
-    await createAlcohol(userId, { date: "2026-03-02", drinks: 2 });
-    await createAlcohol(userId, { date: today, drinks: 3 });
-    await createAlcohol(userId, { date: "2026-02-27", drinks: 5 });
+    await createCheckIn(userId, night(today));
+    await createActivity(userId, run(today, 30));
+    await createActivity(userId, run("2026-03-04", 45));
+    // Just outside the week (Mar 4 to Mar 10).
+    await createActivity(userId, run("2026-03-03", 90));
+    await createAlcohol(userId, { date: today, drinks: 2 });
 
-    expect(await getMonthSummary(userId, today)).toMatchObject({
+    expect(await getWeekSummary(userId, today)).toMatchObject({
       workouts: 2,
       trainingMinutes: 75,
-      drinks: 5,
+      drinks: 2,
     });
+  });
+
+  it("covers the 7 days ending yesterday until today's check-in is done", async () => {
+    const userId = newUserId();
+    // Today isn't in the week yet (Mar 3 to Mar 9).
+    await createActivity(userId, run(today, 30));
+    await createActivity(userId, run("2026-03-03", 90));
+    await createAlcohol(userId, { date: "2026-03-09", drinks: 3 });
+
+    expect(await getWeekSummary(userId, today)).toMatchObject({
+      workouts: 1,
+      trainingMinutes: 90,
+      drinks: 3,
+    });
+  });
+
+  it("leaves out deleted entries", async () => {
+    const userId = newUserId();
+    await createCheckIn(userId, night(today));
+    const deleted = await createActivity(userId, run(today, 60));
+    if (!deleted) throw new Error("workout was not created");
+    await deleteActivity(userId, deleted.id);
+
+    expect((await getWeekSummary(userId, today)).workouts).toBe(0);
   });
 
   it("counts a trip's day home, but not an illness's or injury's end date", async () => {
     const userId = newUserId();
-    await createTravel(userId, trip("2026-03-02", "2026-03-04"));
-    await createIllness(userId, illness("2026-03-02", "2026-03-04"));
-    await createInjury(userId, injury("2026-03-02", "2026-03-04"));
+    await createCheckIn(userId, night(today));
+    await createTravel(userId, trip("2026-03-05", "2026-03-07"));
+    await createIllness(userId, illness("2026-03-05", "2026-03-07"));
+    await createInjury(userId, injury("2026-03-05", "2026-03-07"));
 
-    expect(await getMonthSummary(userId, today)).toMatchObject({
+    expect(await getWeekSummary(userId, today)).toMatchObject({
       travelDays: 3,
       illnessDays: 2,
       injuryDays: 2,
     });
   });
 
-  it("counts only this month's days, up to today, for spans that started earlier or are still going", async () => {
+  it("counts only the week's days for spans that started earlier or are still going", async () => {
     const userId = newUserId();
-    // Started last month: only Mar 1–3 count.
-    await createTravel(userId, trip("2026-02-20", "2026-03-03"));
-    // Still going: Mar 8–10 count, not the days after today.
+    await createCheckIn(userId, night(today));
+    // Started before the week: only Mar 4 to Mar 6 count.
+    await createTravel(userId, trip("2026-02-20", "2026-03-06"));
+    // Still going: Mar 8 to Mar 10 count.
     await createIllness(userId, illness("2026-03-08", null));
 
-    expect(await getMonthSummary(userId, today)).toMatchObject({
+    expect(await getWeekSummary(userId, today)).toMatchObject({
       travelDays: 3,
       illnessDays: 3,
     });
@@ -103,18 +138,42 @@ describe("getMonthSummary", () => {
 
   it("counts a day once when spans overlap", async () => {
     const userId = newUserId();
-    await createInjury(userId, injury("2026-03-01", "2026-03-05"));
-    await createInjury(userId, injury("2026-03-03", "2026-03-07"));
+    await createCheckIn(userId, night(today));
+    await createInjury(userId, injury("2026-03-04", "2026-03-07"));
+    await createInjury(userId, injury("2026-03-05", "2026-03-09"));
 
-    // Mar 1–6: the first heals on the 5th, the second on the 7th.
-    expect((await getMonthSummary(userId, today)).injuryDays).toBe(6);
+    // Mar 4 to Mar 8: the second heals on the 9th.
+    expect((await getWeekSummary(userId, today)).injuryDays).toBe(5);
   });
 
   it("never counts another user's entries", async () => {
     const other = newUserId();
+    await createCheckIn(other, night(today));
     await createActivity(other, run(today, 30));
-    await createTravel(other, trip("2026-03-01", null));
 
-    expect(await getMonthSummary(newUserId(), today)).toEqual(nothing);
+    expect(await getWeekSummary(newUserId(), today)).toEqual(nothing);
+  });
+});
+
+describe("getSummary", () => {
+  it("has the average sleep across all check-ins and the week's totals", async () => {
+    const userId = newUserId();
+    // 4, 6 and 10 hours over the 3 days checked in average 400 minutes, however far apart.
+    await createCheckIn(userId, night("2026-01-05", 4));
+    await createCheckIn(userId, night("2026-03-05", 6));
+    await createCheckIn(userId, night(today, 10));
+    await createActivity(userId, run(today, 30));
+
+    expect(await getSummary(userId, today)).toEqual({
+      averageSleep: 400,
+      week: { ...nothing, workouts: 1, trainingMinutes: 30 },
+    });
+  });
+
+  it("has no average sleep with no check-ins", async () => {
+    expect(await getSummary(newUserId(), today)).toEqual({
+      averageSleep: null,
+      week: nothing,
+    });
   });
 });

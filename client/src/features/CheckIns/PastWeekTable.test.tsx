@@ -18,7 +18,13 @@ const checkInOn = (day: number, sleepMinutes = 420): CheckIn => ({
 
 describe("PastWeekTable", () => {
   it("lists a check-in's date, sleep and ratings", () => {
-    render(<PastWeekTable checkIns={[checkInOn(20)]} onEdit={vi.fn()} />);
+    render(
+      <PastWeekTable
+        checkIns={[checkInOn(20)]}
+        onEdit={vi.fn()}
+        averageSleep={null}
+      />,
+    );
 
     expect(
       screen.getByRole("rowheader", { name: "Nov 20 2026" }),
@@ -35,7 +41,13 @@ describe("PastWeekTable", () => {
   it("shows every check-in it's given, newest first", () => {
     // The page asks the server for just the past week, so the table doesn't trim the list.
     const checkIns = Array.from({ length: 5 }, (_, i) => checkInOn(20 - i));
-    render(<PastWeekTable checkIns={checkIns} onEdit={vi.fn()} />);
+    render(
+      <PastWeekTable
+        checkIns={checkIns}
+        onEdit={vi.fn()}
+        averageSleep={null}
+      />,
+    );
 
     expect(
       screen.getAllByRole("rowheader").map((cell) => cell.textContent),
@@ -48,32 +60,33 @@ describe("PastWeekTable", () => {
     ]);
   });
 
-  it("averages sleep over the check-ins shown", () => {
+  it("shows the average sleep it's given, not one worked out from the rows", () => {
     render(
       <PastWeekTable
-        checkIns={[360, 480, 420, 420, 420, 420, 420].map((sleepMinutes, i) =>
-          checkInOn(20 - i, sleepMinutes),
-        )}
+        checkIns={[checkInOn(20, 300), checkInOn(19, 300)]}
         onEdit={vi.fn()}
+        averageSleep={498}
       />,
     );
 
-    expect(
-      screen.getByText("Sleep: 7.0 h (7-day average)"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Sleep: 8.3 h (average)")).toBeInTheDocument();
   });
 
   it("says when there are no check-ins yet, without an average", () => {
-    render(<PastWeekTable checkIns={[]} onEdit={vi.fn()} />);
+    render(
+      <PastWeekTable checkIns={[]} onEdit={vi.fn()} averageSleep={null} />,
+    );
 
     expect(screen.getByText("No check-ins yet.")).toBeInTheDocument();
-    expect(screen.queryByText(/7-day average/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\(average\)/)).not.toBeInTheDocument();
   });
 
   it("edits the check-in whose button is pressed", async () => {
     const onEdit = vi.fn();
     const checkIns = [checkInOn(20), checkInOn(19)];
-    render(<PastWeekTable checkIns={checkIns} onEdit={onEdit} />);
+    render(
+      <PastWeekTable checkIns={checkIns} onEdit={onEdit} averageSleep={null} />,
+    );
 
     await userEvent.click(
       screen.getByRole("button", { name: "Edit check-in for Nov 19 2026" }),
