@@ -16,12 +16,18 @@ import { lastSevenDays, loadSummary } from "./trainingLoad.ts";
 
 export const readinessLevels = readinessSchema.options;
 
+/** Whether an illness is active today (it limits readiness or forces rest). */
+export const isUnwell = (factors: readonly Factor[]) =>
+  factors.some((f) => f.key === "illness" && f.effect !== "none");
+
 /**
- * Readiness from the factors: any "rest" factor (the hard rule) means rest; otherwise start at
- * "go" and drop a level for each factor that limits it, never below "easy".
+ * Readiness from the factors: any "rest" factor (the hard rule: fever, chest symptoms or a severe
+ * illness) means rest. Any other active illness means "easy" (a light walk at most). Otherwise
+ * start at "go" and drop a level for each factor that limits it, never below "easy".
  */
 export const readinessFromFactors = (factors: readonly Factor[]): Readiness => {
   if (factors.some((f) => f.effect === "rest")) return "rest";
+  if (isUnwell(factors)) return "easy";
   const limiting = factors.filter((f) => f.effect === "limits").length;
   const index = Math.max(1, readinessLevels.length - 1 - limiting);
   return readinessLevels[index] ?? "easy";
@@ -48,18 +54,20 @@ const sessions: Record<Readiness, string> = {
   go: "Your planned session; hard efforts are fine, effort 7–8 out of 10",
 };
 
-/** Whether an illness is active today (it limits readiness or forces rest). */
-export const isUnwell = (factors: readonly Factor[]) =>
-  factors.some((f) => f.key === "illness" && f.effect !== "none");
+/** The session while unwell without fever or chest symptoms: no heavy exercise, a walk at most. */
+const unwellSession =
+  "Light walk at most: 20–30 min, effort 1–2 out of 10. No heavy exercise.";
 
-/** The session for the level, except that any active illness means no exercise at all. */
+/**
+ * The session for the level. On a rest day (fever, chest symptoms or a severe illness) that's no
+ * training; with any other active illness, a light walk at most.
+ */
 const suggestedSessionFor = (
   readiness: Readiness,
   factors: readonly Factor[],
 ) => {
-  return isUnwell(factors)
-    ? "No exercise today. Rest until you feel better."
-    : sessions[readiness];
+  if (readiness !== "rest" && isUnwell(factors)) return unwellSession;
+  return sessions[readiness];
 };
 
 /** "a", "a and b", "a, b and c". */

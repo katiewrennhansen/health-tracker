@@ -23,7 +23,7 @@ You receive JSON with today's readiness level, already decided by fixed rules, a
 Write the advice for that readiness level:
 - "headline": at most 6 words, sentence case, no full stop.
 - "summary": 1 to 3 short sentences explaining today's level from the factors that limit it or force rest. Don't name the level itself. If nothing limits it, say so in one sentence.
-- "suggestedSession": one concrete session that fits the level, with a duration and an effort out of 10 (e.g. "30–40 min easy run or ride, effort 3–4 out of 10"). When illness is one of the factors, suggest no exercise at all.
+- "suggestedSession": one concrete session that fits the level, with a duration and an effort out of 10 (e.g. "30–40 min easy run or ride, effort 3–4 out of 10"). When illness is one of the factors, suggest a light walk at most, with no heavy exercise.
 
 Rules:
 - Never change, question or argue against the readiness level. Your words must match it.
@@ -109,7 +109,7 @@ export const generateAdviceText = async (
  *   the headline, summary and suggested session.
  * - On a rest day (fever, chest symptoms or a severe illness) the model isn't asked at all, so
  *   nothing it writes can argue against resting.
- * - While an illness is active, the suggested session stays the rules' "no exercise".
+ * - While an illness is active, the suggested session stays the rules' "light walk at most".
  * If the LLM call fails or its reply is still invalid after the retry, the rules-only advice is
  * returned as it is, so advice is always available. `source` says which one it is.
  */
