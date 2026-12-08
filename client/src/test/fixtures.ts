@@ -44,6 +44,7 @@ export const adviceFixture: Advice = {
       { date: "2026-11-21", load: 0, hasSessions: false },
     ],
     sevenDayTotal: 1485,
+    baselineWeeks: 4,
     weeklyAverage: 1060,
     ratio: 1.4,
   },

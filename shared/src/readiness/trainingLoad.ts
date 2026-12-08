@@ -3,8 +3,15 @@
  * week compared with the usual. Pure functions, so they can be unit tested without React or the API.
  */
 import type { Advice, DayLoad } from "../advice.ts";
-import { datesFrom, daysBefore, daysInWeek, weekEnding } from "../dates.ts";
+import {
+  datesFrom,
+  dayOf,
+  daysBefore,
+  daysInWeek,
+  weekEnding,
+} from "../dates.ts";
 import type { UserLogs } from "../logs.ts";
+import type { RollingLoad } from "../summary.ts";
 
 /** The parts of an activity that training load uses. */
 export type ActivityLoadInput = UserLogs["activities"][number];
@@ -23,8 +30,20 @@ export type LoadSummary = Omit<Advice["trainingLoad"], "days">;
  */
 export const highLoadRatio = 1.3;
 
-/** Weeks of history the current week is compared with. */
+/** The bottom of the healthy range, as a multiple of the weekly average (the 0.8 of 0.8–1.3). */
+export const lowLoadRatio = 0.8;
+
+/** Days the rolling load chart covers: the last 4 weeks. */
+const rollingDays = 28;
+
+/** Most weeks of history the current week is compared with. */
 const chronicWeeks = 4;
+
+/**
+ * Full weeks of history needed before there's a usual week to compare with. Until then training
+ * load is neutral: one unusual first week (a holiday, say) shouldn't become the baseline.
+ */
+export const minBaselineWeeks = 2;
 
 /** Training load for one session: minutes × effort (1–10). */
 export const sessionLoad = (
@@ -68,24 +87,82 @@ export const lastSevenDays = (
 };
 
 /**
- * This week's load compared with the weekly average of the 4 weeks before it. The previous weeks
- * don't include this week ("uncoupled"), which avoids the ratio partly comparing a week with
- * itself, a known flaw of the original ACWR calculation.
+ * Full weeks before this week since the user's first logged workout, up to 4. A part week doesn't
+ * count, so someone who started logging 10 days before this week has 1.
+ */
+const baselineWeeksFor = (today: string, firstActivityDate: string | null) => {
+  const thisWeekStart = weekEnding(today).from;
+  if (firstActivityDate === null || firstActivityDate >= thisWeekStart) {
+    return 0;
+  }
+  const daysOfHistory = dayOf(firstActivityDate, thisWeekStart) - 1;
+  return Math.min(chronicWeeks, Math.floor(daysOfHistory / daysInWeek));
+};
+
+/**
+ * This week's load compared with the user's usual week: the weekly average of the full weeks
+ * before this one since their first logged workout, up to 4. Averaging only over weeks they've been
+ * logging means someone who has trained hard for years isn't told to back off for their first
+ * month because the weeks before they joined count as zero. With fewer than 2 such weeks there's no
+ * usual week yet, and no ratio. The previous weeks don't include this week ("uncoupled"), which
+ * avoids the ratio partly comparing a week with itself, a known flaw of the original ACWR.
  */
 export const loadSummary = (
   activities: readonly ActivityLoadInput[],
   today: string,
+  firstActivityDate: string | null,
 ): LoadSummary => {
   const totals = loadByDay(activities);
-  // The 4 weeks before this week.
+  const sevenDayTotal = totalLoadOn(totals, thisWeek(today));
+  const baselineWeeks = baselineWeeksFor(today, firstActivityDate);
+  if (baselineWeeks < minBaselineWeeks) {
+    return { sevenDayTotal, baselineWeeks, weeklyAverage: null, ratio: null };
+  }
+
+  // The baseline weeks: the ones just before this week.
   const previousWeeks = datesFrom(
-    daysBefore(today, daysInWeek * (chronicWeeks + 1) - 1),
+    daysBefore(today, daysInWeek * (baselineWeeks + 1) - 1),
     daysBefore(today, daysInWeek),
   );
-
-  const sevenDayTotal = totalLoadOn(totals, thisWeek(today));
-  const weeklyAverage = totalLoadOn(totals, previousWeeks) / chronicWeeks;
+  const weeklyAverage = totalLoadOn(totals, previousWeeks) / baselineWeeks;
   const ratio = weeklyAverage > 0 ? sevenDayTotal / weeklyAverage : null;
 
-  return { sevenDayTotal, weeklyAverage, ratio };
+  return { sevenDayTotal, baselineWeeks, weeklyAverage, ratio };
+};
+
+/**
+ * The rolling 7-day load for each of the last 28 days ending on `today`, oldest first, with the
+ * healthy range (0.8–1.3× the usual week, see `loadSummary`; null until there is one) and today's
+ * ratio to it. The range is fixed at today's, so the chart shows where each day sits against what's
+ * usual now. Needs the last 34 days of activities (the logs cover 35).
+ */
+export const rollingLoad = (
+  activities: readonly ActivityLoadInput[],
+  today: string,
+  firstActivityDate: string | null,
+): RollingLoad => {
+  const totals = loadByDay(activities);
+  const days = datesFrom(daysBefore(today, rollingDays - 1), today).map(
+    (date) => {
+      const { from, to } = weekEnding(date);
+      return { date, total: totalLoadOn(totals, datesFrom(from, to)) };
+    },
+  );
+  const { weeklyAverage, ratio } = loadSummary(
+    activities,
+    today,
+    firstActivityDate,
+  );
+
+  return {
+    days,
+    range:
+      weeklyAverage !== null && weeklyAverage > 0
+        ? {
+            low: weeklyAverage * lowLoadRatio,
+            high: weeklyAverage * highLoadRatio,
+          }
+        : null,
+    ratio,
+  };
 };

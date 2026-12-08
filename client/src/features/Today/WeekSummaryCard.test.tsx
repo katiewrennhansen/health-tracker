@@ -20,6 +20,7 @@ const summary: Summary = {
     illnessDays: 0,
     injuryDays: 5,
   },
+  rollingLoad: { days: [], range: null, ratio: null },
 };
 
 /** The value shown under a stat's label. */

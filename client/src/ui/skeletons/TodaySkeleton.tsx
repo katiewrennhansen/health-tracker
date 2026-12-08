@@ -3,6 +3,7 @@ import { Card } from "../Card";
 import { Skeleton } from "../Skeleton";
 import { DaySummarySkeleton } from "./DaySummarySkeleton";
 import { WeekSummarySkeleton } from "./WeekSummarySkeleton";
+import { RollingLoadSkeleton } from "./RollingLoadSkeleton";
 
 /**
  * Today's loading state, in the page's layout: the readiness card (gauge, headline, summary and
@@ -64,6 +65,8 @@ export function TodaySkeleton() {
           </div>
         </div>
       </Card>
+
+      <RollingLoadSkeleton announce={false} />
     </div>
   );
 }

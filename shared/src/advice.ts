@@ -57,9 +57,17 @@ export const adviceSchema = z.strictObject({
     /** The 7 days ending today, oldest first. */
     days: z.array(dayLoadSchema).length(7),
     sevenDayTotal: z.number().min(0),
-    /** Weekly average over the 4 weeks before this one. */
-    weeklyAverage: z.number().min(0),
-    /** `sevenDayTotal / weeklyAverage`, or null with no earlier load to compare. */
+    /**
+     * Full weeks before this one since the user's first logged workout, up to 4: the weeks their
+     * usual is averaged over.
+     */
+    baselineWeeks: z.int().min(0).max(4),
+    /**
+     * The usual week: the weekly average over those `baselineWeeks`. Null until there are 2 of
+     * them, so a new user isn't judged against weeks before they joined.
+     */
+    weeklyAverage: z.number().min(0).nullable(),
+    /** `sevenDayTotal / weeklyAverage`, or null without a usual week (or with one of 0). */
     ratio: z.number().min(0).nullable(),
   }),
 });
