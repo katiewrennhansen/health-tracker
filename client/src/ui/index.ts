@@ -20,6 +20,7 @@ export * from "./form/FormRatingField";
 export * from "./form/FormScaleField";
 export * from "./form/FormTextField";
 export * from "./form/FormWhenField";
+export * from "./skeletons/CheckInBannerSkeleton";
 export * from "./skeletons/AccountDetailsSkeleton";
 export * from "./skeletons/CheckInSkeleton";
 export * from "./skeletons/DaySummarySkeleton";
