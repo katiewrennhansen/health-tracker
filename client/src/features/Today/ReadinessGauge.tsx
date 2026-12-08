@@ -19,6 +19,7 @@ const radius = 76;
 const startAngle = 150;
 const sweep = 240;
 const gapDegrees = 6;
+const strokeWidth = 10;
 
 const pointAt = (degrees: number) => {
   const radians = (degrees * Math.PI) / 180;
@@ -34,6 +35,12 @@ const arcPath = (from: number, to: number) => {
   const end = pointAt(to);
   return `M ${start.x} ${start.y} A ${radius} ${radius} 0 0 1 ${end.x} ${end.y}`;
 };
+
+/**
+ * Height of the drawing: just below the arc's two ends (its lowest points, with their round caps),
+ * rather than the full square, so there's no empty band under the gauge.
+ */
+const height = Math.ceil(pointAt(startAngle).y + strokeWidth / 2 + 2);
 
 type ReadinessGaugeProps = {
   readiness: Readiness;
@@ -52,7 +59,7 @@ export function ReadinessGauge({ readiness }: ReadinessGaugeProps) {
 
   return (
     <div className="relative w-full max-w-64 shrink-0">
-      <svg viewBox={`0 0 ${size} ${size}`} className="size-full" aria-hidden>
+      <svg viewBox={`0 0 ${size} ${height}`} className="w-full" aria-hidden>
         {readinessLevels.map((level, index) => {
           const from = startAngle + segmentSweep * index + gapDegrees / 2;
           const to = startAngle + segmentSweep * (index + 1) - gapDegrees / 2;
@@ -61,7 +68,7 @@ export function ReadinessGauge({ readiness }: ReadinessGaugeProps) {
               key={level}
               d={arcPath(from, to)}
               fill="none"
-              strokeWidth={10}
+              strokeWidth={strokeWidth}
               strokeLinecap="round"
               className={
                 index <= levelIndex ? segmentColors[level] : "stroke-default"
@@ -77,7 +84,11 @@ export function ReadinessGauge({ readiness }: ReadinessGaugeProps) {
           className={clsx("fill-surface", segmentColors[readiness])}
         />
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
+      {/* As tall as the full square, so the text stays centred on the arc's centre, not the crop. */}
+      <div
+        className="absolute inset-x-0 top-0 flex flex-col items-center justify-center"
+        style={{ height: `${(size / height) * 100}%` }}
+      >
         <span className="text-sm font-medium tracking-wide text-muted uppercase">
           Readiness
         </span>
