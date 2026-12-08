@@ -41,11 +41,11 @@ export function AccountMenu({ isExpanded }: { isExpanded: boolean }) {
         >
           <Dropdown.Item
             id="profile"
-            textValue="Manage account"
+            textValue="Account Details"
             className="rounded-sm"
           >
             <UserCircleIcon className="size-5 shrink-0" aria-hidden />
-            Manage account
+            Account Details
           </Dropdown.Item>
           <Dropdown.Item
             id="sign-out"
