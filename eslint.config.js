@@ -37,6 +37,8 @@ export default tseslint.config(
       "**/node_modules/**",
       "**/*.tsbuildinfo",
       ".claude/**",
+      // Output of `vercel build`.
+      ".vercel/**",
     ],
   },
 

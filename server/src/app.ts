@@ -58,3 +58,9 @@ export const createApp = () => {
 
   return app;
 };
+
+/**
+ * A ready-made app, for Vercel: its Express preset runs the compiled `app.js`'s default export as a
+ * Vercel Function. Local dev (index.ts) and the tests build their own with `createApp()`.
+ */
+export default createApp();
