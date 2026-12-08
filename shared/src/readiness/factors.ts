@@ -4,47 +4,13 @@
  * doesn't affect readiness. Pure functions of the logged data and
  * "today". The hard rule lives here: fever or chest symptoms always mean rest.
  */
-import { differenceInCalendarDays, format, parseISO, subDays } from "date-fns";
+import { format, parseISO } from "date-fns";
 import type { Factor } from "../advice.ts";
-import type { Alcohol } from "../alcohol.ts";
-import type { CheckIn } from "../check-ins.ts";
+import { dayOf, daysBefore, isGoingOn } from "../dates.ts";
 import type { Illness } from "../illnesses.ts";
-import type { Injury } from "../injuries.ts";
-import type { Travel } from "../travel.ts";
-import { capitalize, hours, toIsoDay } from "./helpers.ts";
-import {
-  type ActivityLoadInput,
-  highLoadRatio,
-  loadSummary,
-} from "./trainingLoad.ts";
-
-/** Everything readiness is worked out from. Lists are newest first, as the API returns them. */
-export type ReadinessInputs = {
-  activities: readonly ActivityLoadInput[];
-  checkIns: readonly CheckInInput[];
-  alcohol: readonly Pick<Alcohol, "date" | "drinks">[];
-  illnesses: readonly Pick<
-    Illness,
-    "startDate" | "endDate" | "severity" | "symptoms"
-  >[];
-  injuries: readonly Pick<
-    Injury,
-    "startDate" | "endDate" | "bodyArea" | "severity"
-  >[];
-  travel: readonly Pick<
-    Travel,
-    "startDate" | "endDate" | "destination" | "altitudeM" | "timeZoneShift"
-  >[];
-  /**
-   * The user's average sleep per check-in in minutes, across all their check-ins (days without one
-   * don't count), or null with none. The sleep factor's "usual"; the same value as the summary's
-   * `averageSleep`.
-   */
-  averageSleepMinutes: number | null;
-};
-
-/** The parts of a check-in the factors read. */
-type CheckInInput = Pick<CheckIn, "date" | "sleepMinutes" | "soreness">;
+import type { UserLogs } from "../logs.ts";
+import { capitalize, hours } from "./helpers.ts";
+import { highLoadRatio, loadSummary } from "./trainingLoad.ts";
 
 // Thresholds. Each is a training nudge based on sport-science guidance, not a medical cut-off; the
 // notes say how strong the evidence is, so it's clear which are safe to tune.
@@ -108,26 +74,8 @@ const average = (values: readonly number[]) =>
     : null;
 const formatLoad = (load: number) => Math.round(load).toLocaleString();
 
-/** Whether a trip (start date and optional "back" date) is happening on `day`, including both ends. */
-const isActiveOn = (
-  entry: { startDate: string; endDate: string | null },
-  day: string,
-) => entry.startDate <= day && (entry.endDate === null || entry.endDate >= day);
-
-/**
- * Whether an illness or injury is still going on `day`. Its end date is the day it was over
- * ("marked healed"), so from that day on it no longer counts.
- */
-export const isOngoingOn = (
-  entry: { startDate: string; endDate: string | null },
-  day: string,
-) => entry.startDate <= day && (entry.endDate === null || entry.endDate > day);
-
 /** Today's check-in, plus up to 14 earlier ones to compare it with. */
-const checkInsAround = (
-  checkIns: ReadinessInputs["checkIns"],
-  todayIso: string,
-) => {
+const checkInsAround = (checkIns: UserLogs["checkIns"], todayIso: string) => {
   return {
     todayCheckIn: checkIns.find((c) => c.date === todayIso),
     earlier: checkIns.filter((c) => c.date < todayIso).slice(0, 14),
@@ -135,12 +83,12 @@ const checkInsAround = (
 };
 
 const trainingLoadFactor = (
-  activities: ReadinessInputs["activities"],
-  today: Date,
+  activities: UserLogs["activities"],
+  todayIso: string,
 ): Factor => {
   const { sevenDayTotal, weeklyAverage, ratio } = loadSummary(
     activities,
-    today,
+    todayIso,
   );
   const base = { key: "trainingLoad", label: "Training load" } as const;
   if (ratio === null) {
@@ -170,8 +118,8 @@ const trainingLoadFactor = (
  * check-ins. It limits readiness under 8 hours, whatever their average.
  */
 const sleepFactor = (
-  checkIns: ReadinessInputs["checkIns"],
-  averageSleepMinutes: ReadinessInputs["averageSleepMinutes"],
+  checkIns: UserLogs["checkIns"],
+  averageSleepMinutes: UserLogs["averageSleepMinutes"],
   todayIso: string,
 ): Factor => {
   const { todayCheckIn } = checkInsAround(checkIns, todayIso);
@@ -201,39 +149,32 @@ const sleepFactor = (
  * flagged when clearly above their own baseline; before that, a high score is used.
  */
 const sorenessFactor = (
-  checkIns: ReadinessInputs["checkIns"],
+  checkIns: UserLogs["checkIns"],
   todayIso: string,
 ): Factor => {
-  const { todayCheckIn, earlier } = checkInsAround(checkIns, todayIso);
+  const { todayCheckIn } = checkInsAround(checkIns, todayIso);
   const base = { key: "soreness", label: "Soreness" } as const;
   if (!todayCheckIn) {
     return { ...base, detail: "No check-in yet today", effect: "none" };
   }
   const rating = todayCheckIn.soreness;
-  const usual = average(earlier.map((c) => c.soreness));
   const detail =
-    usual === null
-      ? `${rating} of 5`
-      : `${rating} of 5 · usual ${usual.toFixed(1)}`;
-  const hasBaseline = usual !== null && earlier.length >= minBaselineCheckIns;
-  const isHigh = hasBaseline
-    ? rating >= usual + ratingAboveUsual
-    : rating >= highRating;
-  return isHigh
+    rating < 3 ? `${rating} of 5` : `${rating} of 5 · higher than ideal`;
+  return rating > 3
     ? {
         ...base,
         detail,
         effect: "limits",
-        reason: "your muscles are sorer than usual",
+        reason: "your muscles are sorer than ideal",
       }
     : { ...base, detail, effect: "none" };
 };
 
 const alcoholFactor = (
-  alcohol: ReadinessInputs["alcohol"],
-  today: Date,
+  alcohol: UserLogs["alcohol"],
+  todayIso: string,
 ): Factor => {
-  const lastNight = toIsoDay(subDays(today, 1));
+  const lastNight = daysBefore(todayIso, 1);
   const drinks = alcohol
     .filter((entry) => entry.date === lastNight)
     .reduce((sum, entry) => sum + entry.drinks, 0);
@@ -256,10 +197,12 @@ const illnessSeverityOrder: Record<Illness["severity"], number> = {
 };
 
 const illnessFactor = (
-  illnesses: ReadinessInputs["illnesses"],
+  illnesses: UserLogs["illnesses"],
   todayIso: string,
 ): Factor => {
-  const active = illnesses.filter((illness) => isOngoingOn(illness, todayIso));
+  const active = illnesses.filter((illness) =>
+    isGoingOn(illness, todayIso, { endDayCounts: false }),
+  );
   const base = { key: "illness", label: "Illness" } as const;
   if (active.length === 0) {
     return { ...base, detail: "None active", effect: "none" };
@@ -295,11 +238,12 @@ const illnessFactor = (
 };
 
 const injuryFactor = (
-  injuries: ReadinessInputs["injuries"],
-  today: Date,
+  injuries: UserLogs["injuries"],
   todayIso: string,
 ): Factor => {
-  const active = injuries.filter((injury) => isOngoingOn(injury, todayIso));
+  const active = injuries.filter((injury) =>
+    isGoingOn(injury, todayIso, { endDayCounts: false }),
+  );
   if (active.length === 0) {
     return {
       key: "injury",
@@ -309,7 +253,7 @@ const injuryFactor = (
     };
   }
   const worst = active.reduce((a, b) => (b.severity > a.severity ? b : a));
-  const day = differenceInCalendarDays(today, parseISO(worst.startDate)) + 1;
+  const day = dayOf(worst.startDate, todayIso);
   return {
     key: "injury",
     label: `${capitalize(worst.bodyArea)} injury`,
@@ -319,20 +263,16 @@ const injuryFactor = (
   };
 };
 
-const travelFactor = (
-  trips: ReadinessInputs["travel"],
-  today: Date,
-  todayIso: string,
-): Factor => {
+const travelFactor = (trips: UserLogs["travel"], todayIso: string): Factor => {
   const base = { key: "travel", label: "Travel" } as const;
-  const current = trips.find((trip) => isActiveOn(trip, todayIso));
+  const current = trips.find((trip) =>
+    isGoingOn(trip, todayIso, { endDayCounts: true }),
+  );
 
   if (current) {
     const shift = current.timeZoneShift ?? 0;
-    const daysThere = differenceInCalendarDays(
-      today,
-      parseISO(current.startDate),
-    );
+    // Days since arriving: 0 on the day of arrival.
+    const daysThere = dayOf(current.startDate, todayIso) - 1;
     const highUp = (current.altitudeM ?? 0) >= highAltitudeM;
     // Jet lag lasts for the first few days after arriving, depending on the size and direction.
     const jetLagged =
@@ -361,37 +301,33 @@ const travelFactor = (
   if (!lastTrip?.endDate) {
     return { ...base, detail: "At home", effect: "none" };
   }
-  const detail = `At home · back from ${lastTrip.destination} ${format(parseISO(lastTrip.endDate), "MMM d")}`;
   // Coming home reverses the trip's shift: back east after heading west takes longer to adjust.
   const homewardShift = -(lastTrip.timeZoneShift ?? 0);
-  const daysBack = differenceInCalendarDays(today, parseISO(lastTrip.endDate));
+  const daysBack = dayOf(lastTrip.endDate, todayIso) - 1;
   if (
     Math.abs(homewardShift) >= bigTimeZoneShift &&
     daysBack < jetLagDays(homewardShift)
   ) {
     return {
       ...base,
-      detail,
+      detail: "At home",
       effect: "limits",
       reason: "you're still getting over jet lag",
     };
   }
-  return { ...base, detail, effect: "none" };
+  return { ...base, detail: "At home", effect: "none" };
 };
 
 /** Every factor, in the order they're listed on the dashboard. */
 export const readinessFactors = (
-  inputs: ReadinessInputs,
-  today: Date,
-): Factor[] => {
-  const todayIso = toIsoDay(today);
-  return [
-    trainingLoadFactor(inputs.activities, today),
-    sleepFactor(inputs.checkIns, inputs.averageSleepMinutes, todayIso),
-    alcoholFactor(inputs.alcohol, today),
-    illnessFactor(inputs.illnesses, todayIso),
-    injuryFactor(inputs.injuries, today, todayIso),
-    sorenessFactor(inputs.checkIns, todayIso),
-    travelFactor(inputs.travel, today, todayIso),
-  ];
-};
+  logs: UserLogs,
+  todayIso: string,
+): Factor[] => [
+  trainingLoadFactor(logs.activities, todayIso),
+  sleepFactor(logs.checkIns, logs.averageSleepMinutes, todayIso),
+  alcoholFactor(logs.alcohol, todayIso),
+  illnessFactor(logs.illnesses, todayIso),
+  injuryFactor(logs.injuries, todayIso),
+  sorenessFactor(logs.checkIns, todayIso),
+  travelFactor(logs.travel, todayIso),
+];

@@ -43,6 +43,20 @@ describe("GET /api/summary", () => {
     expect(summary.week).toMatchObject({ workouts: 1, trainingMinutes: 40 });
   });
 
+  it("counts today in the week even before today's check-in", async () => {
+    const userId = newUserId();
+    await asUser(userId)
+      .post("/api/activities")
+      .send({ date: today, type: "run", durationMinutes: 25, effort: 4 });
+
+    const res = await asUser(userId).get(`/api/summary?date=${today}`);
+
+    expect(summarySchema.parse(res.body).week).toMatchObject({
+      workouts: 1,
+      trainingMinutes: 25,
+    });
+  });
+
   it("returns 400 without a date", async () => {
     const res = await asUser(newUserId()).get("/api/summary");
 

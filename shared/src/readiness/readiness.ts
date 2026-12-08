@@ -3,15 +3,15 @@
  * suggested session, worked out from the factors. This is the rules-only version of the advice: it
  * always works, so the server falls back to it when the LLM can't write the wording.
  */
-import { parseISO } from "date-fns";
 import {
   type Advice,
   type Factor,
   type Readiness,
   readinessSchema,
 } from "../advice.ts";
-import { type ReadinessInputs, readinessFactors } from "./factors.ts";
-import { capitalize, toIsoDay } from "./helpers.ts";
+import type { UserLogs } from "../logs.ts";
+import { readinessFactors } from "./factors.ts";
+import { capitalize } from "./helpers.ts";
 import { lastSevenDays, loadSummary } from "./trainingLoad.ts";
 
 export const readinessLevels = readinessSchema.options;
@@ -82,12 +82,8 @@ const summaryFor = (readiness: Readiness, factors: readonly Factor[]) => {
  * Today's advice from everything logged: readiness, the headline and summary explaining it, each
  * factor, and the 7-day training load for the chart. `date` is "today" in the user's time zone.
  */
-export const assessReadiness = (
-  inputs: ReadinessInputs,
-  date: string,
-): Advice => {
-  const today = parseISO(date);
-  const factors = readinessFactors(inputs, today);
+export const assessReadiness = (logs: UserLogs, date: string): Advice => {
+  const factors = readinessFactors(logs, date);
   const readiness = readinessFromFactors(factors);
 
   return {
@@ -98,10 +94,10 @@ export const assessReadiness = (
     summary: summaryFor(readiness, factors),
     suggestedSession: suggestedSessionFor(readiness, factors),
     factors,
-    hasCheckedInToday: inputs.checkIns.some((c) => c.date === toIsoDay(today)),
+    hasCheckedInToday: logs.checkIns.some((c) => c.date === date),
     trainingLoad: {
-      days: lastSevenDays(inputs.activities, today),
-      ...loadSummary(inputs.activities, today),
+      days: lastSevenDays(logs.activities, date),
+      ...loadSummary(logs.activities, date),
     },
   };
 };

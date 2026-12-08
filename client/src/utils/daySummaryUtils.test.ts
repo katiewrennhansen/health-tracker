@@ -1,16 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayOf, formatDuration } from "./daySummaryUtils";
-
-describe("dayOf", () => {
-  it("counts the start day as day 1", () => {
-    expect(dayOf("2026-11-21", "2026-11-21")).toBe(1);
-    expect(dayOf("2026-11-19", "2026-11-21")).toBe(3);
-  });
-
-  it("counts calendar days across a month end", () => {
-    expect(dayOf("2026-10-30", "2026-11-02")).toBe(4);
-  });
-});
+import { formatDuration } from "./daySummaryUtils";
 
 describe("formatDuration", () => {
   it.each([

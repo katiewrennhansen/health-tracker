@@ -1,9 +1,10 @@
-import type {
-  Activity,
-  Alcohol,
-  Illness,
-  Injury,
-  Travel,
+import {
+  type Activity,
+  type Alcohol,
+  type Illness,
+  type Injury,
+  type Travel,
+  dayOf,
 } from "@health-tracker/shared";
 import { PlusIcon } from "@heroicons/react/24/outline";
 import { format } from "date-fns";
@@ -17,7 +18,6 @@ import { TravelModal } from "@/components/TravelModal";
 import { DayEntryRow } from "@/features/Today/DayEntryRow";
 import { useAllEntries } from "@/queries/useAllEntries";
 import { Button, Card, DaySummarySkeleton, SectionLabel } from "@/ui";
-import { dayOf } from "@/utils/daySummaryUtils";
 import { capitalize, hours, today } from "@/utils/utils";
 
 const dateFilters = {

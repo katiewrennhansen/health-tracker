@@ -2,16 +2,12 @@
  * Training load: how much training the user has done, as duration × effort per session, and this
  * week compared with the usual. Pure functions, so they can be unit tested without React or the API.
  */
-import { subDays } from "date-fns";
-import type { Activity } from "../activity.ts";
 import type { Advice, DayLoad } from "../advice.ts";
-import { toIsoDay } from "./helpers.ts";
+import { datesFrom, daysBefore, daysInWeek, weekEnding } from "../dates.ts";
+import type { UserLogs } from "../logs.ts";
 
 /** The parts of an activity that training load uses. */
-export type ActivityLoadInput = Pick<
-  Activity,
-  "date" | "durationMinutes" | "effort"
->;
+export type ActivityLoadInput = UserLogs["activities"][number];
 
 /** This week's load compared with the usual (the chart's days aside). */
 export type LoadSummary = Omit<Advice["trainingLoad"], "days">;
@@ -47,34 +43,28 @@ const loadByDay = (activities: readonly ActivityLoadInput[]) => {
   return totals;
 };
 
-/**
- * `count` consecutive days as `YYYY-MM-DD`, newest first, starting `skip` days before `today`.
- * `daysBefore(today, 7)` is this week (today and the 6 days before it); `daysBefore(today, 28, 7)`
- * is the 4 weeks before that.
- */
-const daysBefore = (today: Date, count: number, skip = 0) =>
-  Array.from({ length: count }, (_, index) =>
-    toIsoDay(subDays(today, skip + index)),
-  );
-
 /** Total load across the given days. */
 const totalLoadOn = (
   totals: ReadonlyMap<string, number>,
   days: readonly string[],
 ) => days.reduce((sum, day) => sum + (totals.get(day) ?? 0), 0);
 
-/** Load for each of the 7 days ending on `today`, oldest first. */
+/** This week's days: `today` and the 6 days before it, oldest first. */
+const thisWeek = (today: string) => {
+  const { from, to } = weekEnding(today);
+  return datesFrom(from, to);
+};
+
+/** Load for each of the 7 days ending on `today` (`YYYY-MM-DD`), oldest first. */
 export const lastSevenDays = (
   activities: readonly ActivityLoadInput[],
-  today: Date,
+  today: string,
 ): DayLoad[] => {
   const totals = loadByDay(activities);
-  return daysBefore(today, 7)
-    .reverse()
-    .map((date) => {
-      const load = totals.get(date);
-      return { date, load: load ?? 0, hasSessions: load !== undefined };
-    });
+  return thisWeek(today).map((date) => {
+    const load = totals.get(date);
+    return { date, load: load ?? 0, hasSessions: load !== undefined };
+  });
 };
 
 /**
@@ -84,13 +74,16 @@ export const lastSevenDays = (
  */
 export const loadSummary = (
   activities: readonly ActivityLoadInput[],
-  today: Date,
+  today: string,
 ): LoadSummary => {
   const totals = loadByDay(activities);
-  const thisWeek = daysBefore(today, 7);
-  const previousWeeks = daysBefore(today, 7 * chronicWeeks, 7);
+  // The 4 weeks before this week.
+  const previousWeeks = datesFrom(
+    daysBefore(today, daysInWeek * (chronicWeeks + 1) - 1),
+    daysBefore(today, daysInWeek),
+  );
 
-  const sevenDayTotal = totalLoadOn(totals, thisWeek);
+  const sevenDayTotal = totalLoadOn(totals, thisWeek(today));
   const weeklyAverage = totalLoadOn(totals, previousWeeks) / chronicWeeks;
   const ratio = weeklyAverage > 0 ? sevenDayTotal / weeklyAverage : null;
 

@@ -7,8 +7,8 @@ export const summaryQuerySchema = z.object({ date: userTodaySchema });
 const total = z.int().min(0);
 
 /**
- * Totals for the user's last 7 days: ending today once today's check-in is done, otherwise ending
- * yesterday. Day counts count each calendar day once, however many entries cover it.
+ * Totals for the user's week: today and the 6 days before it. Day counts count each calendar day
+ * once, however many entries cover it.
  */
 export const weekSummarySchema = z.strictObject({
   workouts: total,

@@ -36,8 +36,8 @@ Run `npm run format`, `npm run lint`, `npm run build` and `npm test` before repo
 
 ## Layout
 
-- `shared/`: Zod schemas and inferred types (Activity, LifeEvent, Advice, Signals). The single source of truth for data shapes.
-- `server/`: Node + Express API, Drizzle + PostgreSQL (`pg` driver), Clerk auth, LLM call.
+- `shared/`: Zod schemas and inferred types (Activity, LifeEvent, Advice, Signals). The single source of truth for data shapes. Also the pure rules: readiness (`readiness/`) and calendar-day helpers (`dates.ts`: `daysBefore`, `weekEnding`, `dayOf`, `isGoingOn`, `daysCovered`). Use `dates.ts` for day arithmetic and "is this trip/illness/injury going on" everywhere (server, client, rules) instead of writing it again; the SQL version of the span rule is `overlapsRange` in `server/src/db/date-range.ts`. A week is always today and the 6 days before it. `shared` has its own Vitest tests (`*.test.ts` next to the file).
+- `server/`: Node + Express API, Drizzle + PostgreSQL (`pg` driver), Clerk auth, LLM call. Layers: `api/` routes only validate the request and call a service; `services/` decide what to load and which rules to run (e.g. `getAdvice`, with its LLM call and saved wording, and `getSummary`, with the pure `weekSummary` it's built from); `db/` only runs queries. Today's advice and the summary both load the user's logs once with `getLogs` (`db/logs.ts`, typed `UserLogs` in shared) and work everything else out from them with the shared rules.
 - `client/`: Vite + React + Tailwind (class names combined with `clsx`) + HeroUI, React Router for routes, TanStack Query for all fetching.
 
 Packages import shared code as `@health-tracker/shared`. Never import across packages with relative paths.
