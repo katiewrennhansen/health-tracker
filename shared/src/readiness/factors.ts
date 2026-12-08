@@ -22,6 +22,9 @@ import { highLoadRatio, loadSummary } from "./trainingLoad.ts";
  */
 const enoughSleepMinutes = 8 * 60;
 
+/** A soreness rating (1–5) at or above this limits readiness: 3 and up is sorer than ideal. */
+const soreRating = 3;
+
 /**
  * This many drinks the night before limits readiness. Barnes (2014, Sports Medicine) found about
  * 0.5 g alcohol per kg of body weight is unlikely to affect most of recovery: roughly 2–3 standard
@@ -143,9 +146,11 @@ const sorenessFactor = (
     return { ...base, detail: "No check-in yet today", effect: "none" };
   }
   const rating = todayCheckIn.soreness;
-  const detail =
-    rating < 3 ? `${rating} of 5` : `${rating} of 5 · higher than ideal`;
-  return rating > 3
+  const isSore = rating >= soreRating;
+  const detail = isSore
+    ? `${rating} of 5 · higher than ideal`
+    : `${rating} of 5`;
+  return isSore
     ? {
         ...base,
         detail,
