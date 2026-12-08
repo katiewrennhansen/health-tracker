@@ -16,7 +16,7 @@ import { today } from "@/utils/utils";
 import { PageHeader } from "@/components/PageHeader";
 import { CheckInSuccessBanner } from "@/components/CheckInSucessBanner";
 import { useCheckIns } from "@/queries/useCheckIns";
-import { TodaySkeleton } from "@/ui";
+import { CheckInBannerSkeleton, TodaySkeleton } from "@/ui";
 
 /** Just today: the server returns only injuries and illnesses still going on it. */
 const dateFilters = { startDate: today(), endDate: today() };
@@ -27,6 +27,7 @@ export function Today() {
   const {
     data: checkIns,
     todayCheckIn,
+    isPending: checkInsPending,
     error: checkInsError,
   } = useCheckIns(dateFilters);
   const { data: activeInjuries = [] } = useInjuries(dateFilters);
@@ -42,7 +43,11 @@ export function Today() {
         displayDate
         title={user?.firstName ? `Hi ${user.firstName}!` : "Hi!"}
       />
-      {!checkInsFailed &&
+      {/* Until today's check-ins load, neither banner is known to be right. Announced only when the
+          page skeleton below isn't already saying it's loading. */}
+      {checkInsPending && <CheckInBannerSkeleton announce={!isPending} />}
+      {!checkInsPending &&
+        !checkInsFailed &&
         (!todayCheckIn ? (
           <CheckInBanner onStartCheckIn={() => setCheckInModalOpen(true)} />
         ) : (

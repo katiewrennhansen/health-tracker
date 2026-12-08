@@ -15,7 +15,7 @@ export function ReadinessCard({ assessment }: ReadinessCardProps) {
   return (
     <Card className="h-full">
       <div className="flex flex-1 flex-col justify-between gap-2">
-        <div className="flex flex-col">
+        <div className="flex flex-col gap-4">
           <ReadinessGauge readiness={readiness} />
           <div className="flex flex-col gap-2">
             <h2 className="text-2xl font-bold">{headline}</h2>

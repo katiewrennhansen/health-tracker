@@ -14,6 +14,7 @@ const data = vi.hoisted(() => ({
     error: null as Error | null,
   },
   checkedInToday: true,
+  checkInsPending: false,
   injuries: [] as Injury[],
 }));
 // The name comes from Clerk's user.
@@ -22,6 +23,7 @@ vi.mock("@/queries/useAdvice", () => ({ useAdvice: () => data.advice }));
 vi.mock("@/queries/useCheckIns", () => ({
   useCheckIns: () => ({
     todayCheckIn: data.checkedInToday ? { id: "c1" } : undefined,
+    isPending: data.checkInsPending,
   }),
 }));
 const useInjuries = vi.hoisted(() => vi.fn());
@@ -54,6 +56,7 @@ beforeEach(() => {
   data.user = null;
   data.advice = { data: adviceFixture, isPending: false, error: null };
   data.checkedInToday = true;
+  data.checkInsPending = false;
   data.injuries = [];
   useInjuries.mockImplementation(() => ({ data: data.injuries }));
 });
@@ -131,5 +134,27 @@ describe("Today", () => {
       endDate: today(),
     });
     expect(screen.getByText("Injury banner: knee")).toBeInTheDocument();
+  });
+
+  it("shows a skeleton in place of the check-in banner until today's check-in loads", () => {
+    data.checkInsPending = true;
+    data.checkedInToday = false;
+    render(<Today />);
+
+    expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /start check-in/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Check-in completed for today!"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("announces loading once while both the banner and the page are loading", () => {
+    data.checkInsPending = true;
+    data.advice = { data: undefined, isPending: true, error: null };
+    render(<Today />);
+
+    expect(screen.getAllByRole("status", { name: "Loading" })).toHaveLength(1);
   });
 });
