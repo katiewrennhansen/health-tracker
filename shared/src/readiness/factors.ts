@@ -10,7 +10,11 @@ import { dayOf, daysBefore, isGoingOn } from "../dates.ts";
 import type { Illness } from "../illnesses.ts";
 import type { UserLogs } from "../logs.ts";
 import { capitalize, hours } from "./helpers.ts";
-import { highLoadRatio, loadSummary } from "./trainingLoad.ts";
+import {
+  highLoadRatio,
+  loadSummary,
+  minBaselineWeeks,
+} from "./trainingLoad.ts";
 
 // Thresholds. Each is a training nudge based on sport-science guidance, not a medical cut-off; the
 // notes say how strong the evidence is, so it's clear which are safe to tune.
@@ -70,22 +74,35 @@ const checkInsAround = (checkIns: UserLogs["checkIns"], todayIso: string) => {
   };
 };
 
+/**
+ * Training load: this week compared with the user's usual week (see `loadSummary`). Neutral until
+ * there are 2 full weeks of history to make a usual week from.
+ */
 const trainingLoadFactor = (
   activities: UserLogs["activities"],
+  firstActivityDate: UserLogs["firstActivityDate"],
   todayIso: string,
 ): Factor => {
-  const { sevenDayTotal, weeklyAverage, ratio } = loadSummary(
+  const { sevenDayTotal, baselineWeeks, weeklyAverage, ratio } = loadSummary(
     activities,
     todayIso,
+    firstActivityDate,
   );
   const base = { key: "trainingLoad", label: "Training load" } as const;
+  if (firstActivityDate === null) {
+    return { ...base, detail: "No workouts logged yet", effect: "none" };
+  }
+  if (weeklyAverage === null) {
+    return {
+      ...base,
+      detail: `${formatLoad(sevenDayTotal)} this week · building your baseline (${baselineWeeks} of ${minBaselineWeeks} weeks)`,
+      effect: "none",
+    };
+  }
   if (ratio === null) {
     return {
       ...base,
-      detail:
-        sevenDayTotal > 0
-          ? `${formatLoad(sevenDayTotal)} this week · no earlier weeks to compare`
-          : "No workouts in the last 5 weeks",
+      detail: `${formatLoad(sevenDayTotal)} this week · no workouts in the previous ${baselineWeeks} weeks`,
       effect: "none",
     };
   }
@@ -96,7 +113,7 @@ const trainingLoadFactor = (
         detail,
         effect: "limits",
         reason:
-          "your training load has jumped sharply compared with the previous 4 weeks",
+          "your training load has jumped sharply compared with your usual week",
       }
     : { ...base, detail, effect: "none" };
 };
@@ -313,7 +330,7 @@ export const readinessFactors = (
   logs: UserLogs,
   todayIso: string,
 ): Factor[] => [
-  trainingLoadFactor(logs.activities, todayIso),
+  trainingLoadFactor(logs.activities, logs.firstActivityDate, todayIso),
   sleepFactor(logs.checkIns, logs.averageSleepMinutes, todayIso),
   alcoholFactor(logs.alcohol, todayIso),
   illnessFactor(logs.illnesses, todayIso),

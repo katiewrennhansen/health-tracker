@@ -13,6 +13,7 @@ const noInputs = {
   injuries: [],
   travel: [],
   averageSleepMinutes: null,
+  firstActivityDate: null,
 };
 
 /** Rules-only advice for a user with nothing logged. */

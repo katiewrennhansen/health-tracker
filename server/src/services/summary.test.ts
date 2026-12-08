@@ -13,6 +13,7 @@ const noLogs: UserLogs = {
   injuries: [],
   travel: [],
   averageSleepMinutes: null,
+  firstActivityDate: null,
 };
 
 const run = (date: string, durationMinutes: number) => ({

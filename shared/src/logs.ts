@@ -37,4 +37,9 @@ export type UserLogs = {
    * `averageSleep`.
    */
   averageSleepMinutes: number | null;
+  /**
+   * The date of the user's first logged workout (all time), or null with none. Training load only
+   * compares with weeks since then, so a new user isn't measured against weeks before they joined.
+   */
+  firstActivityDate: string | null;
 };
