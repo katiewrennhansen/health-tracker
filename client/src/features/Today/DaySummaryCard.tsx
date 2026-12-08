@@ -16,7 +16,7 @@ import { InjuryModal } from "@/components/InjuryModal";
 import { TravelModal } from "@/components/TravelModal";
 import { DayEntryRow } from "@/features/Today/DayEntryRow";
 import { useAllEntries } from "@/queries/useAllEntries";
-import { Button, Card, DaySummarySkeleton } from "@/ui";
+import { Button, Card, DaySummarySkeleton, SectionLabel } from "@/ui";
 import { dayOf } from "@/utils/daySummaryUtils";
 import { capitalize, hours, today } from "@/utils/utils";
 
@@ -62,14 +62,10 @@ export function DaySummaryCard() {
   return (
     <Card className="h-full">
       <div className="flex h-full flex-col gap-4">
-        <h2 className="text-xs font-medium tracking-wide text-muted uppercase">
-          {format(new Date(), "EEEE, MMM d")}
-        </h2>
+        <SectionLabel as="h2">{format(new Date(), "EEEE, MMM d")}</SectionLabel>
 
         <div className="rounded-sm bg-default p-3">
-          <p className="text-xs font-medium tracking-wide text-muted uppercase">
-            Check-in
-          </p>
+          <SectionLabel>Check-in</SectionLabel>
           <p className="text-sm text-muted mt-1">
             {todayCheckIn
               ? `${hours(todayCheckIn.sleepMinutes)} Sleep · Soreness ${todayCheckIn.soreness} · Stress ${todayCheckIn.stress} · Energy ${todayCheckIn.energy}`

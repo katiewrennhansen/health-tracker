@@ -28,6 +28,7 @@ describe("getReadinessInputs", () => {
       illnesses: [],
       injuries: [],
       travel: [],
+      averageSleepMinutes: null,
     });
   });
 

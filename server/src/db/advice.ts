@@ -10,6 +10,7 @@ import {
   lte,
   or,
 } from "drizzle-orm";
+import { getAverageSleep } from "./check-ins.ts";
 import { db } from "./client.ts";
 import {
   activities,
@@ -161,15 +162,23 @@ export const getReadinessInputs = async (
   userId: string,
   date: string,
 ): Promise<ReadinessInputs> => {
-  const [workouts, checkIns, drinks, activeIllnesses, activeInjuries, trips] =
-    await Promise.all([
-      getRecentWorkouts(userId, date),
-      getRecentCheckIns(userId, date),
-      getRecentDrinks(userId, date),
-      getActiveIllnesses(userId, date),
-      getActiveInjuries(userId, date),
-      getRecentTrips(userId, date),
-    ]);
+  const [
+    workouts,
+    checkIns,
+    drinks,
+    activeIllnesses,
+    activeInjuries,
+    trips,
+    averageSleepMinutes,
+  ] = await Promise.all([
+    getRecentWorkouts(userId, date),
+    getRecentCheckIns(userId, date),
+    getRecentDrinks(userId, date),
+    getActiveIllnesses(userId, date),
+    getActiveInjuries(userId, date),
+    getRecentTrips(userId, date),
+    getAverageSleep(userId, date),
+  ]);
 
   return {
     activities: workouts,
@@ -178,6 +187,7 @@ export const getReadinessInputs = async (
     illnesses: activeIllnesses,
     injuries: activeInjuries,
     travel: trips,
+    averageSleepMinutes,
   };
 };
 

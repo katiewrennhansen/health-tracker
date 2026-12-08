@@ -1,25 +1,25 @@
-import type { MonthSummary } from "@health-tracker/shared";
+import type { Summary } from "@health-tracker/shared";
 import { render, screen } from "@testing-library/react";
-import { format } from "date-fns";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { MonthSummaryCard } from "@/features/Today/MonthSummaryCard";
+import { WeekSummaryCard } from "@/features/Today/WeekSummaryCard";
 
 // The totals come from the server (tested there); here only what the card shows.
 const query = vi.hoisted(() => ({
-  data: undefined as MonthSummary | undefined,
+  data: undefined as Summary | undefined,
   isPending: false,
 }));
-vi.mock("@/queries/useMonthSummary", () => ({
-  useMonthSummary: () => query,
-}));
+vi.mock("@/queries/useSummary", () => ({ useSummary: () => query }));
 
-const totals: MonthSummary = {
-  workouts: 2,
-  trainingMinutes: 90,
-  drinks: 3,
-  travelDays: 4,
-  injuryDays: 5,
-  illnessDays: 0,
+const summary: Summary = {
+  averageSleep: 480,
+  week: {
+    workouts: 2,
+    trainingMinutes: 90,
+    drinks: 3,
+    travelDays: 4,
+    illnessDays: 0,
+    injuryDays: 5,
+  },
 };
 
 /** The value shown under a stat's label. */
@@ -27,21 +27,19 @@ const statValue = (label: string) =>
   screen.getByText(label).nextElementSibling?.textContent;
 
 beforeEach(() => {
-  query.data = totals;
+  query.data = summary;
   query.isPending = false;
 });
 
-describe("MonthSummaryCard", () => {
-  it("is titled with the current month", () => {
-    render(<MonthSummaryCard />);
+describe("WeekSummaryCard", () => {
+  it("is titled Week so far", () => {
+    render(<WeekSummaryCard />);
 
-    expect(
-      screen.getByText(`${format(new Date(), "MMMM")} so far`),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Week so far")).toBeInTheDocument();
   });
 
-  it("shows the month's totals, with training time in hours and minutes", () => {
-    render(<MonthSummaryCard />);
+  it("shows the week's totals, with training time in hours and minutes", () => {
+    render(<WeekSummaryCard />);
 
     expect(statValue("Workouts")).toBe("2");
     expect(statValue("Time training")).toBe("1 h 30 m");
@@ -54,7 +52,7 @@ describe("MonthSummaryCard", () => {
   it("shows a loading skeleton until the totals have loaded", () => {
     query.data = undefined;
     query.isPending = true;
-    render(<MonthSummaryCard />);
+    render(<WeekSummaryCard />);
 
     expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
     expect(screen.queryByText("Workouts")).not.toBeInTheDocument();
@@ -62,11 +60,11 @@ describe("MonthSummaryCard", () => {
 
   it("says when the totals couldn't load, instead of showing zeros", () => {
     query.data = undefined;
-    render(<MonthSummaryCard />);
+    render(<WeekSummaryCard />);
 
     expect(
       screen.getByText(
-        "Unable to load this month's totals. Refresh the page to try again.",
+        "Unable to load this week's totals. Refresh the page to try again.",
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText("Workouts")).not.toBeInTheDocument();

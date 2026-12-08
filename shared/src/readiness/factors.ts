@@ -35,6 +35,12 @@ export type ReadinessInputs = {
     Travel,
     "startDate" | "endDate" | "destination" | "altitudeM" | "timeZoneShift"
   >[];
+  /**
+   * The user's average sleep per check-in in minutes, across all their check-ins (days without one
+   * don't count), or null with none. The sleep factor's "usual"; the same value as the summary's
+   * `averageSleep`.
+   */
+  averageSleepMinutes: number | null;
 };
 
 /** The parts of a check-in the factors read. */
@@ -159,19 +165,25 @@ const trainingLoadFactor = (
     : { ...base, detail, effect: "none" };
 };
 
+/**
+ * Sleep: last night's sleep, compared in the detail with the user's average across all their
+ * check-ins. It limits readiness under 8 hours, whatever their average.
+ */
 const sleepFactor = (
   checkIns: ReadinessInputs["checkIns"],
+  averageSleepMinutes: ReadinessInputs["averageSleepMinutes"],
   todayIso: string,
 ): Factor => {
-  const { todayCheckIn, earlier } = checkInsAround(checkIns, todayIso);
+  const { todayCheckIn } = checkInsAround(checkIns, todayIso);
   const base = { key: "sleep", label: "Sleep" } as const;
   if (!todayCheckIn) {
     return { ...base, detail: "No check-in yet today", effect: "none" };
   }
   const slept = todayCheckIn.sleepMinutes;
-  const usual = average(earlier.map((c) => c.sleepMinutes));
   const detail =
-    usual === null ? hours(slept) : `${hours(slept)} · usual ${hours(usual)}`;
+    averageSleepMinutes === null
+      ? hours(slept)
+      : `${hours(slept)} · usual ${hours(averageSleepMinutes)}`;
 
   if (slept < enoughSleepMinutes) {
     return {
@@ -375,7 +387,7 @@ export const readinessFactors = (
   const todayIso = toIsoDay(today);
   return [
     trainingLoadFactor(inputs.activities, today),
-    sleepFactor(inputs.checkIns, todayIso),
+    sleepFactor(inputs.checkIns, inputs.averageSleepMinutes, todayIso),
     alcoholFactor(inputs.alcohol, today),
     illnessFactor(inputs.illnesses, todayIso),
     injuryFactor(inputs.injuries, today, todayIso),

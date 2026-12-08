@@ -6,7 +6,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { alcoholQueryKey } from "@/queries/useAlcohol";
 import { adviceQueryKey } from "@/queries/useAdvice";
-import { summaryQueryKey } from "@/queries/useMonthSummary";
+import { summaryQueryKey } from "@/queries/useSummary";
 import { useApi } from "@/queries/useApi";
 
 export const useAlcoholMutations = () => {

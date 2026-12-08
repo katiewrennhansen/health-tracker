@@ -15,6 +15,11 @@ const data = vi.hoisted(() => ({
 // The page loads check-ins a page at a time; a stand-in hook returns what each test sets.
 const usePaginatedCheckIns = vi.hoisted(() => vi.fn());
 vi.mock("@/queries/usePaginatedCheckIns", () => ({ usePaginatedCheckIns }));
+// The average sleep comes from the server's summary.
+const summary = vi.hoisted(() => ({ averageSleep: null as number | null }));
+vi.mock("@/queries/useSummary", () => ({
+  useSummary: () => ({ data: summary }),
+}));
 const loadMore = vi.hoisted(() => ({
   watchEnd: vi.fn(),
   hasNextPage: false,
@@ -53,6 +58,7 @@ const yesterday: CheckInEntry = {
 };
 
 beforeEach(() => {
+  summary.averageSleep = null;
   data.checkIns = { data: [yesterday], isPending: false, error: null };
   loadMore.hasNextPage = false;
   usePaginatedCheckIns.mockImplementation(() => ({
@@ -141,5 +147,12 @@ describe("CheckIn", () => {
 
     // The Table puts the hook's callback ref on its end-of-rows marker (tested with the Table).
     expect(loadMore.watchEnd).toHaveBeenCalledWith(expect.any(HTMLDivElement));
+  });
+
+  it("shows the user's average sleep under the past week", () => {
+    summary.averageSleep = 498;
+    render(<CheckIn />);
+
+    expect(screen.getByText("Sleep: 8.3 h (average)")).toBeInTheDocument();
   });
 });

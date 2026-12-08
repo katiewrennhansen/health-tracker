@@ -5,6 +5,7 @@ import { newUserId } from "../test/new-user-id.ts";
 import {
   createCheckIn,
   getAllCheckIns,
+  getAverageSleep,
   oneCheckInPerDay,
   updateCheckIn,
 } from "./check-ins.ts";
@@ -143,5 +144,36 @@ describe("getAllCheckIns with a date range", () => {
     });
 
     expect(rows.map((r) => r.date)).toEqual(["2026-03-31", "2026-03-01"]);
+  });
+});
+
+describe("getAverageSleep", () => {
+  const today = "2026-03-10";
+  const night = (date: string, hours: number) => ({
+    ...checkIn,
+    date,
+    sleepMinutes: hours * 60,
+  });
+
+  it("is null with no check-ins", async () => {
+    expect(await getAverageSleep(newUserId(), today)).toBeNull();
+  });
+
+  it("averages only the days checked in, up to today", async () => {
+    const userId = newUserId();
+    // 4, 6 and 10 hours on the 3 days checked in average 6.67 hours.
+    await createCheckIn(userId, night("2026-01-05", 4));
+    await createCheckIn(userId, night("2026-03-05", 6));
+    await createCheckIn(userId, night(today, 10));
+    // After today doesn't count.
+    await createCheckIn(userId, night("2026-03-11", 1));
+
+    expect(await getAverageSleep(userId, today)).toBe(400);
+  });
+
+  it("never includes another user's check-ins", async () => {
+    await createCheckIn(newUserId(), night(today, 9));
+
+    expect(await getAverageSleep(newUserId(), today)).toBeNull();
   });
 });

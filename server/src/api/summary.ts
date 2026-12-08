@@ -1,22 +1,24 @@
 import { Router } from "express";
-import { monthSummaryQuerySchema } from "@health-tracker/shared";
-import { getMonthSummary } from "../db/summary.ts";
+import { summaryQuerySchema } from "@health-tracker/shared";
+import { getSummary } from "../db/summary.ts";
 import { signedInUserId } from "../middleware/auth.ts";
 
 const summaryRouter = Router();
 
 /**
- * GET /api/summary/month?date=YYYY-MM-DD: the signed-in user's totals for the month so far (the
- * 1st up to `date`). `date` is the user's own today (the server can't know their time zone).
+ * GET /api/summary?date=YYYY-MM-DD: the signed-in user's figures worked out from what they logged:
+ * their average sleep across all check-ins, and their last 7 days' totals (ending today once
+ * today's check-in is done, otherwise yesterday). `date` is the user's own today (the server can't
+ * know their time zone). No LLM call: today's advice is GET /api/advice.
  */
-summaryRouter.get("/month", async (req, res) => {
+summaryRouter.get("/", async (req, res) => {
   const userId = signedInUserId(req);
-  const query = monthSummaryQuerySchema.safeParse(req.query);
+  const query = summaryQuerySchema.safeParse(req.query);
   if (!query.success) {
     res.status(400).json({ error: "Invalid date", issues: query.error.issues });
     return;
   }
-  res.json(await getMonthSummary(userId, query.data.date));
+  res.json(await getSummary(userId, query.data.date));
 });
 
 export default summaryRouter;

@@ -1,4 +1,5 @@
 import { format } from "date-fns";
+import { SectionLabel } from "@/ui";
 
 type PageHeaderProps = {
   title: string;
@@ -15,9 +16,7 @@ export function PageHeader({
   return (
     <header className="flex flex-col gap-1">
       {displayDate && (
-        <p className="text-xs font-medium tracking-wide text-muted uppercase">
-          {format(new Date(), "EEEE, MMMM d")}
-        </p>
+        <SectionLabel>{format(new Date(), "EEEE, MMMM d")}</SectionLabel>
       )}
       <h1 className="text-3xl font-semibold">{title}</h1>
       {description && <p className="text-muted">{description}</p>}

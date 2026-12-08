@@ -1,5 +1,5 @@
 import { dailyCheckins } from "./schema.ts";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull, lte, sql } from "drizzle-orm";
 import { db } from "./client.ts";
 import {
   type CheckInInput,
@@ -71,4 +71,27 @@ export const updateCheckIn = async (
     .returning(generateCheckInSelect(dailyCheckins));
 
   return row ?? null;
+};
+
+/**
+ * The user's average sleep per check-in, in whole minutes, across all their check-ins up to `date`
+ * (`YYYY-MM-DD`, their today): days without a check-in don't count. Null with none. Both the sleep
+ * factor's "usual" (advice) and the summary's `averageSleep` come from here, so they always agree.
+ */
+export const getAverageSleep = async (userId: string, date: string) => {
+  const [row] = await db
+    .select({
+      averageSleep: sql<
+        number | null
+      >`round(avg(${dailyCheckins.sleepMinutes}))::int`,
+    })
+    .from(dailyCheckins)
+    .where(
+      and(
+        eq(dailyCheckins.userId, userId),
+        isNull(dailyCheckins.deletedAt),
+        lte(dailyCheckins.date, date),
+      ),
+    );
+  return row?.averageSleep ?? null;
 };

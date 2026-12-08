@@ -1,6 +1,6 @@
 import { waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { useMonthSummary } from "@/queries/useMonthSummary";
+import { useSummary } from "@/queries/useSummary";
 import { renderQueryHook } from "@/test/queryHooks";
 import { today } from "@/utils/utils";
 
@@ -17,22 +17,22 @@ beforeEach(() => {
   auth.userId = "user_1";
 });
 
-describe("useMonthSummary", () => {
-  it("asks for the month summary for the user's own today", async () => {
+describe("useSummary", () => {
+  it("asks for the summary for the user's own today", async () => {
     api.mockResolvedValue({ workouts: 3 });
-    const { result } = renderQueryHook(() => useMonthSummary());
+    const { result } = renderQueryHook(() => useSummary());
 
     await waitFor(() => {
       expect(result.current.data).toEqual({ workouts: 3 });
     });
-    expect(api).toHaveBeenCalledWith(`/summary/month?date=${today()}`, {
+    expect(api).toHaveBeenCalledWith(`/summary?date=${today()}`, {
       schema: expect.anything() as unknown,
     });
   });
 
   it("asks for nothing until a user is signed in", () => {
     auth.userId = null;
-    renderQueryHook(() => useMonthSummary());
+    renderQueryHook(() => useSummary());
 
     expect(api).not.toHaveBeenCalled();
   });

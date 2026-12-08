@@ -7,7 +7,7 @@ import {
 } from "@heroicons/react/24/outline";
 import clsx from "clsx";
 import type { ComponentType, SVGProps } from "react";
-import { Button } from "@/ui";
+import { Button, SectionLabel } from "@/ui";
 
 /** The kinds of thing that can be logged for a day. */
 export type DayEntryKind =
@@ -50,9 +50,7 @@ export function DayEntryRow({ kind, title, detail, onEdit }: DayEntryRowProps) {
         <Icon className="size-5" aria-hidden />
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="text-xs font-medium tracking-wide text-muted uppercase">
-          {title}
-        </span>
+        <SectionLabel as="span">{title}</SectionLabel>
         <span className="text-sm text-muted">{detail}</span>
       </div>
       <Button

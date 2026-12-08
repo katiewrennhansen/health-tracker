@@ -9,7 +9,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { Chip } from "@heroui/react";
 import type { ComponentType, SVGProps } from "react";
-import { Card } from "@/ui";
+import { Card, SectionLabel } from "@/ui";
 import type { Factor, FactorEffect, FactorKey } from "@health-tracker/shared";
 
 const factorIcons: Record<FactorKey, ComponentType<SVGProps<SVGSVGElement>>> = {
@@ -40,9 +40,7 @@ export function FactorsCard({ factors }: FactorsCardProps) {
     <Card className="h-full">
       <div className="flex flex-col gap-4">
         <div>
-          <h2 className="text-xs font-medium tracking-wide text-muted uppercase">
-            What's behind it
-          </h2>
+          <SectionLabel as="h2">What's behind it</SectionLabel>
           <p className="text-sm text-muted">
             Each factor compared with your usual
           </p>

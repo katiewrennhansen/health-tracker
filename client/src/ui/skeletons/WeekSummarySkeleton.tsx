@@ -1,7 +1,7 @@
 import { Card } from "../Card";
 import { Skeleton } from "../Skeleton";
 
-type MonthSummarySkeletonProps = {
+type WeekSummarySkeletonProps = {
   /**
    * Announce "Loading" to screen readers (default). Turn off inside a page skeleton that already
    * does, so the page has one loading message, not two.
@@ -9,10 +9,10 @@ type MonthSummarySkeletonProps = {
   announce?: boolean;
 };
 
-/** The month summary card while the month's entries load: the title and its six figures. */
-export function MonthSummarySkeleton({
+/** The week summary card while the summary loads: the title and its six figures. */
+export function WeekSummarySkeleton({
   announce = true,
-}: MonthSummarySkeletonProps) {
+}: WeekSummarySkeletonProps) {
   return (
     <div
       role={announce ? "status" : undefined}
