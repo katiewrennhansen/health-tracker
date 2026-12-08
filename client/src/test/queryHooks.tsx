@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, type Mock, vi } from "vitest";
 import { adviceQueryKey } from "@/queries/useAdvice";
-import { summaryQueryKey } from "@/queries/useMonthSummary";
+import { summaryQueryKey } from "@/queries/useSummary";
 import type { DateRange } from "@/utils/utils";
 
 /**

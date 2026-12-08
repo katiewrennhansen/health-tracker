@@ -1,4 +1,4 @@
-import { monthSummarySchema } from "@health-tracker/shared";
+import { summarySchema } from "@health-tracker/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 import { app, asUser } from "../test/api.ts";
@@ -20,9 +20,13 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("GET /api/summary/month", () => {
-  it("returns the signed-in user's month so far in the shared shape", async () => {
+describe("GET /api/summary", () => {
+  it("returns the signed-in user's average sleep and week in the shared shape", async () => {
     const userId = newUserId();
+    const ratings = { mood: 3, energy: 3, soreness: 2, stress: 2 };
+    await asUser(userId)
+      .post("/api/check-ins")
+      .send({ ...ratings, date: today, sleepMinutes: 480 });
     await asUser(userId)
       .post("/api/activities")
       .send({ date: today, type: "run", durationMinutes: 40, effort: 6 });
@@ -31,32 +35,29 @@ describe("GET /api/summary/month", () => {
       .post("/api/activities")
       .send({ date: today, type: "run", durationMinutes: 90, effort: 6 });
 
-    const res = await asUser(userId).get(`/api/summary/month?date=${today}`);
+    const res = await asUser(userId).get(`/api/summary?date=${today}`);
 
     expect(res.status).toBe(200);
-    expect(monthSummarySchema.parse(res.body)).toMatchObject({
-      workouts: 1,
-      trainingMinutes: 40,
-    });
+    const summary = summarySchema.parse(res.body);
+    expect(summary.averageSleep).toBe(480);
+    expect(summary.week).toMatchObject({ workouts: 1, trainingMinutes: 40 });
   });
 
   it("returns 400 without a date", async () => {
-    const res = await asUser(newUserId()).get("/api/summary/month");
+    const res = await asUser(newUserId()).get("/api/summary");
 
     expect(res.status).toBe(400);
     expect(res.body).toMatchObject({ error: "Invalid date" });
   });
 
   it("returns 400 for a date that isn't around today", async () => {
-    const res = await asUser(newUserId()).get(
-      "/api/summary/month?date=2026-01-15",
-    );
+    const res = await asUser(newUserId()).get("/api/summary?date=2026-01-15");
 
     expect(res.status).toBe(400);
   });
 
   it("needs a signed-in user", async () => {
-    const res = await request(app).get(`/api/summary/month?date=${today}`);
+    const res = await request(app).get(`/api/summary?date=${today}`);
 
     expect(res.status).toBe(401);
   });

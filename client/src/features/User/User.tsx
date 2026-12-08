@@ -5,7 +5,7 @@ import { DetailsSection } from "@/features/User/DetailsSection";
 import { EmailSection } from "@/features/User/EmailSection";
 import { PasswordSection } from "@/features/User/PasswordSection";
 import { useUser } from "@/queries/useUser";
-import { AccountDetailsSkeleton, Card } from "@/ui";
+import { AccountDetailsSkeleton, Card, SectionLabel } from "@/ui";
 
 /**
  * The one place to manage the account: the name and profile (age, height, weight, location), the
@@ -38,9 +38,7 @@ export function User() {
       <EmailSection />
       <PasswordSection />
       <Card>
-        <p className="text-xs font-medium tracking-wide text-muted uppercase">
-          Delete account
-        </p>
+        <SectionLabel>Delete account</SectionLabel>
         <DeleteAccountSection />
       </Card>
     </section>

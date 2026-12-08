@@ -6,9 +6,9 @@ import { DaySummaryCard } from "@/features/Today/DaySummaryCard";
 import { FactorsCard } from "@/features/Today/FactorsCard";
 import { IllnessBanner } from "@/components/IllnessBanner";
 import { InjuryBanner } from "@/components/InjuryBanner";
-import { MonthSummaryCard } from "@/features/Today/MonthSummaryCard";
 import { ReadinessCard } from "@/features/Today/ReadinessCard";
 import { TrainingLoadChart } from "@/features/Today/TrainingLoadChart";
+import { WeekSummaryCard } from "@/features/Today/WeekSummaryCard";
 import { useAdvice } from "@/queries/useAdvice";
 import { useIllnesses } from "@/queries/useIllnesses";
 import { useInjuries } from "@/queries/useInjuries";
@@ -64,7 +64,7 @@ export function Today() {
           </div>
           <div className="grid items-stretch gap-4 lg:grid-cols-2">
             <DaySummaryCard />
-            <MonthSummaryCard />
+            <WeekSummaryCard />
           </div>
           <TrainingLoadChart trainingLoad={advice.trainingLoad} />
         </>

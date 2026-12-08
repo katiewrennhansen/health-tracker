@@ -1,4 +1,4 @@
-import { Button } from "@/ui";
+import { Button, SectionLabel } from "@/ui";
 
 type AccountCardHeaderProps = {
   title: string;
@@ -10,9 +10,7 @@ type AccountCardHeaderProps = {
 export function AccountCardHeader({ title, onEdit }: AccountCardHeaderProps) {
   return (
     <div className="flex min-h-8 items-center justify-between gap-3">
-      <h2 className="text-xs font-medium tracking-wide text-muted uppercase">
-        {title}
-      </h2>
+      <SectionLabel as="h2">{title}</SectionLabel>
       {onEdit && (
         <Button
           variant="ghost"

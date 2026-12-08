@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { ReadinessGauge } from "@/features/Today/ReadinessGauge";
-import { Card } from "@/ui";
+import { Card, SectionLabel } from "@/ui";
 import type { Advice } from "@health-tracker/shared";
 
 type ReadinessCardProps = {
@@ -14,7 +14,7 @@ export function ReadinessCard({ assessment }: ReadinessCardProps) {
 
   return (
     <Card className="h-full">
-      <div className="flex flex-1 flex-col justify-between gap-6">
+      <div className="flex flex-1 flex-col justify-between gap-2">
         <div className="flex flex-col">
           <ReadinessGauge readiness={readiness} />
           <div className="flex flex-col gap-2">
@@ -26,9 +26,7 @@ export function ReadinessCard({ assessment }: ReadinessCardProps) {
                 readiness === "rest" ? "bg-warning-soft" : "bg-accent-soft",
               )}
             >
-              <h3 className="text-xs text-muted uppercase tracking-wide">
-                Suggested session
-              </h3>
+              <SectionLabel as="h3">Suggested session</SectionLabel>
               <p className="text-sm">{suggestedSession}</p>
             </div>
             <p className="text-xs text-muted">

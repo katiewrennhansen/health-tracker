@@ -4,6 +4,7 @@ import { CheckInSuccessBanner } from "@/components/CheckInSucessBanner";
 import { CheckInForm } from "@/features/CheckIns/CheckInForm";
 import { PastWeekTable } from "@/features/CheckIns/PastWeekTable";
 import { usePaginatedCheckIns } from "@/queries/usePaginatedCheckIns";
+import { useSummary } from "@/queries/useSummary";
 import { CheckInModal } from "@/components/CheckInModal";
 import { PageHeader } from "@/components/PageHeader";
 import { Card, CheckInSkeleton } from "@/ui";
@@ -20,6 +21,8 @@ export function CheckIn() {
     error,
     loadMore,
   } = usePaginatedCheckIns();
+  // The average sleep across all check-ins, from the server's summary.
+  const { data: summary } = useSummary();
   // Newest first, so today's check-in (if there is one) is always on the first page.
   const todayCheckIn = checkIns.find((checkIn) => checkIn.date === today());
   const [editing, setEditing] = useState<CheckInEntry>();
@@ -50,6 +53,7 @@ export function CheckIn() {
             onEdit={setEditing}
             loadMore={loadMore}
             error={error}
+            averageSleep={summary?.averageSleep ?? null}
           />
         )}
       </div>

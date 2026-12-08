@@ -73,6 +73,24 @@ describe("GET /api/advice", () => {
     expect(res.status).toBe(400);
   });
 
+  it("compares last night's sleep with the user's average across all their check-ins", async () => {
+    const userId = newUserId();
+    const ratings = { mood: 3, energy: 3, soreness: 2, stress: 2 };
+    await asUser(userId)
+      .post("/api/check-ins")
+      .send({ ...ratings, date: "2026-02-01", sleepMinutes: 360 });
+    await asUser(userId)
+      .post("/api/check-ins")
+      .send({ ...ratings, date: today, sleepMinutes: 480 });
+
+    const sleep = (await getAdvice(userId)).factors.find(
+      (factor) => factor.key === "sleep",
+    );
+
+    // (6 h + 8 h) / 2 check-ins = 7 h, the same as the summary's averageSleep.
+    expect(sleep?.detail).toBe("8.0 h · usual 7.0 h");
+  });
+
   it("says rest without asking the model when the user has an ongoing fever", async () => {
     const userId = newUserId();
     await asUser(userId).post("/api/illnesses").send(fever);
