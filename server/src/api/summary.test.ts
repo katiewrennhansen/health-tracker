@@ -41,6 +41,12 @@ describe("GET /api/summary", () => {
     const summary = summarySchema.parse(res.body);
     expect(summary.averageSleep).toBe(480);
     expect(summary.week).toMatchObject({ workouts: 1, trainingMinutes: 40 });
+    // Rolling 7-day load for the last 28 days: today's is this workout's 40 × 6.
+    expect(summary.rollingLoad.days).toHaveLength(28);
+    expect(summary.rollingLoad.days.at(-1)).toEqual({
+      date: today,
+      total: 240,
+    });
   });
 
   it("counts today in the week even before today's check-in", async () => {

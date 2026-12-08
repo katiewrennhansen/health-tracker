@@ -29,6 +29,7 @@ describe("getLogs", () => {
       injuries: [],
       travel: [],
       averageSleepMinutes: null,
+      firstActivityDate: null,
     });
   });
 
@@ -50,6 +51,24 @@ describe("getLogs", () => {
 
   describe("activities", () => {
     const workout = { type: "run", durationMinutes: 30, effort: 5 } as const;
+
+    it("has the date of the first workout ever, up to today, leaving out deleted ones", async () => {
+      const userId = newUserId();
+      const deleted = await createActivity(userId, {
+        ...workout,
+        date: "2025-01-01",
+      });
+      if (!deleted) throw new Error("workout was not created");
+      await deleteActivity(userId, deleted.id);
+      // Long before the 35-day window, so it isn't in `activities`, but it starts the baseline.
+      await createActivity(userId, { ...workout, date: "2025-06-15" });
+      await createActivity(userId, { ...workout, date: today });
+
+      const logs = await getLogs(userId, today);
+
+      expect(logs.firstActivityDate).toBe("2025-06-15");
+      expect(logs.activities).toHaveLength(1);
+    });
 
     it("includes workouts from the last 35 days up to today, newest first", async () => {
       const userId = newUserId();

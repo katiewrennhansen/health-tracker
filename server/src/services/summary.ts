@@ -3,6 +3,7 @@ import {
   type UserLogs,
   type WeekSummary,
   daysCovered,
+  rollingLoad,
   weekEnding,
 } from "@health-tracker/shared";
 import { getLogs } from "../db/logs.ts";
@@ -39,7 +40,8 @@ export const weekSummary = (logs: UserLogs, date: string): WeekSummary => {
 
 /**
  * The user's summary for `date` (their today), worked out from their logs with no LLM involved:
- * their average sleep across all check-ins, and their week's totals (today and the 6 days before).
+ * their average sleep across all check-ins, their week's totals (today and the 6 days before), and
+ * their rolling 7-day training load over the last 4 weeks.
  */
 export const getSummary = async (
   userId: string,
@@ -49,5 +51,6 @@ export const getSummary = async (
   return {
     averageSleep: logs.averageSleepMinutes,
     week: weekSummary(logs, date),
+    rollingLoad: rollingLoad(logs.activities, date, logs.firstActivityDate),
   };
 };

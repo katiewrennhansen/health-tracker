@@ -12,6 +12,7 @@ const noLogs: UserLogs = {
   injuries: [],
   travel: [],
   averageSleepMinutes: null,
+  firstActivityDate: null,
 };
 
 /** Today's advice with one illness that started today. */

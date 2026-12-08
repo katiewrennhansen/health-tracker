@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { userTodaySchema } from "./common.ts";
+import { isoDateSchema, userTodaySchema } from "./common.ts";
 
 /** GET /api/summary query: the user's own today (see `userTodaySchema`). */
 export const summaryQuerySchema = z.object({ date: userTodaySchema });
@@ -24,6 +24,24 @@ export const weekSummarySchema = z.strictObject({
 });
 
 /**
+ * Training load as a rolling 7-day total for each of the last 4 weeks, for the trend chart, with the
+ * user's healthy range: 0.8–1.3× the weekly average of the 4 weeks before this one (the same band
+ * the readiness rules use).
+ */
+export const rollingLoadSchema = z.strictObject({
+  /** 28 days ending today, oldest first; each `total` is the load of the 7 days ending that day. */
+  days: z.array(
+    z.strictObject({ date: isoDateSchema, total: z.number().min(0) }),
+  ),
+  /** The healthy range, or null with no earlier load to compare. */
+  range: z
+    .strictObject({ low: z.number().min(0), high: z.number().min(0) })
+    .nullable(),
+  /** Today's 7-day total ÷ the weekly average, or null with no earlier load. */
+  ratio: z.number().min(0).nullable(),
+});
+
+/**
  * GET /api/summary response: figures worked out from what the user logged, with no LLM involved
  * (today's advice is GET /api/advice).
  */
@@ -34,7 +52,9 @@ export const summarySchema = z.strictObject({
    */
   averageSleep: z.int().min(0).max(1440).nullable(),
   week: weekSummarySchema,
+  rollingLoad: rollingLoadSchema,
 });
 
 export type WeekSummary = z.infer<typeof weekSummarySchema>;
+export type RollingLoad = z.infer<typeof rollingLoadSchema>;
 export type Summary = z.infer<typeof summarySchema>;

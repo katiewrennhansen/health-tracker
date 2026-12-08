@@ -105,7 +105,7 @@ export const assessReadiness = (logs: UserLogs, date: string): Advice => {
     hasCheckedInToday: logs.checkIns.some((c) => c.date === date),
     trainingLoad: {
       days: lastSevenDays(logs.activities, date),
-      ...loadSummary(logs.activities, date),
+      ...loadSummary(logs.activities, date, logs.firstActivityDate),
     },
   };
 };

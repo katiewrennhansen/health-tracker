@@ -38,6 +38,9 @@ vi.mock("@/features/Today/DaySummaryCard", () => ({
 vi.mock("@/features/Today/WeekSummaryCard", () => ({
   WeekSummaryCard: () => <div>Week summary</div>,
 }));
+vi.mock("@/features/Today/RollingLoadChart", () => ({
+  RollingLoadChart: () => <div>Training load trend</div>,
+}));
 vi.mock("@/components/InjuryBanner", () => ({
   InjuryBanner: ({ injury }: { injury: Injury }) => (
     <div>Injury banner: {injury.bodyArea}</div>
@@ -156,5 +159,11 @@ describe("Today", () => {
     render(<Today />);
 
     expect(screen.getAllByRole("status", { name: "Loading" })).toHaveLength(1);
+  });
+
+  it("loads the training load trend chart under the 7-day chart", async () => {
+    render(<Today />);
+
+    expect(await screen.findByText("Training load trend")).toBeInTheDocument();
   });
 });

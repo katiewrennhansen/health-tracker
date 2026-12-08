@@ -1,5 +1,5 @@
 import { type UserLogs, daysBefore, weekEnding } from "@health-tracker/shared";
-import { and, desc, eq, gte, isNull, lte } from "drizzle-orm";
+import { and, desc, eq, gte, isNull, lte, min } from "drizzle-orm";
 import { getAverageSleep } from "./check-ins.ts";
 import { db } from "./client.ts";
 import { onDateInRange, overlapsRange } from "./date-range.ts";
@@ -149,6 +149,24 @@ const getRecentTrips = (userId: string, date: string) => {
 };
 
 /**
+ * The date of the user's first workout up to `date` (all time, not deleted), or null with none.
+ * Training load only averages over weeks since then.
+ */
+const getFirstActivityDate = async (userId: string, date: string) => {
+  const [row] = await db
+    .select({ firstDate: min(activities.date) })
+    .from(activities)
+    .where(
+      and(
+        eq(activities.userId, userId),
+        isNull(activities.deletedAt),
+        lte(activities.date, date),
+      ),
+    );
+  return row?.firstDate ?? null;
+};
+
+/**
  * Everything the user logged that today's advice and their week summary are worked out from,
  * fetched once, in parallel (see `UserLogs` for what each list covers). `date` is the user's today.
  */
@@ -164,6 +182,7 @@ export const getLogs = async (
     weeksInjuries,
     trips,
     averageSleepMinutes,
+    firstActivityDate,
   ] = await Promise.all([
     getRecentWorkouts(userId, date),
     getRecentCheckIns(userId, date),
@@ -172,6 +191,7 @@ export const getLogs = async (
     getWeeksInjuries(userId, date),
     getRecentTrips(userId, date),
     getAverageSleep(userId, date),
+    getFirstActivityDate(userId, date),
   ]);
 
   return {
@@ -182,5 +202,6 @@ export const getLogs = async (
     injuries: weeksInjuries,
     travel: trips,
     averageSleepMinutes,
+    firstActivityDate,
   };
 };
