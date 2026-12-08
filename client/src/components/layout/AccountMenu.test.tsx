@@ -31,12 +31,12 @@ describe("AccountMenu", () => {
     expect(screen.getByRole("button", { name: "Account" })).toBeInTheDocument();
   });
 
-  it("goes to the app's Account page from Manage account", async () => {
+  it("goes to the app's Account page from Account Details", async () => {
     render(<AccountMenu isExpanded />);
     await openMenu();
 
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Manage account" }),
+      await screen.findByRole("menuitem", { name: "Account Details" }),
     );
     expect(navigate).toHaveBeenCalledWith("/user");
     expect(clerk.signOut).not.toHaveBeenCalled();
