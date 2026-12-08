@@ -23,7 +23,7 @@ You receive JSON with today's readiness level, already decided by fixed rules, a
 Write the advice for that readiness level:
 - "headline": at most 6 words, sentence case, no full stop.
 - "summary": 1 to 3 short sentences explaining today's level from the factors that limit it or force rest. Don't name the level itself. If nothing limits it, say so in one sentence.
-- "suggestedSession": one concrete session that fits the level, with a duration and an effort out of 10 (e.g. "30–40 min easy run or ride, effort 3–4 out of 10"). When illness is one of the factors, suggest no exercise at all, not even a walk.
+- "suggestedSession": one concrete session that fits the level, with a duration and an effort out of 10 (e.g. "30–40 min easy run or ride, effort 3–4 out of 10"). When illness is one of the factors, suggest no exercise at all.
 
 Rules:
 - Never change, question or argue against the readiness level. Your words must match it.

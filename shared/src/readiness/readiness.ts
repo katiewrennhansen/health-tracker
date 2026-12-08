@@ -58,7 +58,7 @@ const suggestedSessionFor = (
   factors: readonly Factor[],
 ) => {
   return isUnwell(factors)
-    ? "No exercise today, not even a walk. Rest until you feel better."
+    ? "No exercise today. Rest until you feel better."
     : sessions[readiness];
 };
 
