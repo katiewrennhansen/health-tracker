@@ -3,7 +3,7 @@ import { FaceFrownIcon } from "@heroicons/react/24/outline";
 import { toast } from "@heroui/react";
 import { useIllnessesMutations } from "@/queries/useIllnessesMutations";
 import { Alert, Button } from "@/ui";
-import { capitalize, dayNumber, today } from "@/utils/utils";
+import { today } from "@/utils/utils";
 
 type IllnessBannerProps = {
   illness: Illness;
@@ -31,7 +31,7 @@ export function IllnessBanner({ illness }: IllnessBannerProps) {
     <Alert
       status="warning"
       icon={<FaceFrownIcon />}
-      title={`Illness · ${capitalize(illness.severity)} · day ${dayNumber(illness.startDate)}`}
+      title={`Illness · ${illness.severity}`}
       description="Today's advice is lighter until you're better."
       actions={
         <Button

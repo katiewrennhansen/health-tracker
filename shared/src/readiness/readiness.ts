@@ -3,25 +3,31 @@
  * suggested session, worked out from the factors. This is the rules-only version of the advice: it
  * always works, so the server falls back to it when the LLM can't write the wording.
  */
-import { parseISO } from "date-fns";
 import {
   type Advice,
   type Factor,
   type Readiness,
   readinessSchema,
 } from "../advice.ts";
-import { type ReadinessInputs, readinessFactors } from "./factors.ts";
-import { capitalize, toIsoDay } from "./helpers.ts";
+import type { UserLogs } from "../logs.ts";
+import { readinessFactors } from "./factors.ts";
+import { capitalize } from "./helpers.ts";
 import { lastSevenDays, loadSummary } from "./trainingLoad.ts";
 
 export const readinessLevels = readinessSchema.options;
 
+/** Whether an illness is active today (it limits readiness or forces rest). */
+export const isUnwell = (factors: readonly Factor[]) =>
+  factors.some((f) => f.key === "illness" && f.effect !== "none");
+
 /**
- * Readiness from the factors: any "rest" factor (the hard rule) means rest; otherwise start at
- * "go" and drop a level for each factor that limits it, never below "easy".
+ * Readiness from the factors: any "rest" factor (the hard rule: fever, chest symptoms or a severe
+ * illness) means rest. Any other active illness means "easy" (a light walk at most). Otherwise
+ * start at "go" and drop a level for each factor that limits it, never below "easy".
  */
 export const readinessFromFactors = (factors: readonly Factor[]): Readiness => {
   if (factors.some((f) => f.effect === "rest")) return "rest";
+  if (isUnwell(factors)) return "easy";
   const limiting = factors.filter((f) => f.effect === "limits").length;
   const index = Math.max(1, readinessLevels.length - 1 - limiting);
   return readinessLevels[index] ?? "easy";
@@ -48,18 +54,20 @@ const sessions: Record<Readiness, string> = {
   go: "Your planned session; hard efforts are fine, effort 7–8 out of 10",
 };
 
-/** Whether an illness is active today (it limits readiness or forces rest). */
-export const isUnwell = (factors: readonly Factor[]) =>
-  factors.some((f) => f.key === "illness" && f.effect !== "none");
+/** The session while unwell without fever or chest symptoms: no heavy exercise, a walk at most. */
+const unwellSession =
+  "Light walk at most: 20–30 min, effort 1–2 out of 10. No heavy exercise.";
 
-/** The session for the level, except that any active illness means no exercise at all. */
+/**
+ * The session for the level. On a rest day (fever, chest symptoms or a severe illness) that's no
+ * training; with any other active illness, a light walk at most.
+ */
 const suggestedSessionFor = (
   readiness: Readiness,
   factors: readonly Factor[],
 ) => {
-  return isUnwell(factors)
-    ? "No exercise today, not even a walk. Rest until you feel better."
-    : sessions[readiness];
+  if (readiness !== "rest" && isUnwell(factors)) return unwellSession;
+  return sessions[readiness];
 };
 
 /** "a", "a and b", "a, b and c". */
@@ -82,12 +90,8 @@ const summaryFor = (readiness: Readiness, factors: readonly Factor[]) => {
  * Today's advice from everything logged: readiness, the headline and summary explaining it, each
  * factor, and the 7-day training load for the chart. `date` is "today" in the user's time zone.
  */
-export const assessReadiness = (
-  inputs: ReadinessInputs,
-  date: string,
-): Advice => {
-  const today = parseISO(date);
-  const factors = readinessFactors(inputs, today);
+export const assessReadiness = (logs: UserLogs, date: string): Advice => {
+  const factors = readinessFactors(logs, date);
   const readiness = readinessFromFactors(factors);
 
   return {
@@ -98,10 +102,10 @@ export const assessReadiness = (
     summary: summaryFor(readiness, factors),
     suggestedSession: suggestedSessionFor(readiness, factors),
     factors,
-    hasCheckedInToday: inputs.checkIns.some((c) => c.date === toIsoDay(today)),
+    hasCheckedInToday: logs.checkIns.some((c) => c.date === date),
     trainingLoad: {
-      days: lastSevenDays(inputs.activities, today),
-      ...loadSummary(inputs.activities, today),
+      days: lastSevenDays(logs.activities, date),
+      ...loadSummary(logs.activities, date),
     },
   };
 };

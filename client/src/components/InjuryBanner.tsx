@@ -3,7 +3,7 @@ import { PlusCircleIcon } from "@heroicons/react/24/outline";
 import { toast } from "@heroui/react";
 import { useInjuriesMutations } from "@/queries/useInjuriesMutations";
 import { Alert, Button } from "@/ui";
-import { capitalize, dayNumber, today } from "@/utils/utils";
+import { capitalize, today } from "@/utils/utils";
 
 type InjuryBannerProps = {
   injury: Injury;
@@ -30,7 +30,7 @@ export function InjuryBanner({ injury }: InjuryBannerProps) {
     <Alert
       status="warning"
       icon={<PlusCircleIcon />}
-      title={`${capitalize(injury.bodyArea)} injury · severity ${injury.severity}/10 · day ${dayNumber(injury.startDate)}`}
+      title={`${capitalize(injury.bodyArea)} injury · severity ${injury.severity}/10`}
       description="Today's advice is adjusted until it's healed."
       actions={
         <Button

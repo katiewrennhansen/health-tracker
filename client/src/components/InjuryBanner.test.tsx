@@ -18,7 +18,7 @@ vi.mock("@heroui/react", async (importOriginal) => ({
   toast,
 }));
 
-// Started today, so it's day 1.
+// Started today and still healing.
 const knee: Injury = {
   id: "i1",
   startDate: today(),
@@ -38,12 +38,10 @@ beforeEach(() => {
 });
 
 describe("InjuryBanner", () => {
-  it("shows where, how bad, and which day of the injury it is", () => {
+  it("shows where the injury is and how bad", () => {
     render(<InjuryBanner injury={knee} />);
 
-    expect(
-      screen.getByText("Knee injury · severity 4/10 · day 1"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Knee injury · severity 4/10")).toBeInTheDocument();
   });
 
   it("marks the injury healed today", async () => {

@@ -1,4 +1,6 @@
 export * from "./common.ts";
+export * from "./dates.ts";
+export * from "./logs.ts";
 export * from "./activity.ts";
 export * from "./check-ins.ts";
 export * from "./alcohol.ts";

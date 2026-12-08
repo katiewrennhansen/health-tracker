@@ -157,19 +157,19 @@ describe("writeAdvice", () => {
       expect(source).toBe("rules");
       expect(result).toEqual(ill);
       expect(result.readiness).toBe("rest");
-      expect(result.suggestedSession).toMatch(/no exercise/i);
+      expect(result.suggestedSession).toMatch(/no training/i);
     },
   );
 
-  it("keeps the rules' no-exercise session while an illness is active", async () => {
+  it("keeps the rules' light-walk session while a mild illness is active", async () => {
     const ill = adviceWhenIll(["sore_throat"]);
     create.mockResolvedValueOnce(reply(JSON.stringify(validText)));
 
     const { advice: result } = await writeAdvice(ill);
 
-    expect(result.readiness).not.toBe("rest");
+    expect(result.readiness).toBe("easy");
     expect(result.headline).toBe(validText.headline);
     expect(result.suggestedSession).toBe(ill.suggestedSession);
-    expect(result.suggestedSession).toMatch(/no exercise/i);
+    expect(result.suggestedSession).toMatch(/light walk at most/i);
   });
 });

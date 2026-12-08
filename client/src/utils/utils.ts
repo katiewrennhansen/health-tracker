@@ -1,5 +1,5 @@
-import { isoDateSchema } from "@health-tracker/shared";
-import { differenceInCalendarDays, format, parseISO, subDays } from "date-fns";
+import { daysBefore, isoDateSchema } from "@health-tracker/shared";
+import { format, parseISO } from "date-fns";
 import { createParser } from "nuqs";
 
 /** Today in the user's time zone, as YYYY-MM-DD (the "en-CA" locale formats dates that way). */
@@ -8,10 +8,16 @@ export const today = (): string => {
 };
 
 /** The local calendar day `days` days before today, as YYYY-MM-DD (0 is today). */
-export const daysAgo = (days: number): string =>
-  format(subDays(new Date(), days), "yyyy-MM-dd");
+export const daysAgo = (days: number): string => daysBefore(today(), days);
 
 export const hours = (minutes: number) => `${(minutes / 60).toFixed(1)} h`;
+
+/** Minutes as "15 h 30 m" (or "45 m" under an hour). */
+export const formatDuration = (minutes: number) => {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h > 0 ? `${h} h ${m} m` : `${m} m`;
+};
 
 /** A stored `YYYY-MM-DD` date as shown in tables, e.g. "Nov 18 2026". */
 export const formatDate = (isoDate: string) =>
@@ -24,10 +30,6 @@ export const formatNumber = (value: number) =>
 /** "knee" → "Knee". */
 export const capitalize = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1);
-
-/** Day number of something that started on `startDate`: 1 on the day it started. */
-export const dayNumber = (startDate: string) =>
-  differenceInCalendarDays(new Date(), parseISO(startDate)) + 1;
 
 /**
  * nuqs parser for a `YYYY-MM-DD` URL param, kept as a string. Anything else (e.g. a hand-edited

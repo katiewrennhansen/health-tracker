@@ -1,6 +1,6 @@
 import { useSummary } from "@/queries/useSummary";
+import { formatDuration } from "@/utils/utils";
 import { Card, SectionLabel, WeekSummarySkeleton } from "@/ui";
-import { formatDuration } from "@/utils/daySummaryUtils";
 
 /**
  * Totals for the user's last 7 days: workouts, time training, drinks, and days travelling, injured
