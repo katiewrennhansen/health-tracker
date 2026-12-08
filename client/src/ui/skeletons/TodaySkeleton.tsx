@@ -6,7 +6,7 @@ import { WeekSummarySkeleton } from "./WeekSummarySkeleton";
 
 /**
  * Today's loading state, in the page's layout: the readiness card (gauge, headline, summary and
- * suggested session) beside the factors card, the day and month summaries, then the 7-day load
+ * suggested session) beside the factors card, the day and week summaries, then the 7-day load
  * chart. Announced to screen readers as "Loading".
  */
 export function TodaySkeleton() {

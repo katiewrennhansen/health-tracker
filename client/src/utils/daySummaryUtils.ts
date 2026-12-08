@@ -1,5 +1,3 @@
-/** Small formatting helpers for the day and week summaries, unit tested without React. */
-
 /** Minutes as "15 h 30 m" (or "45 m" under an hour). */
 export const formatDuration = (minutes: number) => {
   const h = Math.floor(minutes / 60);

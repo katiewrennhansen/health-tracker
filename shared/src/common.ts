@@ -5,7 +5,7 @@ import { z } from "zod";
 export const isoDateSchema = z.iso.date();
 
 /**
- * The user's own "today", sent by the client for endpoints that depend on it (advice, the month
+ * The user's own "today", sent by the client for endpoints that depend on it (advice, the week
  * summary), since only the browser knows the user's time zone. Only dates within a day of the
  * server's date are accepted (time zones span about ±14 hours), so arbitrary days can't be asked for.
  */
